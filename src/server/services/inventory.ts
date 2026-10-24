@@ -34,7 +34,10 @@ export async function applyStockChange(tx: Prisma.TransactionClient, change: Sto
  RETURNING id, quantity`;
   const row = updated[0];
   if (!row) {
-    const exists = await tx.inventory.findUnique({ where: { listingId: change.listingId }, select: { id: true } });
+    const exists = await tx.inventory.findUnique({
+      where: { listingId: change.listingId },
+      select: { id: true },
+    });
     if (!exists) throw new NotFoundError();
     throw new InsufficientStockError();
   }
@@ -102,6 +105,9 @@ export type LowStockRow = {
   productName: string;
   variantName: string;
   sku: string;
+  /** numeric(12,2) as text ("1299.90"), ready for client components. */
+  price: string;
+  currency: string;
 };
 
 /** Active offers at or below their low-stock threshold (admin view). */
@@ -111,7 +117,8 @@ export async function listLowStock(actor: Actor | null, limit = 100): Promise<Lo
   return getDb().$queryRaw<LowStockRow[]>`
     SELECT l.id AS "listingId", i.quantity, i.low_stock_threshold AS threshold,
            s.id AS "sellerId", s.name AS "sellerName",
-           p.id AS "productId", p.name AS "productName", v.name AS "variantName", v.sku
+           p.id AS "productId", p.name AS "productName", v.name AS "variantName", v.sku,
+           l.price::text AS price, l.currency
       FROM inventory i
       JOIN seller_listing l ON l.id = i.listing_id
       JOIN seller s ON s.id = l.seller_id

@@ -9,7 +9,6 @@ import { ListingActions } from "@/components/listing/listing-actions";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getDb } from "@/server/db/client";
 import { listLowStock, listRecentMovements } from "@/server/services/inventory";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,15 +38,6 @@ async function InventoryContent() {
     getTranslations("listing.reasons"),
     getFormatter(),
   ]);
-  // Current prices for the action dialogs (Decimal → string for the client).
-  const prices = new Map(
-    (
-      await getDb().sellerListing.findMany({
-        where: { id: { in: lowStock.map((r) => r.listingId) } },
-        select: { id: true, price: true, currency: true },
-      })
-    ).map((l) => [l.id, { price: l.price.toFixed(2), currency: l.currency }]),
-  );
 
   return (
     <div className="grid gap-6">
@@ -70,7 +60,10 @@ async function InventoryContent() {
                 {lowStock.map((r) => (
                   <TableRow key={r.listingId}>
                     <TableCell>
-                      <Link href={`/admin/products/${r.productId}`} className="font-medium text-primary hover:underline">
+                      <Link
+                        href={`/admin/products/${r.productId}`}
+                        className="font-medium text-primary hover:underline"
+                      >
                         {r.productName}
                       </Link>
                       <p className="text-xs text-muted-foreground">
@@ -85,14 +78,16 @@ async function InventoryContent() {
                     <TableCell className="text-right tabular-nums">
                       {r.quantity === 0 ? <Badge variant="destructive">0</Badge> : r.quantity}
                     </TableCell>
-                    <TableCell className="text-right text-muted-foreground tabular-nums">{r.threshold}</TableCell>
+                    <TableCell className="text-right text-muted-foreground tabular-nums">
+                      {r.threshold}
+                    </TableCell>
                     <TableCell>
                       <ListingActions
                         listing={{
                           id: r.listingId,
                           label: `${r.productName} · ${r.variantName}`,
-                          price: prices.get(r.listingId)?.price ?? "0",
-                          currency: prices.get(r.listingId)?.currency ?? "TRY",
+                          price: r.price,
+                          currency: r.currency,
                           stock: r.quantity,
                           lowStockThreshold: r.threshold,
                         }}

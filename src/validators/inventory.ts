@@ -25,7 +25,11 @@ export const stockAdjustSchema = z
   });
 
 export const lowStockThresholdSchema = z.object({
-  threshold: z.coerce.number({ error: "validation.number" }).int("validation.integer").min(0, "validation.min").max(10_000, "validation.max"),
+  threshold: z.coerce
+    .number({ error: "validation.number" })
+    .int("validation.integer")
+    .min(0, "validation.min")
+    .max(10_000, "validation.max"),
 });
 
 export const priceChangeSchema = z.object({ price: priceText });

@@ -19,7 +19,11 @@ export type PriceChangeResult = { changed: boolean; previousPrice: string; price
  *   4. audit.
  * Same-price submissions are a no-op (no history row).
  */
-export async function changePrice(actor: Actor | null, listingId: string, raw: unknown): Promise<PriceChangeResult> {
+export async function changePrice(
+  actor: Actor | null,
+  listingId: string,
+  raw: unknown,
+): Promise<PriceChangeResult> {
   assertAuthenticated(actor);
   const { price } = parseInput(priceChangeSchema, raw);
   const newPrice = toMoney(price);

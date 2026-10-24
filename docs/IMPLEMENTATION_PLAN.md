@@ -46,7 +46,7 @@ Better Auth + Prisma adaptörü. User/Session/Account/Verification ve Address mo
 Modeller: Product, ProductVariant, ProductImage, Attribute, CategoryAttribute, ProductAttributeValue, Seller, SellerListing (fiyatsız iskelet + Inventory 1:1). Admin layout + `/admin`, `/admin/categories`, `/admin/brands`, `/admin/products` (varyant ve özellik düzenleme), `/admin/sellers` (satıcı ve satıcı kullanıcısı oluşturma). Katalog sorgu servisi: filtre, sıralama, sayfalama (Zod şeması). Placeholder görsel sistemi. Demo katalog seed'i (yaklaşık 40–60 ürün, 3–4 kategori, 4–5 satıcı).
 **Testler:** ürün oluşturma, teklif oluşturma, unique ihlalleri, admin olmayan kullanıcının reddedilmesi, filtre şeması birim testleri.
 
-## Faz 4 — Stok ve fiyat geçmişi
+## Faz 4 — Stok ve fiyat geçmişi ✅ (2026-10-25, rapor: phases/PHASE_04.md)
 (Tablolar, trigger'lar ve INITIAL kayıtlar Faz 3'te oluşturuldu, ADR-017.) `inventoryService.adjust`, `pricingService.changePrice`. `/admin/inventory`, `/admin/prices`. Satıcı paneli (kendi teklifleri). Düşük stok listesi. Fiyat geçmişi sorgusu ve grafik bileşeni (Recharts).
 **Testler:** negatif stok reddi, paralel stok düşümü, fiyat geçmişine UPDATE/DELETE denemesinin DB hatası vermesi, satıcının başka satıcının teklifini değiştirememesi.
 

@@ -60,7 +60,9 @@ async function PricesContent({ searchParams }: { searchParams: PageProps<"/admin
           </TableHeader>
           <TableBody>
             {page.items.map((h) => {
-              const pct = h.previousPrice ? percentChange(h.previousPrice.toFixed(2), h.price.toFixed(2)) : null;
+              const pct = h.previousPrice
+                ? percentChange(h.previousPrice.toFixed(2), h.price.toFixed(2))
+                : null;
               return (
                 <TableRow key={h.id}>
                   <TableCell className="text-sm whitespace-nowrap text-muted-foreground">
@@ -103,7 +105,13 @@ async function PricesContent({ searchParams }: { searchParams: PageProps<"/admin
           </TableBody>
         </Table>
       </div>
-      <Pagination page={page.page} pageCount={page.pageCount} total={page.total} searchParams={flat} basePath="/admin/prices" />
+      <Pagination
+        page={page.page}
+        pageCount={page.pageCount}
+        total={page.total}
+        searchParams={flat}
+        basePath="/admin/prices"
+      />
     </>
   );
 }

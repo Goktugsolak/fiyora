@@ -14,7 +14,12 @@ export async function listMyListings(actor: Actor | null) {
   const db = getDb();
   const sellerId = await getActorSellerId(db, actor);
   if (!sellerId) {
-    await recordAudit({ actorId: actor.userId, action: "access.denied", entityType: "route", entityId: "/seller" });
+    await recordAudit({
+      actorId: actor.userId,
+      action: "access.denied",
+      entityType: "route",
+      entityId: "/seller",
+    });
     throw new ForbiddenError();
   }
   const seller = await db.seller.findUniqueOrThrow({
