@@ -18,20 +18,31 @@ export function CompareSync({ urlIds, validIds }: { urlIds: string[]; validIds: 
   const validKey = validIds.join(",");
   const storedKey = stored.join(",");
 
+  const hasUrlIds = urlIds.length > 0;
+
+  // No ids in the URL: restore the stored list. The store reads empty during hydration, so this
+  // must re-run when the real stored value arrives.
   useEffect(() => {
-    if (urlIds.length === 0) {
-      if (storedKey) router.replace(compareHref(storedKey.split(",")));
-      return;
-    }
-    if (validKey !== storedKey) setCompareIds(validKey ? validKey.split(",") : []);
-    // Only react to what the server rendered; storedKey changes are caused by this effect itself.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [validKey, urlIds.length]);
+    if (!hasUrlIds && storedKey) router.replace(compareHref(storedKey.split(",")));
+  }, [hasUrlIds, storedKey, router]);
+
+  // Ids in the URL (e.g. a shared link): they become the stored list, minus ids the server dropped.
+  useEffect(() => {
+    if (hasUrlIds) setCompareIds(validKey ? validKey.split(",") : []);
+  }, [hasUrlIds, validKey]);
 
   return null;
 }
 
-export function RemoveFromCompare({ variantId, ids, label }: { variantId: string; ids: string[]; label: string }) {
+export function RemoveFromCompare({
+  variantId,
+  ids,
+  label,
+}: {
+  variantId: string;
+  ids: string[];
+  label: string;
+}) {
   const t = useTranslations("shop.compare");
   const router = useRouter();
   return (
@@ -53,12 +64,7 @@ export function RemoveFromCompare({ variantId, ids, label }: { variantId: string
 export function ClearCompare() {
   const t = useTranslations("shop.compare");
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      asChild
-      onClick={() => setCompareIds([])}
-    >
+    <Button variant="outline" size="sm" asChild onClick={() => setCompareIds([])}>
       <Link href="/compare?ids=">{t("clear")}</Link>
     </Button>
   );

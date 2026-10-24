@@ -12,7 +12,7 @@ export function ProductCard({ product }: { product: SearchResultCard }) {
   const href = `/products/${product.slug}`;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-card transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-ring">
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-card transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-md">
       <Link href={href} tabIndex={-1} aria-hidden="true">
         <ProductImage
           src={product.image?.url ?? "/placeholders/product.svg"}
@@ -23,7 +23,9 @@ export function ProductCard({ product }: { product: SearchResultCard }) {
         />
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{product.brand.name}</p>
+        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          {product.brand.name}
+        </p>
         <h3 className="line-clamp-2 text-sm leading-snug font-semibold">
           <Link href={href} className="outline-none hover:text-primary focus-visible:underline">
             {product.name}
@@ -33,7 +35,9 @@ export function ProductCard({ product }: { product: SearchResultCard }) {
           {product.minPrice ? (
             <p>
               <span className="block text-xs text-muted-foreground">{t("from")}</span>
-              <span className="text-lg font-bold tabular-nums">{formatMoney(product.minPrice, product.currency)}</span>
+              <span className="text-lg font-bold tabular-nums">
+                {formatMoney(product.minPrice, product.currency)}
+              </span>
             </p>
           ) : (
             <p className="text-sm text-muted-foreground">{t("noOffer")}</p>

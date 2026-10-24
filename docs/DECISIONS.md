@@ -205,3 +205,24 @@ Birim sistemi: Depolama ve RAM için kanonik birim GB'tır. Dönüşüm kurallar
 **Karar:** Her admin sayfası senkron bir kabuk (başlık, statik metin) ve kendi `<Suspense>` sınırı içinde async bir içerik bileşeni şeklinde yazılıyor. İçerik bileşeni önce `getAdminViewer(path)` çağırıyor. Bu fonksiyon oturumsuz kullanıcıyı `/login`'e yönlendiriyor, admin olmayan kullanıcı için tek bir `access.denied` audit kaydı yazıp `null` dönüyor. `null` dönünce sayfa hiçbir servis çağırmadan `<AdminAccessDenied />` gösteriyor. `searchParams`/`params` promise olarak içerik bileşenine geçiriliyor ve Suspense içinde çözülüyor. Servislerdeki `requireAdmin` asıl güvenlik sınırı olarak kalıyor.
 
 **Sonuç:** Canlı testte log'da uyarı kalmadı. Reddedilen istek başına tek audit kaydı yazılıyor. **Sınırlama:** Yanıt akışla gönderildiği için sayfa içindeki "bulunamadı" durumları HTTP 200 ile dönüyor (gövdede açık "Ürün bulunamadı" mesajı var). Gerçek 404 gerektiren herkese açık sayfalarda (Faz 5) kayıt varlığı Suspense'ten önce kontrol edilecek.
+
+---
+
+## ADR-020 — Arama ayrıntıları ve herkese açık sayfalarda "bulunamadı" davranışı
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi · ADR-013'ü ayrıntılandırır, ADR-019'daki bir beklentiyi değiştirir.
+
+**1. FTS yapılandırması: `turkish` yerine `simple` + katlama.** PostgreSQL 18.6 / `tr-TR` üzerinde denendi:
+- `to_tsvector('turkish', 'İPHONE Kılıfı')` → `'İphone'`: kök bulucu Türkçe büyük/küçük harf dönüşümü yapmıyor.
+- Aksanı kaldırılmış metinde kök bulucu tutarsız: `iphone` → `ipho`, `kulakligi` köklenmiyor.
+- Kullanıcı aksansız yazdığında (`sarj`) `turkish` sözlüğü aksanlı belgeyle (`şarj`) eşleşmiyor.
+
+Karar: Arama anahtarı her iki tarafta `lower(unaccent(x))` (SQL `search_fold()`, uygulamada `normalizeSearchText()`). Belge `to_tsvector('simple', …)` ile ağırlıklandırılıyor (ad A, marka/kategori B, varyant adı + özellik değerleri C, açıklama D). Sorgu her kelime için önek eşleşmesi (`16:* & gb:*`). Çoğul/ek ve yazım hatası toleransı `pg_trgm` `word_similarity ≥ 0.5` ile (4 karakterden kısa sorgularda kapalı, çünkü fazla eşleşiyor). Kök bulma yok, bu bilinçli bir takas: öngörülebilir ve testle sabitlenebilir sonuç.
+
+`product.search_text` ve `product.search_vector` uygulama tarafından yazılmaz, trigger'larla güncellenir (ürün, varyant, özellik değeri, marka adı, kategori adı değişimleri). `unaccent()` STABLE olduğu için generated column kullanılamadı.
+
+**2. Herkese açık detay sayfalarında HTTP durum kodu.** ADR-019, gerçek 404 için kayıt varlığının Suspense'ten önce kontrol edileceğini öngörüyordu. Next.js 16 + Cache Components'ta dinamik bir segmentte `params`'a Suspense dışında erişmek, build sırasında en az bir değer döndüren `generateStaticParams` gerektiriyor. Bu da build'in veritabanına bağlanması demek ve "`next build` `.env` olmadan çalışır" kuralını bozuyor.
+
+Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound()` çağırıyor. Akış başlamış olduğu için yanıt HTTP 200 kalıyor, Next.js sayfaya `<meta name="robots" content="noindex">` ekliyor ve `(site)/not-found.tsx` arayüzünü gösteriyor (canlı testte doğrulandı). Gerçek 404 gerekirse seçenekler: build'de DB erişimini kabul edip `generateStaticParams` eklemek ya da `proxy.ts`'te varlık kontrolü yapmak.
+
+**3. Arama sayfaları JavaScript gerektirir.** Filtreler GET formu (durum URL'de, her değer sunucuda Zod ile doğrulanıyor), ancak sayfa içeriği akışla geldiği için JS kapalıyken Suspense içeriği görünmüyor. "JS'siz çalışır" hedeflenmedi.

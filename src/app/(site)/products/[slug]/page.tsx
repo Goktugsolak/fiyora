@@ -53,13 +53,19 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
   const best = variant?.offers[0];
   // Chart opens on the selected variant.
   const orderedHistory = variant
-    ? [...history.filter((h) => h.variantId === variant.id), ...history.filter((h) => h.variantId !== variant.id)]
+    ? [
+        ...history.filter((h) => h.variantId === variant.id),
+        ...history.filter((h) => h.variantId !== variant.id),
+      ]
     : history;
   const path = `/products/${product.slug}`;
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
-      <nav aria-label={t("breadcrumb")} className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+      <nav
+        aria-label={t("breadcrumb")}
+        className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground"
+      >
         <Link href="/" className="hover:text-foreground">
           {t("home")}
         </Link>
@@ -101,7 +107,9 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
 
         <div className="flex flex-col gap-5">
           <div>
-            <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">{product.brand.name}</p>
+            <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
+              {product.brand.name}
+            </p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{product.name}</h1>
             {variant ? (
               <p className="mt-1 text-sm text-muted-foreground">
@@ -158,7 +166,9 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
           <p className="flex items-center gap-2 text-sm">
             <ShieldCheckIcon className="size-4 text-muted-foreground" aria-hidden="true" />
             {t("warranty")}:{" "}
-            {product.warrantyMonths ? t("warrantyMonths", { count: product.warrantyMonths }) : t("warrantyUnknown")}
+            {product.warrantyMonths
+              ? t("warrantyMonths", { count: product.warrantyMonths })
+              : t("warrantyUnknown")}
           </p>
         </div>
       </div>

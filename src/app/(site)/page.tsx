@@ -160,7 +160,9 @@ async function Categories() {
             className="flex h-full flex-col rounded-xl border bg-card p-4 shadow-card transition-colors hover:border-primary"
           >
             <span className="font-semibold">{c.name}</span>
-            <span className="text-sm text-muted-foreground">{t("categoryCount", { count: c.productCount })}</span>
+            <span className="text-sm text-muted-foreground">
+              {t("categoryCount", { count: c.productCount })}
+            </span>
           </Link>
         </li>
       ))}

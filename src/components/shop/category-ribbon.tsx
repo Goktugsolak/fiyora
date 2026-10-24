@@ -37,12 +37,24 @@ const idle = "border border-border bg-background text-foreground hover:border-pr
 const active = "bg-primary text-primary-foreground";
 
 /** Category links (real routes) plus shortcuts to filters that exist in the data model. */
-export function CategoryRibbon({ categories = [], className }: { categories?: RibbonCategory[]; className?: string }) {
+export function CategoryRibbon({
+  categories = [],
+  className,
+}: {
+  categories?: RibbonCategory[];
+  className?: string;
+}) {
   const t = useTranslations("shop.ribbon");
   const pathname = usePathname();
 
   return (
-    <nav aria-label={t("label")} className={cn("no-scrollbar flex w-full items-center gap-1.5 overflow-x-auto py-2.5 sm:gap-2", className)}>
+    <nav
+      aria-label={t("label")}
+      className={cn(
+        "no-scrollbar flex w-full items-center gap-1.5 overflow-x-auto py-2.5 sm:gap-2",
+        className,
+      )}
+    >
       <Link href="/search" className={cn(pill, pathname === "/search" ? active : idle)}>
         <LayersIcon className="size-3.5" aria-hidden="true" />
         {t("all")}
@@ -52,7 +64,12 @@ export function CategoryRibbon({ categories = [], className }: { categories?: Ri
         const href = `/categories/${cat.slug}`;
         const isActive = pathname === href;
         return (
-          <Link key={cat.id} href={href} aria-current={isActive ? "page" : undefined} className={cn(pill, isActive ? active : idle)}>
+          <Link
+            key={cat.id}
+            href={href}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(pill, isActive ? active : idle)}
+          >
             <Icon className="size-3.5" aria-hidden="true" />
             {cat.name}
           </Link>

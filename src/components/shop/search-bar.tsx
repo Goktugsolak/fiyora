@@ -6,7 +6,7 @@ import { SearchIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Plain GET form to /search (works without JavaScript). Client-side only to pre-fill the current
+ * Plain GET form to /search (native submit, no client routing logic). Client-side only to pre-fill the current
  * query; `key` resets the uncontrolled input when the URL query changes.
  */
 export function SearchBar({ className }: { className?: string }) {
@@ -16,7 +16,12 @@ export function SearchBar({ className }: { className?: string }) {
   const q = pathname === "/search" ? (searchParams.get("q") ?? "") : "";
 
   return (
-    <form action="/search" method="get" role="search" className={cn("relative flex w-full max-w-2xl items-center", className)}>
+    <form
+      action="/search"
+      method="get"
+      role="search"
+      className={cn("relative flex w-full max-w-2xl items-center", className)}
+    >
       <SearchIcon className="pointer-events-none absolute left-3 size-4 text-primary" aria-hidden="true" />
       <input
         key={q}

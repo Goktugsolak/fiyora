@@ -78,7 +78,14 @@ describe("parseSearchParams", () => {
       sort: "DROP",
       page: "-1",
     });
-    expect(f).toMatchObject({ q: undefined, category: undefined, minPrice: undefined, maxPrice: undefined, sort: "relevance", page: 1 });
+    expect(f).toMatchObject({
+      q: undefined,
+      category: undefined,
+      minPrice: undefined,
+      maxPrice: undefined,
+      sort: "relevance",
+      page: 1,
+    });
   });
 
   it("repeated checkbox params are merged (GET form)", () => {
@@ -104,7 +111,16 @@ describe("parseSearchParams", () => {
   });
 
   it("toSearchParams is the inverse of parseSearchParams", () => {
-    const raw = { q: "telefon", category: "akilli-telefon", brand: "lumio", min: "100", "f.ram": "8,16", "f.size.min": "6", sort: "newest", page: "2" };
+    const raw = {
+      q: "telefon",
+      category: "akilli-telefon",
+      brand: "lumio",
+      min: "100",
+      "f.ram": "8,16",
+      "f.size.min": "6",
+      sort: "newest",
+      page: "2",
+    };
     const f = parseSearchParams(raw);
     expect(parseSearchParams(Object.fromEntries(toSearchParams(f)))).toEqual(f);
   });

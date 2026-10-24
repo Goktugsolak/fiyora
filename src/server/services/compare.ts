@@ -5,8 +5,6 @@ import { getDb } from "@/server/db/client";
 // Comparison of up to MAX_COMPARE variants (ADR-009: the list lives in the browser/URL; the table is
 // always built from current database rows). Published products and active variants only.
 
-
-
 export type CompareItem = {
   variantId: string;
   sku: string;
@@ -51,8 +49,14 @@ export async function getComparison(variantIds: readonly string[]): Promise<Comp
           slug: true,
           warrantyMonths: true,
           brand: { select: { name: true } },
-          category: { select: { name: true, attributes: { select: { attributeId: true, sortOrder: true } } } },
-          images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, isPlaceholder: true } },
+          category: {
+            select: { name: true, attributes: { select: { attributeId: true, sortOrder: true } } },
+          },
+          images: {
+            orderBy: { sortOrder: "asc" },
+            take: 1,
+            select: { url: true, alt: true, isPlaceholder: true },
+          },
         },
       },
       attributeValues: {
@@ -87,7 +91,12 @@ export async function getComparison(variantIds: readonly string[]): Promise<Comp
       category: v.product.category.name,
       image: v.product.images[0] ?? null,
       bestOffer: best
-        ? { listingId: best.id, seller: best.seller.name, price: best.price.toFixed(2), currency: best.currency }
+        ? {
+            listingId: best.id,
+            seller: best.seller.name,
+            price: best.price.toFixed(2),
+            currency: best.currency,
+          }
         : null,
       offerCount: v.listings.length,
       inStock: v.listings.some((l) => (l.inventory?.quantity ?? 0) > 0),
@@ -95,7 +104,9 @@ export async function getComparison(variantIds: readonly string[]): Promise<Comp
   });
 
   // Attribute rows: union of all items' attributes, in the first item's category order, then label.
-  const order = new Map(ordered[0]?.product.category.attributes.map((a) => [a.attributeId, a.sortOrder]) ?? []);
+  const order = new Map(
+    ordered[0]?.product.category.attributes.map((a) => [a.attributeId, a.sortOrder]) ?? [],
+  );
   const attrs = new Map<string, { key: string; label: string; sort: number }>();
   for (const v of ordered) {
     for (const av of v.attributeValues) {

@@ -95,12 +95,10 @@ export async function searchProducts(filters: SearchFilters): Promise<SearchResu
   const defs = category ? await filterableAttributes(category.id) : [];
   const attributes = sanitizeAttributeFilters(filters.attributes, defs);
   const brandIds = filters.brands?.length
-    ? (
-        await db.brand.findMany({
-          where: { slug: { in: filters.brands }, isActive: true },
-          select: { id: true, slug: true },
-        })
-      )
+    ? await db.brand.findMany({
+        where: { slug: { in: filters.brands }, isActive: true },
+        select: { id: true, slug: true },
+      })
     : [];
 
   const tsQuery = filters.q ? toPrefixTsQuery(filters.q) : null;
@@ -120,7 +118,12 @@ export async function searchProducts(filters: SearchFilters): Promise<SearchResu
   const textCond = tsQuery ? textMatch(tsQuery, folded) : Prisma.empty;
   const attrConds = attributes.length
     ? Prisma.join(
-        attributes.map((a) => attributeCondition(a, defs.find((d) => d.key === a.key)!)),
+        attributes.map((a) =>
+          attributeCondition(
+            a,
+            defs.find((d) => d.key === a.key)!,
+          ),
+        ),
         " ",
       )
     : Prisma.empty;
@@ -237,7 +240,10 @@ function attributeCondition(filter: AttributeFilter, def: AttributeDef): Prisma.
  * Keeps only filters on the category's filterable attributes and coerces them to the attribute's
  * data type (the URL format is type-agnostic). Unknown keys are dropped, never passed to SQL.
  */
-export function sanitizeAttributeFilters(filters: AttributeFilter[], defs: AttributeDef[]): AttributeFilter[] {
+export function sanitizeAttributeFilters(
+  filters: AttributeFilter[],
+  defs: AttributeDef[],
+): AttributeFilter[] {
   const out: AttributeFilter[] = [];
   for (const f of filters) {
     const def = defs.find((d) => d.key === f.key);
@@ -279,7 +285,11 @@ async function toCards(rows: MatchedRow[]): Promise<SearchResultCard[]> {
       name: true,
       brand: { select: { name: true, slug: true } },
       category: { select: { name: true, slug: true } },
-      images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, isPlaceholder: true } },
+      images: {
+        orderBy: { sortOrder: "asc" },
+        take: 1,
+        select: { url: true, alt: true, isPlaceholder: true },
+      },
       _count: { select: { variants: { where: { isActive: true } } } },
     },
   });
@@ -320,9 +330,7 @@ async function buildFacets(categoryId: string | null, defs: AttributeDef[]): Pro
 
   if (defs.length === 0) return { brands, attributes: [] };
 
-  const values = await db.$queryRaw<
-    { attributeId: string; value: string; label: string; count: number }[]
-  >`
+  const values = await db.$queryRaw<{ attributeId: string; value: string; label: string; count: number }[]>`
     SELECT av.attribute_id AS "attributeId",
            coalesce(av.value_text, trim_scale(av.value_number)::text,
                     CASE WHEN av.value_bool THEN '1' ELSE '0' END) AS value,

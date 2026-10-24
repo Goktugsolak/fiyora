@@ -35,7 +35,11 @@ export async function listMyFavorites(actor: Actor | null): Promise<FavoriteItem
           name: true,
           status: true,
           brand: { select: { name: true } },
-          images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true, isPlaceholder: true } },
+          images: {
+            orderBy: { sortOrder: "asc" },
+            take: 1,
+            select: { url: true, alt: true, isPlaceholder: true },
+          },
           variants: {
             where: { isActive: true },
             select: {
@@ -53,7 +57,10 @@ export async function listMyFavorites(actor: Actor | null): Promise<FavoriteItem
   });
   return rows.map(({ createdAt, product: p }) => {
     const prices = p.variants.flatMap((v) => v.listings.map((l) => l.price));
-    const min = prices.reduce<(typeof prices)[number] | null>((m, x) => (m === null || x.lt(m) ? x : m), null);
+    const min = prices.reduce<(typeof prices)[number] | null>(
+      (m, x) => (m === null || x.lt(m) ? x : m),
+      null,
+    );
     const published = p.status === "PUBLISHED";
     return {
       productId: p.id,
@@ -81,7 +88,10 @@ export async function isFavorite(actor: Actor | null, productId: string): Promis
 export async function addFavorite(actor: Actor | null, productId: string): Promise<void> {
   assertAuthenticated(actor);
   const db = getDb();
-  const product = await db.product.findFirst({ where: { id: productId, status: "PUBLISHED" }, select: { id: true } });
+  const product = await db.product.findFirst({
+    where: { id: productId, status: "PUBLISHED" },
+    select: { id: true },
+  });
   if (!product) throw new NotFoundError();
   const count = await db.favorite.count({ where: { userId: actor.userId } });
   if (count >= MAX_FAVORITES) return;

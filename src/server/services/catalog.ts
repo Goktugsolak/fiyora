@@ -41,7 +41,11 @@ export async function getCatalogStats() {
   const [products, offers, sellers, priceChanges] = await Promise.all([
     db.product.count({ where: { status: "PUBLISHED" } }),
     db.sellerListing.count({
-      where: { status: "ACTIVE", seller: { status: "ACTIVE" }, variant: { product: { status: "PUBLISHED" } } },
+      where: {
+        status: "ACTIVE",
+        seller: { status: "ACTIVE" },
+        variant: { product: { status: "PUBLISHED" } },
+      },
     }),
     db.seller.count({ where: { status: "ACTIVE" } }),
     db.priceHistory.count(),

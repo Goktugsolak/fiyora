@@ -61,13 +61,7 @@ export const searchFiltersSchema = z.object({
     .transform((v) => (v === "" ? undefined : v))
     .optional()
     .catch(undefined),
-  category: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .refine(isValidSlug)
-    .optional()
-    .catch(undefined),
+  category: z.string().trim().toLowerCase().refine(isValidSlug).optional().catch(undefined),
   brands: slugList,
   minPrice: filterPrice,
   maxPrice: filterPrice,
@@ -130,7 +124,8 @@ export function parseSearchParams(raw: RawSearchParams): SearchFilters {
 
   const attributes: AttributeFilter[] = [];
   for (const [key, e] of byKey) {
-    if (e.min !== undefined || e.max !== undefined) attributes.push({ key, kind: "range", min: e.min, max: e.max });
+    if (e.min !== undefined || e.max !== undefined)
+      attributes.push({ key, kind: "range", min: e.min, max: e.max });
     else if (e.values && e.values.length > 0) attributes.push({ key, kind: "values", values: e.values });
   }
   return { ...base, attributes };

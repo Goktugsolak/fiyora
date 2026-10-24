@@ -71,13 +71,24 @@ async function CompareContent({ searchParams }: { searchParams: PageProps<"/comp
 
 function CompareTable({ cmp, ids }: { cmp: Comparison; ids: string[] }) {
   const t = useTranslations("shop.compare");
-  const missing = <span aria-label={t("missingLabel")} className="text-muted-foreground">{t("missing")}</span>;
+  const missing = (
+    <span aria-label={t("missingLabel")} className="text-muted-foreground">
+      {t("missing")}
+    </span>
+  );
 
   const rows: { label: string; cells: React.ReactNode[] }[] = [
     { label: t("brand"), cells: cmp.items.map((i) => i.brand) },
     { label: t("category"), cells: cmp.items.map((i) => i.category) },
     { label: t("variant"), cells: cmp.items.map((i) => i.variantName) },
-    { label: t("sku"), cells: cmp.items.map((i) => <span key={i.sku} className="font-mono text-xs">{i.sku}</span>) },
+    {
+      label: t("sku"),
+      cells: cmp.items.map((i) => (
+        <span key={i.sku} className="font-mono text-xs">
+          {i.sku}
+        </span>
+      )),
+    },
     {
       label: t("bestPrice"),
       cells: cmp.items.map((i) =>
@@ -86,7 +97,9 @@ function CompareTable({ cmp, ids }: { cmp: Comparison; ids: string[] }) {
             {formatMoney(i.bestOffer.price, i.bestOffer.currency)}
           </span>
         ) : (
-          <span key={i.variantId} className="text-muted-foreground">{t("noOffer")}</span>
+          <span key={i.variantId} className="text-muted-foreground">
+            {t("noOffer")}
+          </span>
         ),
       ),
     },
@@ -120,7 +133,10 @@ function CompareTable({ cmp, ids }: { cmp: Comparison; ids: string[] }) {
             {cmp.items.map((i) => (
               <th key={i.variantId} scope="col" className="p-3 text-left font-normal">
                 <div className="flex items-start justify-between gap-2">
-                  <Link href={`/products/${i.product.slug}?v=${encodeURIComponent(i.sku)}`} className="group grid gap-2">
+                  <Link
+                    href={`/products/${i.product.slug}?v=${encodeURIComponent(i.sku)}`}
+                    className="group grid gap-2"
+                  >
                     <ProductImage
                       src={i.image?.url ?? "/placeholders/product.svg"}
                       alt=""
@@ -128,7 +144,9 @@ function CompareTable({ cmp, ids }: { cmp: Comparison; ids: string[] }) {
                       placeholderLabel={t("placeholder")}
                       className="aspect-square w-28 rounded-lg border"
                     />
-                    <span className="line-clamp-2 font-semibold group-hover:text-primary">{i.product.name}</span>
+                    <span className="line-clamp-2 font-semibold group-hover:text-primary">
+                      {i.product.name}
+                    </span>
                   </Link>
                   <RemoveFromCompare variantId={i.variantId} ids={ids} label={i.product.name} />
                 </div>

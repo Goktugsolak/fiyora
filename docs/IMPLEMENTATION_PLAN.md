@@ -50,7 +50,7 @@ Modeller: Product, ProductVariant, ProductImage, Attribute, CategoryAttribute, P
 (Tablolar, trigger'lar ve INITIAL kayıtlar Faz 3'te oluşturuldu, ADR-017.) `inventoryService.adjust`, `pricingService.changePrice`. `/admin/inventory`, `/admin/prices`. Satıcı paneli (kendi teklifleri). Düşük stok listesi. Fiyat geçmişi sorgusu ve grafik bileşeni (Recharts).
 **Testler:** negatif stok reddi, paralel stok düşümü, fiyat geçmişine UPDATE/DELETE denemesinin DB hatası vermesi, satıcının başka satıcının teklifini değiştirememesi.
 
-## Faz 5 — Müşteri deneyimi ve arama
+## Faz 5 — Müşteri deneyimi ve arama ✅ (2026-10-25, rapor: phases/PHASE_05.md)
 search_vector + trigger migration. `searchService`. `/`, `/categories/[slug]`, `/search`, `/products/[slug]` (teklif tablosu, fiyat geçmişi grafiği, "yeterli veri yok" durumu), `/favorites`, `/compare`. Özellik filtreleri (CategoryAttribute.isFilterable). Responsive kontrolü.
 **Testler:** Türkçe normalizasyon (`şarj`/`sarj`, `İ`/`i`), filtre doğruluğu, sonuç olmadığında boş durum, karşılaştırmada eksik özelliğin "—" olarak gösterilmesi.
 

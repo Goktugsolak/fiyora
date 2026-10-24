@@ -26,7 +26,9 @@ async function buildCatalog(db: PrismaClient) {
     data: { key: "color", label: "Renk", dataType: "ENUM", allowedValues: ["Siyah", "Gri"] },
   });
   const nfc = await db.attribute.create({ data: { key: "nfc", label: "NFC", dataType: "BOOLEAN" } });
-  const secret = await db.attribute.create({ data: { key: "internal_code", label: "Kod", dataType: "TEXT" } });
+  const secret = await db.attribute.create({
+    data: { key: "internal_code", label: "Kod", dataType: "TEXT" },
+  });
   await db.categoryAttribute.createMany({
     data: [
       { categoryId: phones.id, attributeId: ram.id, isFilterable: true, sortOrder: 0 },
@@ -36,8 +38,12 @@ async function buildCatalog(db: PrismaClient) {
     ],
   });
 
-  const sellerA = await db.seller.create({ data: { name: "Satıcı A", slug: "satici-a", contactEmail: "a@x.test" } });
-  const sellerB = await db.seller.create({ data: { name: "Satıcı B", slug: "satici-b", contactEmail: "b@x.test" } });
+  const sellerA = await db.seller.create({
+    data: { name: "Satıcı A", slug: "satici-a", contactEmail: "a@x.test" },
+  });
+  const sellerB = await db.seller.create({
+    data: { name: "Satıcı B", slug: "satici-b", contactEmail: "b@x.test" },
+  });
 
   async function product(
     name: string,
@@ -46,7 +52,13 @@ async function buildCatalog(db: PrismaClient) {
     brandId: string,
     variants: {
       name: string;
-      attrs?: { attributeId: string; valueNumber?: string; valueText?: string; valueBool?: boolean; display: string }[];
+      attrs?: {
+        attributeId: string;
+        valueNumber?: string;
+        valueText?: string;
+        valueBool?: boolean;
+        display: string;
+      }[];
       offers?: { sellerId: string; price: string; stock: number }[];
     }[],
     status: "PUBLISHED" | "DRAFT" = "PUBLISHED",
@@ -124,7 +136,9 @@ async function buildCatalog(db: PrismaClient) {
     [{ name: "Standart", offers: [{ sellerId: sellerA.id, price: "1.00", stock: 1 }] }],
     "DRAFT",
   );
-  const noOffer = await product("Teklifsiz Telefon", "teklifsiz-telefon", phones.id, inci.id, [{ name: "Standart" }]);
+  const noOffer = await product("Teklifsiz Telefon", "teklifsiz-telefon", phones.id, inci.id, [
+    { name: "Standart" },
+  ]);
 
   return { phones, accessories, lumio, inci, stand, caseP, phone, draft, noOffer };
 }
@@ -147,7 +161,15 @@ describe("public search, comparison and favorites (test DB)", () => {
 
   describe("Turkish normalization", () => {
     it("app normalizeSearchText equals SQL search_fold = lower(unaccent(x))", async () => {
-      const samples = ["Şarj", "İPHONE", "Işık", "kılıf", "ÇÖĞÜŞ çöğüş", "İstanbul Iğdır", "Dizüstü  Bilgisayar"];
+      const samples = [
+        "Şarj",
+        "İPHONE",
+        "Işık",
+        "kılıf",
+        "ÇÖĞÜŞ çöğüş",
+        "İstanbul Iğdır",
+        "Dizüstü  Bilgisayar",
+      ];
       for (const s of samples) {
         const [row] = await db.$queryRaw<{ v: string }[]>`SELECT search_fold(${s}) AS v`;
         // SQL keeps double spaces; the app also collapses whitespace.
@@ -195,7 +217,10 @@ describe("public search, comparison and favorites (test DB)", () => {
       const all = await search({});
       expect(all.items.map((i) => i.slug)).not.toContain("taslak-telefon");
       expect(all.total).toBe(4);
-      expect(all.items.find((i) => i.slug === "teklifsiz-telefon")).toMatchObject({ minPrice: null, offerCount: 0 });
+      expect(all.items.find((i) => i.slug === "teklifsiz-telefon")).toMatchObject({
+        minPrice: null,
+        offerCount: 0,
+      });
     });
 
     it("lowest price, offer and seller counts come from active offers", async () => {
@@ -215,7 +240,10 @@ describe("public search, comparison and favorites (test DB)", () => {
     });
 
     it("category and brand filters (unknown slugs are dropped, not errors)", async () => {
-      expect((await slugs({ category: "aksesuar" })).sort()).toEqual(["iphone-uyumlu-kilif", "isikli-sarj-standi"]);
+      expect((await slugs({ category: "aksesuar" })).sort()).toEqual([
+        "iphone-uyumlu-kilif",
+        "isikli-sarj-standi",
+      ]);
       expect(await slugs({ category: "telefon", brand: "inci" })).toEqual(["teklifsiz-telefon"]);
       const r = await search({ category: "boyle-bir-kategori-yok" });
       expect(r.category).toBeNull();
@@ -290,7 +318,12 @@ describe("public search, comparison and favorites (test DB)", () => {
       const cmp = await getComparison([c.draft.variantIds[0]!, "yok", c.stand.variantIds[0]!]);
       expect(cmp.items.map((i) => i.product.slug)).toEqual(["isikli-sarj-standi"]);
       expect(cmp.missingIds).toHaveLength(2);
-      const many = await getComparison([...c.phone.variantIds, ...c.caseP.variantIds, ...c.stand.variantIds, ...c.noOffer.variantIds]);
+      const many = await getComparison([
+        ...c.phone.variantIds,
+        ...c.caseP.variantIds,
+        ...c.stand.variantIds,
+        ...c.noOffer.variantIds,
+      ]);
       expect(many.items).toHaveLength(4);
     });
   });
@@ -301,7 +334,9 @@ describe("public search, comparison and favorites (test DB)", () => {
       const other = await createTestUser(db);
       await addFavorite(me, c.phone.id);
       await addFavorite(me, c.phone.id);
-      expect((await listMyFavorites(me)).map((f) => [f.slug, f.minPrice])).toEqual([["novabyte-telefon-x", "10000.00"]]);
+      expect((await listMyFavorites(me)).map((f) => [f.slug, f.minPrice])).toEqual([
+        ["novabyte-telefon-x", "10000.00"],
+      ]);
       expect(await listMyFavorites(other)).toEqual([]);
       expect(await isFavorite(other, c.phone.id)).toBe(false);
 

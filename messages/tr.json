@@ -586,7 +586,6 @@
       "clearFilters": "Filtreleri temizle",
       "sort": {
         "label": "Sıralama",
-        "apply": "Sırala",
         "relevance": "İlgi düzeyi",
         "price_asc": "Fiyat: düşükten yükseğe",
         "price_desc": "Fiyat: yüksekten düşüğe",

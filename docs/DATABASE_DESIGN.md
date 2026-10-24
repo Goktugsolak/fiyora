@@ -65,7 +65,7 @@ Faz 2'de uygulanan ek kısıtlar: `email = lower(email)` CHECK'i ve varsayılan 
 
 **Category**: `name`, `slug` unique, `parentId?` (self FK, Restrict), `sortOrder`, `isActive`.
 **Brand**: `name` unique, `slug` unique, `isActive`.
-**Product**: `name`, `slug` unique, `description` (text), `categoryId` FK, `brandId` FK, `status` enum `DRAFT | PUBLISHED | ARCHIVED`, `warrantyMonths Int?`, `searchVector` (tsvector, `Unsupported`, trigger ile güncellenir). İndeks: `(categoryId, status)`, `(brandId)`, GIN(`searchVector`), GIN trigram(`name`).
+**Product**: `name`, `slug` unique, `description` (text), `categoryId` FK, `brandId` FK, `status` enum `DRAFT | PUBLISHED | ARCHIVED`, `warrantyMonths Int?`, `searchText` (katlanmış metin) ve `searchVector` (tsvector, `Unsupported`); ikisi de trigger ile güncellenir (ADR-020). İndeks: `(categoryId, status)`, `(brandId)`, GIN(`search_vector`), GIN trigram(`search_text`).
 **ProductVariant**: `productId` FK (Cascade yalnızca DRAFT ürünler için, servis kuralı. Teklifi olan varyant silinemez, Restrict), `sku` unique, `name` (ör. "16 GB / 512 GB · Gri"), `isDefault`, `isActive`.
 **ProductImage**: `productId`, `url`, `alt`, `sortOrder`, `isPlaceholder Boolean`.
 

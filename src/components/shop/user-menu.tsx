@@ -4,7 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDownIcon, HeartIcon, LogOutIcon, MapPinIcon, ShieldIcon, StoreIcon, UserIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  HeartIcon,
+  LogOutIcon,
+  MapPinIcon,
+  ShieldIcon,
+  StoreIcon,
+  UserIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

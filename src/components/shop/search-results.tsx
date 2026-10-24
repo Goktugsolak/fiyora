@@ -20,7 +20,7 @@ type Props = {
   categories?: CategorySummary[];
 };
 
-/** Results + GET filter form. Works without JavaScript; every value is re-validated on the server. */
+/** Results + GET filter form (state lives in the URL); every value is re-validated on the server. */
 export function SearchResults({ result, basePath, title, categories }: Props) {
   const t = useTranslations("shop.search");
   const { applied } = result;
@@ -42,7 +42,7 @@ export function SearchResults({ result, basePath, title, categories }: Props) {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        {/* Mobile: collapsible (no JS needed); desktop: always-open panel. */}
+        {/* Mobile: collapsible <details>; desktop: always-open panel. */}
         <aside className="min-w-0" aria-label={t("filtersLabel")}>
           <details className="rounded-xl border bg-card shadow-card lg:hidden">
             <summary className="flex cursor-pointer items-center gap-2 px-4 py-3 text-sm font-semibold">
@@ -50,11 +50,21 @@ export function SearchResults({ result, basePath, title, categories }: Props) {
               {t("showFilters")}
             </summary>
             <div className="px-4 pb-4">
-              <FilterForm result={result} basePath={basePath} categories={categories} linkFilters={linkFilters} />
+              <FilterForm
+                result={result}
+                basePath={basePath}
+                categories={categories}
+                linkFilters={linkFilters}
+              />
             </div>
           </details>
           <div className="hidden lg:block">
-            <FilterForm result={result} basePath={basePath} categories={categories} linkFilters={linkFilters} />
+            <FilterForm
+              result={result}
+              basePath={basePath}
+              categories={categories}
+              linkFilters={linkFilters}
+            />
           </div>
         </aside>
 
@@ -73,11 +83,6 @@ export function SearchResults({ result, basePath, title, categories }: Props) {
                   </option>
                 ))}
               </AutoSubmitSelect>
-              <noscript>
-                <Button type="submit" size="sm" variant="outline">
-                  {t("sort.apply")}
-                </Button>
-              </noscript>
             </form>
           </div>
 
@@ -99,8 +104,13 @@ export function SearchResults({ result, basePath, title, categories }: Props) {
           </div>
 
           {result.pageCount > 1 ? (
-            <nav aria-label={t("pagination")} className="mt-6 flex items-center justify-between gap-3 text-sm">
-              <p className="text-muted-foreground">{t("pageOf", { page: result.page, pageCount: result.pageCount })}</p>
+            <nav
+              aria-label={t("pagination")}
+              className="mt-6 flex items-center justify-between gap-3 text-sm"
+            >
+              <p className="text-muted-foreground">
+                {t("pageOf", { page: result.page, pageCount: result.pageCount })}
+              </p>
               <div className="flex gap-2">
                 {result.page > 1 ? (
                   <Button variant="outline" size="sm" asChild>
@@ -130,7 +140,15 @@ export function SearchResults({ result, basePath, title, categories }: Props) {
 type Keys = keyof SearchFilters;
 
 /** Carries the current filters into another GET form (e.g. the sort selector). */
-function HiddenFilters({ filters, except, omitCategory }: { filters: SearchFilters; except: Keys[]; omitCategory: boolean }) {
+function HiddenFilters({
+  filters,
+  except,
+  omitCategory,
+}: {
+  filters: SearchFilters;
+  except: Keys[];
+  omitCategory: boolean;
+}) {
   const rest: Partial<SearchFilters> = { ...filters };
   for (const k of except) delete rest[k];
   if (omitCategory) delete rest.category;
@@ -148,7 +166,9 @@ function FilterForm({
   basePath,
   categories,
   linkFilters,
-}: Pick<Props, "result" | "basePath" | "categories"> & { linkFilters: (f: Partial<SearchFilters>) => string }) {
+}: Pick<Props, "result" | "basePath" | "categories"> & {
+  linkFilters: (f: Partial<SearchFilters>) => string;
+}) {
   const t = useTranslations("shop.filters");
   const { applied, facets } = result;
   const selected = (key: string) => applied.attributes.find((a) => a.key === key);
@@ -161,7 +181,13 @@ function FilterForm({
       {categories ? (
         <fieldset className="grid gap-1.5">
           <legend className="mb-1.5 font-semibold">{t("category")}</legend>
-          <Choice type="radio" name="category" value="" label={t("allCategories")} checked={!applied.category} />
+          <Choice
+            type="radio"
+            name="category"
+            value=""
+            label={t("allCategories")}
+            checked={!applied.category}
+          />
           {categories.map((c) => (
             <Choice
               key={c.slug}
@@ -196,16 +222,40 @@ function FilterForm({
       <fieldset className="grid gap-1.5">
         <legend className="mb-1.5 font-semibold">{t("price")}</legend>
         <div className="flex items-center gap-2">
-          <Input name="min" inputMode="decimal" placeholder={t("min")} aria-label={t("min")} defaultValue={applied.minPrice ?? ""} />
+          <Input
+            name="min"
+            inputMode="decimal"
+            placeholder={t("min")}
+            aria-label={t("min")}
+            defaultValue={applied.minPrice ?? ""}
+          />
           <span aria-hidden="true">–</span>
-          <Input name="max" inputMode="decimal" placeholder={t("max")} aria-label={t("max")} defaultValue={applied.maxPrice ?? ""} />
+          <Input
+            name="max"
+            inputMode="decimal"
+            placeholder={t("max")}
+            aria-label={t("max")}
+            defaultValue={applied.maxPrice ?? ""}
+          />
         </div>
       </fieldset>
 
       <fieldset className="grid gap-1.5">
         <legend className="mb-1.5 font-semibold">{t("availability")}</legend>
-        <Choice type="checkbox" name="stock" value="1" label={t("inStock")} checked={applied.inStock ?? false} />
-        <Choice type="checkbox" name="multi" value="1" label={t("multiSeller")} checked={applied.multiSeller ?? false} />
+        <Choice
+          type="checkbox"
+          name="stock"
+          value="1"
+          label={t("inStock")}
+          checked={applied.inStock ?? false}
+        />
+        <Choice
+          type="checkbox"
+          name="multi"
+          value="1"
+          label={t("multiSeller")}
+          checked={applied.multiSeller ?? false}
+        />
       </fieldset>
 
       {facets.attributes.length > 0 ? (
@@ -226,7 +276,13 @@ function FilterForm({
   );
 }
 
-function AttributeFacet({ attr, selected }: { attr: FacetAttribute; selected: SearchFilters["attributes"][number] | undefined }) {
+function AttributeFacet({
+  attr,
+  selected,
+}: {
+  attr: FacetAttribute;
+  selected: SearchFilters["attributes"][number] | undefined;
+}) {
   const t = useTranslations("shop.filters");
   if (attr.range) {
     const range = selected?.kind === "range" ? selected : undefined;
@@ -237,15 +293,31 @@ function AttributeFacet({ attr, selected }: { attr: FacetAttribute; selected: Se
           {attr.unit ? ` (${attr.unit})` : ""}
         </legend>
         <div className="flex items-center gap-2">
-          <Input name={`f.${attr.key}.min`} inputMode="decimal" placeholder={attr.range.min} aria-label={`${attr.label} ${t("min")}`} defaultValue={range?.min ?? ""} />
+          <Input
+            name={`f.${attr.key}.min`}
+            inputMode="decimal"
+            placeholder={attr.range.min}
+            aria-label={`${attr.label} ${t("min")}`}
+            defaultValue={range?.min ?? ""}
+          />
           <span aria-hidden="true">–</span>
-          <Input name={`f.${attr.key}.max`} inputMode="decimal" placeholder={attr.range.max} aria-label={`${attr.label} ${t("max")}`} defaultValue={range?.max ?? ""} />
+          <Input
+            name={`f.${attr.key}.max`}
+            inputMode="decimal"
+            placeholder={attr.range.max}
+            aria-label={`${attr.label} ${t("max")}`}
+            defaultValue={range?.max ?? ""}
+          />
         </div>
       </fieldset>
     );
   }
   const values =
-    selected?.kind === "values" ? selected.values : selected?.kind === "bool" ? [selected.value ? "1" : "0"] : [];
+    selected?.kind === "values"
+      ? selected.values
+      : selected?.kind === "bool"
+        ? [selected.value ? "1" : "0"]
+        : [];
   return (
     <fieldset className="grid gap-1.5">
       <legend className="mb-1.5 font-semibold">{attr.label}</legend>
@@ -281,9 +353,17 @@ function Choice({
 }) {
   return (
     <label className="flex cursor-pointer items-center gap-2 rounded-md py-0.5 hover:text-primary">
-      <input type={type} name={name} value={value} defaultChecked={checked} className="size-4 accent-primary" />
+      <input
+        type={type}
+        name={name}
+        value={value}
+        defaultChecked={checked}
+        className="size-4 accent-primary"
+      />
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {count !== undefined ? <span className="text-xs text-muted-foreground tabular-nums">{count}</span> : null}
+      {count !== undefined ? (
+        <span className="text-xs text-muted-foreground tabular-nums">{count}</span>
+      ) : null}
     </label>
   );
 }
@@ -312,7 +392,10 @@ function ActiveFilters({
   }
   if (applied.minPrice || applied.maxPrice) {
     const range = `${applied.minPrice ? formatMoney(applied.minPrice) : "…"} – ${applied.maxPrice ? formatMoney(applied.maxPrice) : "…"}`;
-    chips.push({ label: t("priceChip", { range }), href: without({ minPrice: undefined, maxPrice: undefined }) });
+    chips.push({
+      label: t("priceChip", { range }),
+      href: without({ minPrice: undefined, maxPrice: undefined }),
+    });
   }
   if (applied.inStock) chips.push({ label: t("stockChip"), href: without({ inStock: undefined }) });
   if (applied.multiSeller) chips.push({ label: t("multiChip"), href: without({ multiSeller: undefined }) });
@@ -321,7 +404,8 @@ function ActiveFilters({
     const label = facet?.label ?? a.key;
     let value: string;
     if (a.kind === "bool") value = a.value ? t("yes") : t("no");
-    else if (a.kind === "range") value = `${a.min ?? "…"} – ${a.max ?? "…"}${facet?.unit ? ` ${facet.unit}` : ""}`;
+    else if (a.kind === "range")
+      value = `${a.min ?? "…"} – ${a.max ?? "…"}${facet?.unit ? ` ${facet.unit}` : ""}`;
     else value = a.values.map((v) => facet?.options.find((o) => o.value === v)?.label ?? v).join(", ");
     chips.push({
       label: `${label}: ${value}`,
