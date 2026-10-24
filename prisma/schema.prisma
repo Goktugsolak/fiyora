@@ -1,0 +1,432 @@
+// SmartMarket AI database schema.
+// Logical design: docs/DATABASE_DESIGN.md. Models are added phase by phase.
+// Constraints Prisma cannot express (CHECK, triggers, extensions) live in migration SQL.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Identity & access (Phase 2). User/Session/Account/Verification follow the
+// field set Better Auth expects; extra User fields are server-assigned only.
+// ---------------------------------------------------------------------------
+
+enum Role {
+  CUSTOMER
+  SELLER
+  ADMIN
+}
+
+model User {
+  id            String     @id @default(cuid())
+  name          String
+  email         String     @unique
+  emailVerified Boolean    @default(false) @map("email_verified")
+  image         String?
+  // Never accepted from sign-up input (Better Auth `input: false`); changed only by userService.
+  role          Role       @default(CUSTOMER)
+  phone         String?
+  banned        Boolean    @default(false)
+  // Required iff role = SELLER (CHECK in migration). Set only by sellerService.
+  sellerId      String?    @map("seller_id")
+  seller        Seller?    @relation("SellerMembers", fields: [sellerId], references: [id], onDelete: Restrict)
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions           Session[]
+  accounts           Account[]
+  addresses          Address[]
+  auditLogs          AuditLog[]
+  sellersCreated     Seller[]            @relation("SellerCreatedBy")
+  priceChanges       PriceHistory[]
+  inventoryMovements InventoryMovement[]
+
+  @@index([role])
+  @@index([sellerId])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(3)
+  scope                 String?
+  // Password hash (scrypt) for the "credential" provider. Never selected outside auth code.
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model Address {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  fullName     String   @map("full_name")
+  phone        String
+  city         String
+  district     String
+  neighborhood String?
+  line         String
+  postalCode   String?  @map("postal_code")
+  // At most one default per user: partial unique index in migration SQL.
+  isDefault    Boolean  @default(false) @map("is_default")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("address")
+}
+
+// Append-only (UPDATE/DELETE blocked by trigger). Metadata must not contain secrets or PII.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?  @map("actor_id")
+  // Restrict, not SetNull: SetNull would UPDATE rows the append-only trigger forbids.
+  // Users with audit history are banned, never hard-deleted.
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  metadata   Json     @default("{}")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@map("audit_log")
+}
+
+// ---------------------------------------------------------------------------
+// Catalog (Phase 1 base; extended in Phase 3)
+// ---------------------------------------------------------------------------
+
+model Category {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  parentId  String?    @map("parent_id")
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children  Category[] @relation("CategoryTree")
+  sortOrder Int        @default(0) @map("sort_order")
+  isActive  Boolean    @default(true) @map("is_active")
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  products   Product[]
+  attributes CategoryAttribute[]
+
+  @@index([parentId])
+  @@map("category")
+}
+
+model Brand {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  products Product[]
+
+  @@map("brand")
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+// Catalog record shared by all sellers. Seller-specific price/stock live in SellerListing.
+model Product {
+  id             String        @id @default(cuid())
+  name           String
+  slug           String        @unique
+  description    String        @default("")
+  categoryId     String        @map("category_id")
+  category       Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brandId        String        @map("brand_id")
+  brand          Brand         @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  status         ProductStatus @default(DRAFT)
+  warrantyMonths Int?          @map("warranty_months")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  variants ProductVariant[]
+  images   ProductImage[]
+
+  @@index([categoryId, status])
+  @@index([brandId])
+  @@map("product")
+}
+
+// A purchasable configuration (e.g. "16 GB / 512 GB · Gri"). Every product has at least one.
+model ProductVariant {
+  id        String   @id @default(cuid())
+  productId String   @map("product_id")
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  sku       String   @unique
+  name      String
+  // At most one default per product: partial unique index in migration SQL.
+  isDefault Boolean  @default(false) @map("is_default")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  attributeValues ProductAttributeValue[]
+  listings        SellerListing[]
+
+  @@index([productId])
+  @@map("product_variant")
+}
+
+model ProductImage {
+  id            String   @id @default(cuid())
+  productId     String   @map("product_id")
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url           String
+  alt           String
+  sortOrder     Int      @default(0) @map("sort_order")
+  // Placeholder images must never be presented as real product photos.
+  isPlaceholder Boolean  @default(true) @map("is_placeholder")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([productId, sortOrder])
+  @@map("product_image")
+}
+
+enum AttributeDataType {
+  NUMBER
+  TEXT
+  BOOLEAN
+  ENUM
+}
+
+enum UnitFamily {
+  NONE
+  DATA_SIZE
+  LENGTH
+  MASS
+  POWER
+  FREQUENCY
+  DURATION
+}
+
+// Canonical attribute dictionary (also the normalization target in Phase 7).
+model Attribute {
+  id            String            @id @default(cuid())
+  key           String            @unique
+  label         String
+  dataType      AttributeDataType @map("data_type")
+  unitFamily    UnitFamily        @default(NONE) @map("unit_family")
+  canonicalUnit String?           @map("canonical_unit")
+  // ENUM attributes: list of allowed values.
+  allowedValues Json?             @map("allowed_values")
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  categories CategoryAttribute[]
+  values     ProductAttributeValue[]
+
+  @@map("attribute")
+}
+
+// Which attributes apply to a category (normalization context + filter definitions).
+model CategoryAttribute {
+  id           String    @id @default(cuid())
+  categoryId   String    @map("category_id")
+  category     Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  attributeId  String    @map("attribute_id")
+  attribute    Attribute @relation(fields: [attributeId], references: [id], onDelete: Restrict)
+  isFilterable Boolean   @default(false) @map("is_filterable")
+  isRequired   Boolean   @default(false) @map("is_required")
+  sortOrder    Int       @default(0) @map("sort_order")
+
+  @@unique([categoryId, attributeId])
+  @@map("category_attribute")
+}
+
+model ProductAttributeValue {
+  id           String         @id @default(cuid())
+  variantId    String         @map("variant_id")
+  variant      ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  attributeId  String         @map("attribute_id")
+  attribute    Attribute      @relation(fields: [attributeId], references: [id], onDelete: Restrict)
+  // Exactly one of the value columns is set (CHECK in migration). Numbers are in canonicalUnit.
+  valueNumber  Decimal?       @map("value_number") @db.Decimal(14, 4)
+  valueText    String?        @map("value_text")
+  valueBool    Boolean?       @map("value_bool")
+  displayValue String         @map("display_value")
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([variantId, attributeId])
+  @@index([attributeId, valueNumber])
+  @@index([attributeId, valueText])
+  @@map("product_attribute_value")
+}
+
+// ---------------------------------------------------------------------------
+// Sellers, offers, stock, price history (Phase 3 creates; Phase 4 adds change services)
+// ---------------------------------------------------------------------------
+
+enum SellerStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+model Seller {
+  id           String       @id @default(cuid())
+  name         String
+  slug         String       @unique
+  contactEmail String       @map("contact_email")
+  taxNumber    String?      @map("tax_number")
+  status       SellerStatus @default(ACTIVE)
+  createdById  String?      @map("created_by_id")
+  createdBy    User?        @relation("SellerCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  members  User[]          @relation("SellerMembers")
+  listings SellerListing[]
+
+  @@map("seller")
+}
+
+enum ListingStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+// A seller's offer for one variant. Price changes only via pricingService (writes PriceHistory).
+model SellerListing {
+  id        String         @id @default(cuid())
+  sellerId  String         @map("seller_id")
+  seller    Seller         @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  variantId String         @map("variant_id")
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  sellerSku String?        @map("seller_sku")
+  price     Decimal        @db.Decimal(12, 2)
+  currency  String         @default("TRY") @db.Char(3)
+  status    ListingStatus  @default(ACTIVE)
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  inventory    Inventory?
+  priceHistory PriceHistory[]
+
+  @@unique([sellerId, variantId])
+  @@unique([sellerId, sellerSku])
+  @@index([variantId, status, price])
+  @@map("seller_listing")
+}
+
+model Inventory {
+  id                String        @id @default(cuid())
+  listingId         String        @unique @map("listing_id")
+  listing           SellerListing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  // CHECK (quantity >= 0) in migration; decrements only via conditional UPDATE (ADR-007).
+  quantity          Int           @default(0)
+  lowStockThreshold Int           @default(5) @map("low_stock_threshold")
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  movements InventoryMovement[]
+
+  @@map("inventory")
+}
+
+enum InventoryMovementReason {
+  INITIAL
+  RESTOCK
+  MANUAL_ADJUSTMENT
+  SALE
+  RETURN
+  CORRECTION
+}
+
+// Append-only stock ledger.
+model InventoryMovement {
+  id            String                  @id @default(cuid())
+  inventoryId   String                  @map("inventory_id")
+  inventory     Inventory               @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+  delta         Int
+  quantityAfter Int                     @map("quantity_after")
+  reason        InventoryMovementReason
+  actorId       String?                 @map("actor_id")
+  actor         User?                   @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  note          String?
+  createdAt     DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([inventoryId, createdAt])
+  @@map("inventory_movement")
+}
+
+enum PriceChangeSource {
+  INITIAL
+  MANUAL
+  BULK_IMPORT
+  SEED
+}
+
+// Append-only. Charts are built only from these rows (ADR-008).
+model PriceHistory {
+  id            String            @id @default(cuid())
+  listingId     String            @map("listing_id")
+  listing       SellerListing     @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  price         Decimal           @db.Decimal(12, 2)
+  previousPrice Decimal?          @map("previous_price") @db.Decimal(12, 2)
+  currency      String            @default("TRY") @db.Char(3)
+  source        PriceChangeSource
+  changedById   String?           @map("changed_by_id")
+  changedBy     User?             @relation(fields: [changedById], references: [id], onDelete: Restrict)
+  changedAt     DateTime          @default(now()) @map("changed_at") @db.Timestamptz(3)
+
+  @@index([listingId, changedAt])
+  @@map("price_history")
+}

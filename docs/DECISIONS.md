@@ -1,0 +1,207 @@
+# Karar Kayıtları (ADR)
+
+Her karar: bağlam → değerlendirilen seçenekler → karar → sonuçlar. Kararlar değiştiğinde eski kayıt silinmez, "Yerini aldı: ADR-XXX" notu düşülür.
+
+---
+
+## ADR-001 — Uygulama çatısı: Next.js (App Router) + TypeScript, tek uygulama
+
+**Tarih:** 2026-10-24 · **Durum:** Kabul edildi
+
+**Bağlam:** Müşteri arayüzü, admin paneli, REST benzeri uç noktalar ve LLM entegrasyonu gerekiyor. Ekip tek kişi, süre 8+ hafta, yayın hedefi yerel.
+
+**Seçenekler:**
+1. Next.js (App Router, Server Components, Server Actions, Route Handlers) — tek kod tabanı.
+2. Ayrı frontend (Vite/React) + ayrı backend (NestJS/Express).
+3. Next.js + ayrı Python AI servisi.
+
+**Karar:** Seçenek 1. Tüm sunucu mantığı `src/server/` altındaki servis katmanında; Server Actions ve Route Handlers bu servislerin ince sarmalayıcısıdır.
+
+**Gerekçe:** Tek dil (TypeScript), paylaşılan Zod şemaları, tek dağıtım birimi, daha az bakım. Python servisi gerektirecek bir ihtiyaç (özel model eğitimi, ağır NLP) yok; LLM'e HTTP API üzerinden erişilecek.
+
+**Sonuç:** İş kuralları framework'ten bağımsız servis fonksiyonlarında tutulur ki test edilebilsin ve ileride ayrı bir backend'e taşınabilsin.
+
+---
+
+## ADR-002 — Veritabanı: PostgreSQL + Prisma ORM
+
+**Tarih:** 2026-10-24 · **Durum:** Kabul edildi
+
+**Değerlendirme:**
+
+| Ölçüt | PostgreSQL | SQLite | MySQL/MariaDB |
+|---|---|---|---|
+| İlişkisel model, FK, CHECK | Tam | FK var (pragma ile), CHECK var | Tam (CHECK 8.0.16+) |
+| Transaction / eş zamanlı yazma | MVCC, satır kilitleri, `SELECT … FOR UPDATE` | Tek yazıcı; veritabanı düzeyinde kilit | InnoDB, satır kilitleri |
+| Decimal para | `NUMERIC(p,s)` tam hassasiyet | Gerçek decimal türü yok (REAL/TEXT) | `DECIMAL` tam hassasiyet |
+| Tam metin arama | Yerleşik `tsvector`, `turkish` sözlüğü, `unaccent`, `pg_trgm` | FTS5 (Türkçe stemming yok) | FULLTEXT (Türkçe zayıf) |
+| Anlamsal arama geleceği | `pgvector` eklentisi | Haricî eklenti, olgun değil | Sınırlı |
+| Append-only koruma (trigger) | Kolay | Mümkün | Mümkün |
+| Yerel kurulum | Docker veya Windows kurulumu | Sıfır kurulum | Docker veya kurulum |
+| Test izolasyonu | Ayrı veritabanı (`smartmarket_test`) | Dosya kopyası | Ayrı veritabanı |
+| Yedekleme | `pg_dump` / `pg_restore` | Dosya kopyası | `mysqldump` |
+
+**Karar:** PostgreSQL (güncel desteklenen ana sürüm) + Prisma ORM.
+
+**Gerekçe:**
+- SQLite'ın gerçek decimal türü olmaması ve tek yazıcı modeli, para ve stok tutarlılığı gereksinimleriyle çelişiyor. Kurulum kolaylığı bu riski karşılamıyor.
+- Türkçe full-text arama, `pg_trgm` ile yazım hatası toleransı ve ileride `pgvector` ile anlamsal arama aynı veritabanında yapılabiliyor. Bu sayede Elasticsearch gibi ek altyapı gerekmiyor.
+- Prisma tip güvenli sorgular, migration geçmişi ve seed mekanizması sunuyor. Prisma'nın desteklemediği kısıtlar (CHECK, trigger, tsvector) migration dosyalarına elle eklenen SQL ile tanımlanacak.
+
+**Yerel kurulum (güncellendi 2026-10-24):** Kullanıcı Docker istemedi. PostgreSQL 18.6, winget ile doğrudan Windows servisi olarak kuruldu. `docker-compose.yml` oluşturulmayacak. Uygulama yalnızca `DATABASE_URL`'e bağımlı olduğu için Docker yolu ileride eklenebilir.
+
+**Türkçe Windows notu:** EDB kurulumu, sistem yerel ayarı `Turkish_Türkiye.1254` ASCII olmayan karakter içerdiği için `initdb` adımında başarısız oluyor. Çözüm, kurulumu `--locale tr-TR` parametresiyle çalıştırmak. README'de belirtilecek.
+
+---
+
+## ADR-003 — Kimlik doğrulama: Better Auth (e-posta/parola, veritabanı oturumları)
+
+**Tarih:** 2026-10-24 · **Durum:** Kabul edildi (Faz 2'de uygulanırken sürüm uyumluluğu yeniden doğrulanacak)
+
+**Seçenekler:**
+1. Auth.js (NextAuth): Credentials sağlayıcısı yalnızca JWT oturumla çalışıyor. Oturumu sunucudan iptal etmek zor, parola akışları kendimize kalıyor.
+2. Better Auth: E-posta/parola desteği yerleşik, veritabanı oturumları, Prisma adaptörü, rol/admin eklentisi, parola sıfırlama kancaları.
+3. Kendi oturum sistemimiz (Lucia tarzı): Tam kontrol sağlar ama güvenlik yüzeyini büyütür.
+
+**Karar:** Better Auth.
+
+**Gerekçe:** Oturumlar veritabanında tutulduğu için iptal edilebilir (rol değişince veya kullanıcı engellenince oturum sonlandırılabilir). Parola hash'i (scrypt) ve CSRF koruması yerleşik geliyor. Daha az kendi yazdığımız güvenlik kodu, daha az risk demek.
+
+**Önemli kural:** `role` alanı kayıt sırasında istemciden **alınmaz** (`input: false`). Kayıt olan herkes `CUSTOMER` olur. `ADMIN` ve `SELLER` rolleri yalnızca seed betiği veya admin servis işlemiyle atanır.
+
+**Uygulama notları (Faz 2, Better Auth 1.7.12, doğrulandı):**
+- Admin eklentisi **kullanılmadı**. Rol değişikliği kendi `userService.changeUserRole` fonksiyonumuzda yapılıyor (son admin koruması, oturum iptali, audit). Böylece kontrolümüz dışında kalan ek bir admin API yüzeyi açılmıyor.
+- `input: false` alanları kayıt gövdesinde **sessizce yok sayılıyor** (hata dönmüyor). `role: "ADMIN"` ile kayıt denemesi 200 dönüyor, ama hesap `CUSTOMER` olarak açılıyor. Entegrasyon testiyle sabitlendi.
+- `/update-user`, `/change-email` ve `/delete-user` uç noktaları `disabledPaths` ile kapatıldı. Profil düzenleme kendi servisimizden geçiyor.
+- `BETTER_AUTH_SECRET` tanımsızsa Better Auth geliştirme ortamında herkesçe bilinen bir sabit anahtara geri dönüyor. Bu yüzden `src/server/env.ts` bu değişkeni zorunlu ve en az 32 karakter yapıyor.
+- Better Auth `NODE_ENV=test` ortamında origin/CSRF kontrolünü **varsayılan olarak kapatıyor** (`create-context.mjs`). Testlerin gerçek davranışı sınaması için `advanced.disableOriginCheck: false` açıkça verildi. Yabancı origin testi 403 alıyor.
+- Cookie cache kapalı. Rol değişikliği ve engelleme bir sonraki istekte etkili oluyor. Engellenmiş kullanıcıya `databaseHooks.session.create.before` ile oturum açtırılmıyor.
+- Oran sınırı bellekte tutuluyor (tek süreçli yerel MVP). Giriş için dakikada 5, kayıt ve sıfırlama isteği için dakikada 3 deneme.
+- Ortam değişkeni adları kütüphanenin standardına uyuyor: `BETTER_AUTH_SECRET` ve `BETTER_AUTH_URL` (başlangıç belgesindeki `AUTH_SECRET`/`AUTH_URL` yerine).
+
+---
+
+## ADR-004 — Yetkilendirme: merkezî servis katmanı kontrolü
+
+**Karar:** Her servis fonksiyonu ilk parametre olarak bir `Actor` (`{ userId, role, sellerId }`) alır ve `src/server/auth/permissions.ts` içindeki yardımcılarla (`requireRole`, `assertOwnsOrder`, `assertSellerOwnsListing`) kontrol yapar. `src/proxy.ts` (Next.js 16'da middleware'in yeni adı) yalnızca yönlendirme kolaylığı sağlar, güvenlik sınırı **değildir**. Next.js belgeleri de proxy'nin tam yetkilendirme çözümü olarak kullanılmamasını söyler.
+
+**Gerekçe:** Server Action, Route Handler ve AI aracı aynı servisi çağırır. Kontrol serviste olduğu için hiçbir giriş noktası kontrolü atlayamaz.
+
+---
+
+## ADR-005 — Ürün / varyant / satıcı teklifi ayrımı
+
+**Karar:** `Product` (katalog) → `ProductVariant` (satın alınabilir yapılandırma) → `SellerListing` (satıcının o varyant için fiyat + durum teklifi) → `Inventory` (teklifin stoğu). Her ürünün en az bir varyantı olur. Tek varyantlı ürünler için varsayılan varyant otomatik oluşturulur.
+
+**Gerekçe:** Teklifler her zaman somut bir yapılandırmayı satar ("16 GB / 512 GB Gri" gibi). Bu yaklaşım "ürün mü varyant mı" belirsizliğini ortadan kaldırır.
+
+---
+
+## ADR-006 — Para birimi ve hesaplama
+
+**Karar:** Veritabanında `NUMERIC(12,2)` ve `currency CHAR(3) DEFAULT 'TRY'`. Uygulamada `Prisma.Decimal` (decimal.js) kullanılır. JavaScript `number` ile para aritmetiği **yasaktır**. Toplam hesapları `src/lib/money.ts` içindeki fonksiyonlarla yapılır ve birim testleriyle güvenceye alınır. Gösterim `Intl.NumberFormat('tr-TR', { style: 'currency', currency })` ile yapılır.
+
+---
+
+## ADR-007 — Checkout: rezervasyonsuz, tek transaction içinde koşullu stok düşümü
+
+**Bağlam:** Ödeme simüle edildiği için ödeme sonucu senkron olarak hemen bilinir.
+
+**Karar:**
+- Sipariş oluşturma, ödeme simülasyonu ve stok düşümü **tek bir veritabanı transaction'ında** yapılır.
+- Stok şu sorguyla düşülür: `UPDATE inventory SET quantity = quantity - $n WHERE listing_id = $id AND quantity >= $n`. Etkilenen satır sayısı 0 ise transaction geri alınır ve kullanıcı "stok yetersiz" uyarısı alır. Ek olarak `CHECK (quantity >= 0)` kısıtı son savunma hattı olarak durur.
+- **Başarısız ödeme:** Sipariş `PAYMENT_FAILED` durumuyla ve bir `Payment(FAILED)` kaydıyla saklanır. Stok **hiç düşülmez**, sepet korunur, kullanıcı tekrar deneyebilir (tekrar deneme yeni bir sipariş oluşturur).
+- **İdempotency:** İstemci her checkout denemesi için bir `idempotencyKey` (UUID) üretir. `UNIQUE(userId, idempotencyKey)` kısıtı vardır. Aynı anahtarla gelen ikinci istek mevcut siparişi döndürür.
+- Fiyatlar ve toplamlar transaction içinde veritabanından okunur. İstemciden fiyat bilgisi **alınmaz**.
+
+**Gelecek:** Gerçek ödeme sağlayıcısı eklenirse asenkron webhook akışı ve süreli stok rezervasyonu (`InventoryReservation`) gerekir. Bu MVP kapsamında değildir.
+
+---
+
+## ADR-008 — Fiyat geçmişi append-only
+
+**Karar:** `PriceHistory` tablosuna yalnızca INSERT yapılabilir. Bunu sağlamak için migration'a UPDATE ve DELETE işlemlerinde hata fırlatan bir PostgreSQL trigger'ı eklenir. Fiyat değişikliği yalnızca `pricingService.changePrice()` üzerinden yapılır. Bu fonksiyon, `SellerListing.price` güncellemesini ve geçmiş kaydını aynı transaction'da yapar. Teklif oluşturulduğunda ilk fiyat da geçmişe yazılır.
+
+---
+
+## ADR-009 — Karşılaştırma listesi istemcide tutulur
+
+**Karar:** Karşılaştırma listesi en fazla 4 varyanttan oluşur ve `localStorage` ile URL'de (`/compare?ids=…`) tutulur. Veritabanında `ProductComparison` modeli **oluşturulmaz**.
+
+**Gerekçe:** Karşılaştırma geçici ve oturuma bağlı bir işlem. URL ile paylaşılabilir olması yeterli. Tablo verileri her zaman sunucudan, güncel kayıtlardan çekilir. Kalıcı listeye ihtiyaç doğarsa sonradan eklenir.
+
+---
+
+## ADR-010 — Sepet giriş yapmış kullanıcıya bağlı
+
+**Karar:** MVP'de sepet veritabanında (`Cart`, `CartItem`) ve kullanıcıya bağlı tutulur. Giriş yapmamış kullanıcı "Sepete ekle"ye basınca giriş sayfasına yönlendirilir ve giriş sonrası işlem tamamlanır. Misafir sepeti ve sepet birleştirme kapsam dışıdır (gerekirse Faz 10 sonrasında).
+
+---
+
+## ADR-011 — Normalizasyon: önce kural, sonra LLM, düşük güven → inceleme
+
+**Karar:** Ham veri (`RawAttributeInput`) asla değiştirilmez. Her normalizasyon denemesi ayrı bir `NormalizationResult` kaydı olarak saklanır (yöntem: `RULE` / `AI` / `MANUAL`, kural kimliği, güven değeri, durum). Belirsiz girdilerde kural motoru LLM'e başvurur. LLM çıktısı Zod ile doğrulanır ve LLM yalnızca **sözlükte zaten bulunan** bir kanonik anahtar önerebilir. Güven değeri eşiğin altındaysa sonuç `NEEDS_REVIEW` olarak işaretlenir ve ürün özelliklerine yazılmaz.
+
+Birim sistemi: Depolama ve RAM için kanonik birim GB'tır. Dönüşüm kuralları her özellik ailesi için açıkça tanımlanır. RAM için `16384 MB → 16 GB` (ikili, 1024), disk kapasitesinde `1 TB → 1000 GB` (üretici ondalık gösterimi). Bu ayrım kural dosyasında belgelenir ve testlerle sabitlenir.
+
+---
+
+## ADR-012 — LLM erişimi: sağlayıcıdan bağımsız adaptör
+
+**Karar:** `src/server/ai/provider.ts` içinde bir `AIProvider` arayüzü tanımlanır: `generateStructured<T>(schema, prompt)`, `chatWithTools(messages, tools)`. Ortam değişkeni `AI_PROVIDER` hangi adaptörün kullanılacağını belirler. Anahtar yoksa `DisabledAIProvider` devreye girer ve kontrollü bir hata döner. Sağlayıcı ve model **Faz 8'de seçilecek**. Adaylar: Anthropic Claude, OpenAI ve OpenAI uyumlu yerel bir sunucu (Ollama). Model kimlikleri ancak seçim yapılınca yazılacak.
+
+---
+
+## ADR-013 — Arama: PostgreSQL FTS + pg_trgm, sorgu normalizasyonu
+
+**Karar:** Ürün adı, marka, kategori ve önemli özelliklerden üretilen bir `search_vector` (tsvector, `turkish` + `unaccent`) sütunu ve bir GIN indeksi kullanılır. Yazım hatası toleransı `pg_trgm` benzerliğiyle sağlanır. Türkçe büyük/küçük harf dönüşümü (`İ/i`, `I/ı`) ve aksan kaldırma işlemi uygulama tarafında `normalizeSearchText()` fonksiyonuyla, veritabanında `unaccent` ile tutarlı biçimde yapılır. Prisma desteklemediği için bu sorgular `$queryRaw` ile, parametreli olarak yazılır. Elasticsearch ve vektör arama kapsam dışıdır.
+
+**Doğrulanmış bulgu (2026-10-24, PostgreSQL 18.6 / Windows, locale `tr-TR`):** `lower()` ve `upper()` Türkçeye özgü dönüşümleri **yapmıyor** (`lower('İ')` → `İ`, `upper('ı')` → `ı`). `unaccent()` ise doğru çalışıyor (`şarj → sarj`, `ışık → isik`, `İ → I`). Bu nedenle karşılaştırma anahtarı her zaman `lower(unaccent(x))` sırasıyla üretilir. Uygulama tarafındaki `normalizeSearchText()` de aynı sırayı uygular ve iki taraf birim testlerle eşlenir.
+
+---
+
+## ADR-014 — Çok dillilik: next-intl, varsayılan `tr`
+
+**Karar:** Arayüz metinleri `messages/tr.json` içinde anahtarlarla tutulur ve bileşenlerde sabit metin yazılmaz. MVP'de URL'de dil öneki yoktur (tek dil). İkinci bir dil eklenince `/[locale]` segmentine geçilecek. Ürün içeriği (ad, açıklama) veritabanında tek dilde tutulur. Ürün içeriğinin çevirisi için gerekirse ileride `ProductTranslation` tablosu eklenir.
+
+---
+
+## ADR-015 — UI: Tailwind CSS + shadcn/ui (Radix tabanlı)
+
+**Karar:** Tasarım token'ları CSS değişkenleri olarak tanımlanır (renk, radius, gölge, boşluk). shadcn/ui bileşenleri projeye kopyalanır ve token'lara göre özelleştirilir. Grafikler için Recharts, formlar için React Hook Form + Zod, ikonlar için lucide-react kullanılır. Admin paneli aynı token'ları kullanır ama farklı bir yerleşime (kenar çubuğu, yoğun tablolar) ve nötr bir zemine sahiptir.
+
+---
+
+## ADR-016 — Test araçları: Vitest + Playwright, ayrı test veritabanı
+
+**Karar:** Birim ve entegrasyon testleri Vitest ile yazılır. Entegrasyon testleri gerçek PostgreSQL üzerinde, ayrı bir `smartmarket_test` veritabanında çalışır ve her test dosyası kendi verisini kurup temizler. Veritabanı mock'lanmaz, çünkü transaction ve kısıt davranışı tam da bu testlerle doğrulanmak istenen şeydir. E2E testleri Playwright ile yazılır.
+
+---
+
+## ADR-017 — Fiyat geçmişi ve stok hareketi tabloları Faz 3'te oluşturuldu
+
+**Tarih:** 2026-10-24 · **Durum:** Kabul edildi
+
+**Bağlam:** Plan bu tabloları Faz 4'e koymuştu, ancak Faz 3'te satıcı teklifi oluşturulurken başlangıç fiyatı ve stoğu da giriliyor. Geçmişsiz oluşturulan teklifler ADR-008'i ("ilk fiyat da geçmişe yazılır") çiğnerdi ve Faz 4'te geriye dönük doldurma gerektirirdi.
+
+**Karar:** `PriceHistory`, `Inventory` ve `InventoryMovement` tabloları append-only trigger'larıyla birlikte Faz 3'te eklendi. `listingService.createListing` aynı transaction'da teklif, envanter, `PriceHistory(INITIAL)` ve (stok > 0 ise) `InventoryMovement(INITIAL)` kayıtlarını yazıyor. Fiyat/stok **değiştirme** servisleri, ekranlar, grafikler ve eş zamanlılık testleri Faz 4'te kalıyor.
+
+---
+
+## ADR-018 — Satıcı rolü yalnızca satıcı üyeliğiyle yönetilir
+
+**Karar:** `User.sellerId` eklendi ve `CHECK ((role = 'SELLER') = (seller_id IS NOT NULL))` kısıtıyla rol ile satıcı bağlantısı veritabanı düzeyinde birbirine kilitlendi. SELLER rolü yalnızca `sellerService.addSellerMember` / `removeSellerMember` ile verilip alınıyor (tek yazımda rol + bağlantı, oturum iptali, audit). `changeUserRole` SELLER atamayı ve SELLER kullanıcıya dokunmayı reddediyor (`useSellerMembership`). Admin hesapları satıcıya bağlanamaz. Bir kullanıcı yalnızca bir satıcıya bağlı olabilir (MVP).
+
+**Satıcı yetkisi:** Teklif işlemlerinde satıcı bağlantısı oturumdan değil, her seferinde veritabanından okunuyor. Böylece üyelik kaldırılınca yetki anında düşüyor.
+
+---
+
+## ADR-019 — Admin sayfalarında yetki kontrolü sayfa içinde, kendi Suspense sınırında
+
+**Bağlam:** Faz 3'te admin layout'a konan "gate" iki soruna yol açtı (canlı testte bulundu):
+1. Next.js layout ile sayfa segmentini **paralel** render ediyor. Layout'taki gate "erişim yok" gösterse bile sayfa bileşeni çalışıp servisleri çağırıyordu. Servisler `ForbiddenError` fırlatıyor ve çift audit kaydı oluşuyordu. Güvenlik açığı yoktu, servis katmanı engelliyordu.
+2. Cache Components + Partial Prefetching'de istemci gezintisi yalnızca paylaşılan layout'un **altını** yeniden render ediyor. Layout'taki (ve `app/admin/loading.tsx`'teki) Suspense bu kapsamın üstünde kaldığı için her admin sayfası "uncached data … outside of `<Suspense>`" uyarısı veriyordu.
+
+**Karar:** Her admin sayfası senkron bir kabuk (başlık, statik metin) ve kendi `<Suspense>` sınırı içinde async bir içerik bileşeni şeklinde yazılıyor. İçerik bileşeni önce `getAdminViewer(path)` çağırıyor. Bu fonksiyon oturumsuz kullanıcıyı `/login`'e yönlendiriyor, admin olmayan kullanıcı için tek bir `access.denied` audit kaydı yazıp `null` dönüyor. `null` dönünce sayfa hiçbir servis çağırmadan `<AdminAccessDenied />` gösteriyor. `searchParams`/`params` promise olarak içerik bileşenine geçiriliyor ve Suspense içinde çözülüyor. Servislerdeki `requireAdmin` asıl güvenlik sınırı olarak kalıyor.
+
+**Sonuç:** Canlı testte log'da uyarı kalmadı. Reddedilen istek başına tek audit kaydı yazılıyor. **Sınırlama:** Yanıt akışla gönderildiği için sayfa içindeki "bulunamadı" durumları HTTP 200 ile dönüyor (gövdede açık "Ürün bulunamadı" mesajı var). Gerçek 404 gerektiren herkese açık sayfalarda (Faz 5) kayıt varlığı Suspense'ten önce kontrol edilecek.

@@ -1,0 +1,101 @@
+import "server-only";
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { APIError } from "better-auth/api";
+import { getDb } from "@/server/db/client";
+import { getAuthEnv } from "@/server/env";
+
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 128;
+
+function createAuth() {
+  const env = getAuthEnv();
+  const db = getDb();
+
+  return betterAuth({
+    secret: env.BETTER_AUTH_SECRET,
+    baseURL: env.BETTER_AUTH_URL,
+    trustedOrigins: [env.BETTER_AUTH_URL],
+    database: prismaAdapter(db, { provider: "postgresql" }),
+    telemetry: { enabled: false },
+    // Explicit: Better Auth turns the origin check OFF by default when NODE_ENV=test, which would
+    // make integration tests exercise a weaker configuration than development/production.
+    advanced: { disableOriginCheck: false, disableCSRFCheck: false },
+
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: PASSWORD_MIN_LENGTH,
+      maxPasswordLength: PASSWORD_MAX_LENGTH,
+      autoSignIn: true,
+      revokeSessionsOnPasswordReset: true,
+      resetPasswordTokenExpiresIn: 60 * 30,
+      // No e-mail provider in the MVP (docs/SECURITY.md §4): in development the link is written to
+      // the server console; in production the flow refuses instead of pretending to send mail.
+      sendResetPassword: async ({ user, url }) => {
+        if (env.NODE_ENV === "production") {
+          throw new APIError("NOT_IMPLEMENTED", { message: "E-posta sağlayıcısı yapılandırılmadı." });
+        }
+        console.info(`[auth][demo] Parola sıfırlama bağlantısı (${user.email}): ${url}`);
+      },
+    },
+
+    user: {
+      additionalFields: {
+        // Server-assigned only: `input: false` makes Better Auth reject these in sign-up bodies.
+        role: { type: "string", input: false, defaultValue: "CUSTOMER", required: false },
+        banned: { type: "boolean", input: false, defaultValue: false, required: false },
+        phone: { type: "string", input: false, required: false },
+      },
+    },
+
+    session: {
+      expiresIn: 60 * 60 * 24 * 7,
+      updateAge: 60 * 60 * 24,
+      // No cookie cache: role changes and bans must take effect on the next request.
+      cookieCache: { enabled: false },
+    },
+
+    // Profile and account changes go through our own services (userService), not these endpoints.
+    disabledPaths: ["/update-user", "/change-email", "/delete-user"],
+
+    rateLimit: {
+      enabled: true,
+      // Single local process in the MVP; switch to "database" or Redis when scaled out.
+      storage: "memory",
+      window: 60,
+      max: 100,
+      customRules: {
+        "/sign-in/email": { window: 60, max: 5 },
+        "/sign-up/email": { window: 60, max: 3 },
+        "/request-password-reset": { window: 60, max: 3 },
+        "/reset-password": { window: 60, max: 5 },
+      },
+    },
+
+    databaseHooks: {
+      session: {
+        create: {
+          before: async (session) => {
+            const user = await db.user.findUnique({
+              where: { id: session.userId },
+              select: { banned: true },
+            });
+            if (!user || user.banned) {
+              throw new APIError("FORBIDDEN", { message: "Hesap erişime kapatılmış." });
+            }
+          },
+        },
+      },
+    },
+  });
+}
+
+export type Auth = ReturnType<typeof createAuth>;
+
+const globalForAuth = globalThis as unknown as { auth?: Auth };
+
+/** Lazily created so importing auth code never requires secrets at build time. */
+export function getAuth(): Auth {
+  globalForAuth.auth ??= createAuth();
+  return globalForAuth.auth;
+}

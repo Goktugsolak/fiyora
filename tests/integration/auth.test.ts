@@ -1,0 +1,106 @@
+import "dotenv/config";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { getAuth } from "@/server/auth/auth";
+import { getDb } from "@/server/db/client";
+import {
+  TEST_PASSWORD,
+  authRequest,
+  cookieHeaderFrom,
+  createTestUser,
+  resetIdentityTables,
+} from "../support/identity";
+import { requireTestDatabaseUrl } from "../support/test-db";
+
+describe("authentication (Better Auth, test DB)", () => {
+  const db = getDb();
+  const handler = (req: Request) => getAuth().handler(req);
+
+  beforeAll(() => {
+    requireTestDatabaseUrl();
+  });
+  beforeEach(async () => {
+    await resetIdentityTables(db);
+  });
+  afterAll(async () => {
+    await resetIdentityTables(db);
+    await db.$disconnect();
+  });
+
+  it("sign-up creates a CUSTOMER with a hashed password", async () => {
+    const res = await authRequest(handler, "/sign-up/email", {
+      name: "Yeni Kullanıcı",
+      email: "Yeni@SmartMarket.test",
+      password: TEST_PASSWORD,
+    });
+    expect(res.status).toBe(200);
+
+    const user = await db.user.findUniqueOrThrow({
+      where: { email: "yeni@smartmarket.test" },
+      include: { accounts: true },
+    });
+    expect(user.role).toBe("CUSTOMER");
+    const password = user.accounts[0]?.password;
+    expect(password).toBeTruthy();
+    expect(password).not.toContain(TEST_PASSWORD);
+  });
+
+  it("rejects role injection in the sign-up body (SECURITY.md S2)", async () => {
+    const res = await authRequest(handler, "/sign-up/email", {
+      name: "Saldırgan",
+      email: "saldirgan@smartmarket.test",
+      password: TEST_PASSWORD,
+      role: "ADMIN",
+      banned: false,
+    });
+    // Verified behavior: Better Auth silently drops `input: false` fields, so sign-up succeeds
+    // but the account is a plain CUSTOMER and nobody becomes admin.
+    expect(res.status).toBe(200);
+    const user = await db.user.findUniqueOrThrow({ where: { email: "saldirgan@smartmarket.test" } });
+    expect(user.role).toBe("CUSTOMER");
+    expect(await db.user.count({ where: { role: "ADMIN" } })).toBe(0);
+  });
+
+  it("signs in with correct credentials and rejects a wrong password", async () => {
+    const u = await createTestUser(db, { withPassword: true });
+
+    const bad = await authRequest(handler, "/sign-in/email", { email: u.email, password: "yanlis-parola" });
+    expect(bad.status).toBe(401);
+
+    const good = await authRequest(handler, "/sign-in/email", { email: u.email, password: TEST_PASSWORD });
+    expect(good.status).toBe(200);
+    const session = await getAuth().api.getSession({
+      headers: new Headers({ cookie: cookieHeaderFrom(good) }),
+    });
+    expect(session?.user.id).toBe(u.userId);
+    expect(session?.user.role).toBe("CUSTOMER");
+  });
+
+  it("blocks sign-in for banned users", async () => {
+    const u = await createTestUser(db, { withPassword: true, banned: true });
+    const res = await authRequest(handler, "/sign-in/email", { email: u.email, password: TEST_PASSWORD });
+    expect(res.ok).toBe(false);
+    expect(await db.session.count({ where: { userId: u.userId } })).toBe(0);
+  });
+
+  it("disables /update-user so role cannot be changed through Better Auth", async () => {
+    const u = await createTestUser(db, { withPassword: true });
+    const signIn = await authRequest(handler, "/sign-in/email", { email: u.email, password: TEST_PASSWORD });
+    const cookie = cookieHeaderFrom(signIn);
+
+    const res = await authRequest(handler, "/update-user", { name: "x", role: "ADMIN" }, cookie);
+    expect(res.status).toBe(404);
+    expect((await db.user.findUniqueOrThrow({ where: { id: u.userId } })).role).toBe("CUSTOMER");
+  });
+
+  it("rejects state-changing requests from a foreign origin (CSRF)", async () => {
+    const u = await createTestUser(db, { withPassword: true });
+    const res = await handler(
+      new Request(`${process.env.BETTER_AUTH_URL ?? "http://localhost:3000"}/api/auth/sign-in/email`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: "https://evil.example", cookie: "x=1" },
+        body: JSON.stringify({ email: u.email, password: TEST_PASSWORD }),
+      }),
+    );
+    expect(res.status).toBe(403);
+  });
+});
