@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDownIcon, LogOutIcon, MapPinIcon, ShieldIcon, StoreIcon, UserIcon } from "lucide-react";
+import { ChevronDownIcon, HeartIcon, LogOutIcon, MapPinIcon, ShieldIcon, StoreIcon, UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -56,6 +56,12 @@ export function UserMenu({ name, email, isAdmin, isSeller }: UserMenuProps) {
           <Link href="/addresses">
             <MapPinIcon aria-hidden="true" />
             {t("addresses")}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/favorites">
+            <HeartIcon aria-hidden="true" />
+            {t("favorites")}
           </Link>
         </DropdownMenuItem>
         {isAdmin ? (

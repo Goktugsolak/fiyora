@@ -7,42 +7,30 @@ import { SearchBar } from "@/components/shop/search-bar";
 import { UserNav, UserNavSkeleton } from "@/components/shop/user-nav";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { listTopLevelCategories } from "@/server/services/catalog";
+import { listTopLevelCategories, type CategorySummary } from "@/server/services/catalog";
 
 export function SiteHeader() {
   const t = useTranslations("demo");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 shadow-xs backdrop-blur-md supports-backdrop-filter:bg-background/80">
-      {/* Top Demo Bar */}
-      <div className="border-b border-border/40 bg-secondary/40 px-4 py-1 text-[11px] text-muted-foreground sm:px-6">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
-          <span className="hidden font-medium sm:inline">
-            ✨ Akıllı e-ticaret & tarafsız satıcı karşılaştırma deneyimi
-          </span>
-          <div className="mx-auto flex items-center gap-2 sm:mx-0">
-            <Badge variant="warning" className="h-4.5 px-1.5 py-0 text-[10px] font-semibold">
-              {t("badge")}
-            </Badge>
-            <span className="line-clamp-1">{t("notice")}</span>
-          </div>
+    <header className="sticky top-0 z-40 border-b bg-background/90 shadow-xs backdrop-blur-md supports-backdrop-filter:bg-background/80">
+      <div className="border-b bg-secondary/40 px-4 py-1 text-xs text-muted-foreground sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 sm:justify-start">
+          <Badge variant="warning">{t("badge")}</Badge>
+          <span className="line-clamp-1">{t("notice")}</span>
         </div>
       </div>
 
-      {/* Main Trendyol-style Header: Logo + Large SearchBar + User Nav */}
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6">
+      {/* Mobile: logo + account on the first row, search on its own row (no horizontal overflow). */}
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:h-16 sm:flex-nowrap sm:px-6 sm:py-0">
         <div className="flex shrink-0 items-center">
           <Logo />
         </div>
-
-        {/* Center Search Bar */}
-        <div className="flex flex-1 items-center justify-center px-1 sm:px-4">
-          <Suspense fallback={<Skeleton className="h-11 w-full max-w-2xl rounded-xl" />}>
+        <div className="order-last w-full sm:order-none sm:flex sm:w-auto sm:flex-1 sm:justify-center">
+          <Suspense fallback={<Skeleton className="h-10 w-full max-w-2xl rounded-xl" />}>
             <SearchBar />
           </Suspense>
         </div>
-
-        {/* User Nav */}
         <div className="flex shrink-0 items-center gap-2">
           <Suspense fallback={<UserNavSkeleton />}>
             <UserNav />
@@ -50,8 +38,7 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {/* Subheader: Trendyol-style horizontal category bar */}
-      <div className="border-t border-border/50 bg-background/60">
+      <div className="border-t bg-background/60">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <Suspense fallback={<CategoryRibbonSkeleton />}>
             <CategoryRibbonContainer />
@@ -64,10 +51,11 @@ export function SiteHeader() {
 
 async function CategoryRibbonContainer() {
   await connection();
-  let categories: { id: string; name: string; slug: string; productCount?: number }[] = [];
+  let categories: CategorySummary[] = [];
   try {
     categories = await listTopLevelCategories();
   } catch {
+    // The header must render even when the database is down; pages show their own error state.
     categories = [];
   }
   return <CategoryRibbon categories={categories} />;
@@ -75,7 +63,7 @@ async function CategoryRibbonContainer() {
 
 function CategoryRibbonSkeleton() {
   return (
-    <div className="flex items-center gap-2 py-2.5 overflow-hidden" aria-hidden="true">
+    <div className="flex items-center gap-2 overflow-hidden py-2.5" aria-hidden="true">
       <Skeleton className="h-7 w-24 rounded-xl" />
       <Skeleton className="h-7 w-32 rounded-xl" />
       <Skeleton className="h-7 w-28 rounded-xl" />

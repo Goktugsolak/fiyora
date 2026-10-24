@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // Namespaces used by client components serialized to the browser;
 // everything else stays in server components.
 const CLIENT_NAMESPACES = [
-  "home",
+  "shop",
   "brand",
   "demo",
   "nav",

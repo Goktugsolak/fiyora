@@ -23,20 +23,20 @@ enum Role {
 }
 
 model User {
-  id            String     @id @default(cuid())
+  id            String   @id @default(cuid())
   name          String
-  email         String     @unique
-  emailVerified Boolean    @default(false) @map("email_verified")
+  email         String   @unique
+  emailVerified Boolean  @default(false) @map("email_verified")
   image         String?
   // Never accepted from sign-up input (Better Auth `input: false`); changed only by userService.
-  role          Role       @default(CUSTOMER)
+  role          Role     @default(CUSTOMER)
   phone         String?
-  banned        Boolean    @default(false)
+  banned        Boolean  @default(false)
   // Required iff role = SELLER (CHECK in migration). Set only by sellerService.
-  sellerId      String?    @map("seller_id")
-  seller        Seller?    @relation("SellerMembers", fields: [sellerId], references: [id], onDelete: Restrict)
-  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sellerId      String?  @map("seller_id")
+  seller        Seller?  @relation("SellerMembers", fields: [sellerId], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   sessions           Session[]
   accounts           Account[]
@@ -45,6 +45,7 @@ model User {
   sellersCreated     Seller[]            @relation("SellerCreatedBy")
   priceChanges       PriceHistory[]
   inventoryMovements InventoryMovement[]
+  favorites          Favorite[]
 
   @@index([role])
   @@index([sellerId])
@@ -184,21 +185,26 @@ enum ProductStatus {
 
 // Catalog record shared by all sellers. Seller-specific price/stock live in SellerListing.
 model Product {
-  id             String        @id @default(cuid())
+  id             String                   @id @default(cuid())
   name           String
-  slug           String        @unique
-  description    String        @default("")
-  categoryId     String        @map("category_id")
-  category       Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  brandId        String        @map("brand_id")
-  brand          Brand         @relation(fields: [brandId], references: [id], onDelete: Restrict)
-  status         ProductStatus @default(DRAFT)
-  warrantyMonths Int?          @map("warranty_months")
-  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  slug           String                   @unique
+  description    String                   @default("")
+  categoryId     String                   @map("category_id")
+  category       Category                 @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brandId        String                   @map("brand_id")
+  brand          Brand                    @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  status         ProductStatus            @default(DRAFT)
+  warrantyMonths Int?                     @map("warranty_months")
+  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+  // Maintained only by DB triggers (ADR-020): folded text lower(unaccent(…)) of name, brand,
+  // category, variant names and attribute values; never written by the app.
+  searchText     String                   @default("") @map("search_text")
+  searchVector   Unsupported("tsvector")? @map("search_vector")
 
-  variants ProductVariant[]
-  images   ProductImage[]
+  variants  ProductVariant[]
+  images    ProductImage[]
+  favorites Favorite[]
 
   @@index([categoryId, status])
   @@index([brandId])
@@ -429,4 +435,18 @@ model PriceHistory {
 
   @@index([listingId, changedAt])
   @@map("price_history")
+}
+
+// Phase 5: a customer's saved products. Comparison lists stay client-side (ADR-009).
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String   @map("product_id")
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([userId, productId])
+  @@index([productId])
+  @@map("favorite")
 }
