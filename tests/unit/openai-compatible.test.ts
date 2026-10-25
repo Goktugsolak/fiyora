@@ -253,6 +253,46 @@ describe("OpenAI-compatible adapter", () => {
   });
 });
 
+describe("OpenAI-compatible adapter: provider quirks", () => {
+  it("streaming: complete tool calls without index (Gemini) stay separate", async () => {
+    const call = (id: string, name: string) => ({
+      id,
+      type: "function",
+      function: { name, arguments: "{}" },
+      extra_content: { google: { thought_signature: id } },
+    });
+    const { p } = provider(() =>
+      sse([
+        { choices: [{ delta: { tool_calls: [call("a", "search_products")] } }] },
+        { choices: [{ delta: { tool_calls: [call("b", "get_stock_status")] } }] },
+        { choices: [{ delta: {}, finish_reason: "stop" }] },
+      ]),
+    );
+    const turn = await p.chat({
+      system: "",
+      messages: [],
+      tools: [],
+      signal: signal(),
+      onTextDelta: () => {},
+    });
+    expect(turn.toolCalls.map((c) => [c.id, c.name, c.providerData])).toEqual([
+      ["a", "search_products", { extra_content: { google: { thought_signature: "a" } } }],
+      ["b", "get_stock_status", { extra_content: { google: { thought_signature: "b" } } }],
+    ]);
+  });
+
+  it("keeps only the provider status code from an error body", async () => {
+    const body = [{ error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "quota for <prompt text>" } }];
+    const err = await provider(() => json(body, 429))
+      .p.generateStructured({ system: "", prompt: "", schemaName: "x", jsonSchema: {}, signal: signal() })
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(AITransientError);
+    const cause = (err as Error).cause as AIProviderHttpError;
+    expect(cause.providerStatus).toBe("RESOURCE_EXHAUSTED");
+    expect(cause.message).toBe("AI provider HTTP 429 RESOURCE_EXHAUSTED");
+  });
+});
+
 describe("AI env: gemini", () => {
   it("accepts gemini with a model and key", () => {
     expect(parseAIEnv({ AI_PROVIDER: "gemini", AI_MODEL: "m", AI_API_KEY: "k" })).toMatchObject({

@@ -1,7 +1,7 @@
 import "server-only";
 import { getAIEnv } from "@/server/env";
 import { AIUnavailableError } from "@/server/errors";
-import { OpenAICompatibleProvider } from "./openai-compatible";
+import { AIProviderHttpError, OpenAICompatibleProvider } from "./openai-compatible";
 import { AITransientError, type AIProvider } from "./provider";
 
 // Provider selection (ADR-012, ADR-026). "gemini" uses Google's OpenAI-compatible endpoint; the model
@@ -81,7 +81,10 @@ export async function callAI<T>(
       if (error instanceof AIUnavailableError) throw error;
       const transient = error instanceof AITransientError || controller.signal.aborted;
       if (transient && attempt < retries) continue;
-      console.error(`[ai:${context}] failed:`, error instanceof Error ? error.name : "unknown");
+      // Name and HTTP/provider status only (e.g. "AIProviderHttpError 429 RESOURCE_EXHAUSTED").
+      const http = error instanceof AITransientError ? error.cause : error;
+      const detail = http instanceof AIProviderHttpError ? ` ${http.message}` : "";
+      console.error(`[ai:${context}] failed:`, `${error instanceof Error ? error.name : "unknown"}${detail}`);
       throw new AIUnavailableError(controller.signal.aborted ? "aiTimeout" : "aiUnavailable", {
         cause: error,
       });

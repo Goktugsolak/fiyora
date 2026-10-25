@@ -44,9 +44,24 @@ type Choice = {
 
 /** HTTP status → error class: 408/429/5xx are worth one retry, everything else is final. */
 export class AIProviderHttpError extends Error {
-  constructor(readonly status: number) {
-    super(`AI provider HTTP ${status}`);
+  /** Provider status code such as RESOURCE_EXHAUSTED (no request content, safe to log). */
+  constructor(
+    readonly status: number,
+    readonly providerStatus?: string,
+  ) {
+    super(`AI provider HTTP ${status}${providerStatus ? ` ${providerStatus}` : ""}`);
     this.name = "AIProviderHttpError";
+  }
+}
+
+async function providerStatusOf(res: Response): Promise<string | undefined> {
+  try {
+    const body = (await res.json()) as unknown;
+    const err = (Array.isArray(body) ? body[0] : body) as { error?: { status?: unknown } } | undefined;
+    const status = err?.error?.status;
+    return typeof status === "string" && /^[A-Z_]{1,40}$/.test(status) ? status : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -121,9 +136,8 @@ export class OpenAICompatibleProvider implements AIProvider {
       throw new AITransientError("AI provider network error", { cause: error });
     }
     if (!res.ok) {
-      // The response body may echo the request; it is discarded, only the status is kept.
-      await res.body?.cancel().catch(() => undefined);
-      const err = new AIProviderHttpError(res.status);
+      // The response body may echo the request; only the provider's status code is kept.
+      const err = new AIProviderHttpError(res.status, await providerStatusOf(res));
       if (res.status === 408 || res.status === 429 || res.status >= 500) {
         throw new AITransientError(err.message, { cause: err });
       }
@@ -209,8 +223,12 @@ export class OpenAICompatibleProvider implements AIProvider {
         text += delta.content;
         onTextDelta(delta.content);
       }
-      for (const [i, d] of (delta?.tool_calls ?? []).entries()) {
-        const index = d.index ?? i;
+      for (const d of delta?.tool_calls ?? []) {
+        // Gemini sends each call complete and without `index`; a new id then means a new call.
+        const last = partial.size - 1;
+        const index =
+          d.index ??
+          (last < 0 || (d.id && partial.get(last)?.id && partial.get(last)?.id !== d.id) ? last + 1 : last);
         const { function: fn, index: _index, ...rest } = d;
         const current = partial.get(index) ?? {
           id: "",

@@ -200,7 +200,7 @@ AI katmanı `src/server/ai/` içindeki `AIProvider` arayüzü üzerinden çalı�
 
    ```
    AI_PROVIDER="gemini"
-   AI_MODEL="gemini-3.8-flash"
+   AI_MODEL="gemini-3.5-flash-lite"
    AI_API_KEY="<anahtarınız>"
    ```
 
