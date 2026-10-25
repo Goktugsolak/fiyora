@@ -58,7 +58,7 @@ search_vector + trigger migration. `searchService`. `/`, `/categories/[slug]`, `
 Cart, CartItem, Order, OrderItem, Payment. `cartService`, `checkoutService` (ADR-007), `orderService`. `/cart`, `/checkout` (adres seçimi + demo ödeme seçimi), `/orders`, `/orders/[id]`, `/admin/orders` (durum güncelleme).
 **Testler:** sunucu tarafı toplam hesabı, pasif teklifin reddi, stok yetersizliği, başarısız ödemede stoğun değişmemesi, idempotency, paralel son stok, snapshot'ın fiyat değişiminden etkilenmemesi, başka kullanıcının siparişinin 404 dönmesi.
 
-## Faz 7 — Normalizasyon motoru
+## Faz 7 — Normalizasyon motoru ✅ (2026-10-25, rapor: phases/PHASE_07.md)
 `src/server/normalization/`: sözlük (Attribute + AttributeAlias seed), metin normalizasyonu, değer/birim ayrıştırıcı, birim dönüşüm tablosu, kategori bağlamı doğrulaması, güven puanı, pipeline. RawAttributeInput + NormalizationResult. Admin ürün formunda ham özellik girişi → önizleme. `/admin/normalization` inceleme kuyruğu (onayla, reddet, düzelt).
 **Testler:** `tests/fixtures/normalization-dataset.json` (en az 100 örnek, pozitif ve ret durumları dahil). Başarı oranı raporu betiği (`npm run eval:normalization`).
 

@@ -54,7 +54,7 @@
         "body": "Doğal dilde sorun; asistan yalnızca katalogdaki gerçek ürünlerle yanıt verir."
       }
     },
-    "roadmapNote": "Standart özellik eşleştirme ve alışveriş asistanı geliştirme planının sonraki fazlarında etkinleştirilecek."
+    "roadmapNote": "Alışveriş asistanı geliştirme planının sonraki fazında etkinleştirilecek. Standart özellik eşleştirme yönetim panelinde kullanılıyor."
   },
   "footer": {
     "rights": "SmartMarket AI · Bitirme projesi",
@@ -523,6 +523,65 @@
       "unitPrice": "Birim fiyat",
       "quantity": "Adet",
       "lineTotal": "Tutar"
+    },
+    "rawAttributes": {
+      "title": "Ham özellik girişi",
+      "lead": "Satıcı veya üretici metnini her satıra bir özellik gelecek şekilde yapıştırın (ör. \"RAM: 16384 MB\"). Önce önizleyin; kaydettiğinizde otomatik kabul edilenler ürüne yazılır, diğerleri inceleme kuyruğuna gider.",
+      "variant": "Varyant",
+      "text": "Ham özellikler",
+      "placeholder": "RAM: 16384 MB\nDepolama: 1 TB\n15,6 inç\nRenk: Uzay Grisi",
+      "preview": "Önizle",
+      "submit": "Kaydet ve uygula",
+      "submitted": "{accepted} otomatik kabul, {pending} inceleme kuyruğunda.",
+      "previewEmpty": "Önizleme için metin girip \"Önizle\"ye basın.",
+      "rawInput": "Ham girdi",
+      "attribute": "Özellik",
+      "result": "Sonuç",
+      "confidence": "Güven",
+      "rule": "Kural",
+      "reason": "Gerekçe",
+      "queueLink": "İnceleme kuyruğuna git"
+    },
+    "normalization": {
+      "title": "Normalizasyon inceleme kuyruğu",
+      "lead": "Kural motorunun otomatik kabul etmediği ham özellikler. Onaylanan veya düzeltilen değerler ürüne yazılır; ham girdi hiçbir zaman değiştirilmez.",
+      "empty": "Bu durumda kayıt yok.",
+      "rawInput": "Ham girdi",
+      "noName": "(ad yok)",
+      "product": "Ürün / varyant",
+      "category": "Kategori",
+      "suggestion": "Öneri",
+      "noSuggestion": "Öneri yok",
+      "reason": "Gerekçe",
+      "confidence": "Güven",
+      "method": "Yöntem",
+      "rule": "Kural",
+      "reviewed": "İnceleme",
+      "source": "Kaynak",
+      "sources": {
+        "ADMIN_FORM": "Yönetici formu",
+        "IMPORT": "İçe aktarma",
+        "SEED": "Demo verisi"
+      },
+      "approve": "Onayla",
+      "approved": "Öneri onaylandı.",
+      "approvedNotApplied": "Onaylandı; özellik ürünün güncel kategorisinde olmadığı için ürüne yazılmadı.",
+      "reject": "Reddet",
+      "rejectTitle": "Kaydı reddet",
+      "rejectBody": "Ham girdi saklanır, ürüne hiçbir değer yazılmaz.",
+      "rejected": "Kayıt reddedildi.",
+      "note": "Not",
+      "correct": "Düzelt",
+      "correctTitle": "Değeri düzelt",
+      "correctBody": "Doğru özelliği seçip değeri kanonik birimde girin. Yeni bir manuel sonuç kaydı oluşturulur.",
+      "corrected": "Düzeltme kaydedildi.",
+      "attribute": "Özellik",
+      "value": "Değer",
+      "valueIn": "Değer ({unit})",
+      "cancel": "Vazgeç",
+      "save": "Kaydet",
+      "by": "{name} · {date}",
+      "dictionaryNote": "Eş anlamlılar ve birim kuralları: {aliases} kayıtlı eş anlamlı. Kural tablosu kodda (src/server/normalization)."
     }
   },
   "validation": {
@@ -557,7 +616,8 @@
     "attributeNotInCategory": "Bu özellik ürünün kategorisinde tanımlı değil.",
     "deltaNonZero": "Değişim miktarı sıfır olamaz.",
     "deltaMustBePositive": "Stok girişi ve iade için pozitif bir miktar girin.",
-    "addressRequired": "Bir teslimat adresi seçin."
+    "addressRequired": "Bir teslimat adresi seçin.",
+    "tooManyLines": "En fazla 50 satır girilebilir."
   },
   "errors": {
     "validation": "Lütfen formdaki hataları düzeltin.",
@@ -591,7 +651,9 @@
     "cartHasUnavailable": "Sepetinizde artık satılmayan ürünler var. Sepeti kontrol edin.",
     "currencyMismatch": "Sepetteki tekliflerin para birimi desteklenmiyor.",
     "addressNotFound": "Teslimat adresi bulunamadı.",
-    "invalidOrderTransition": "Sipariş bu duruma geçirilemez."
+    "invalidOrderTransition": "Sipariş bu duruma geçirilemez.",
+    "alreadyReviewed": "Bu kayıt zaten incelenmiş.",
+    "nothingToApprove": "Bu kayıtta onaylanacak bir öneri yok. Düzeltin veya reddedin."
   },
   "shop": {
     "searchBar": {
@@ -846,5 +908,44 @@
   "paymentStatuses": {
     "SUCCESS": "Başarılı",
     "FAILED": "Başarısız"
+  },
+  "normalization": {
+    "kinds": {
+      "accepted": "Otomatik kabul",
+      "review": "İncelemeye gider",
+      "rejected": "Dönüştürülemedi"
+    },
+    "statuses": {
+      "AUTO_ACCEPTED": "Otomatik kabul",
+      "NEEDS_REVIEW": "İnceleme bekliyor",
+      "APPROVED": "Onaylandı",
+      "REJECTED": "Reddedildi"
+    },
+    "methods": {
+      "RULE": "Kural",
+      "AI": "Yapay zekâ",
+      "MANUAL": "Manuel"
+    },
+    "reasons": {
+      "EMPTY_VALUE": "Değer boş",
+      "UNKNOWN_ATTRIBUTE": "Özellik adı sözlükte yok",
+      "AMBIGUOUS_ATTRIBUTE": "Birden fazla özellikle eşleşiyor",
+      "ATTRIBUTE_INFERRED": "Özellik yalnızca birimden tahmin edildi",
+      "PARTIAL_NAME_MATCH": "Özellik adı kısmen eşleşti",
+      "CONFLICTING_ATTRIBUTE": "Ad ve değer farklı özellikleri gösteriyor",
+      "NOT_IN_CATEGORY": "Özellik bu kategoride tanımlı değil",
+      "INVALID_NUMBER": "Sayı okunamadı",
+      "AMBIGUOUS_NUMBER": "Sayı belirsiz (binlik mi ondalık mı?)",
+      "MULTIPLE_VALUES": "Birden fazla değer var",
+      "UNIT_NOT_ALLOWED": "Birim bu özelliğe uygun değil",
+      "UNIT_ASSUMED": "Birim yazılmamış, varsayıldı",
+      "EXTRA_TEXT": "Değerde fazladan metin var",
+      "OUT_OF_RANGE": "Değer olağan aralığın dışında",
+      "NOT_INTEGER": "Tam sayı olmalı",
+      "INVALID_BOOLEAN": "Var/yok olarak okunamadı",
+      "INVALID_ENUM": "İzin verilen değerlerden biri değil",
+      "INVALID_TEXT": "Metin değeri geçersiz",
+      "DUPLICATE_ATTRIBUTE": "Aynı özellik birden fazla satırda"
+    }
   }
 }

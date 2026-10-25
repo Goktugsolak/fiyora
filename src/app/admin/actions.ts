@@ -5,6 +5,13 @@ import { getActor } from "@/server/auth/session";
 import { createBrand, updateBrand } from "@/server/services/brand";
 import { createCategory, deleteCategory, updateCategory } from "@/server/services/category";
 import { createListing, setListingStatus } from "@/server/services/listing";
+import {
+  approveResult,
+  correctResult,
+  previewRawAttributes,
+  rejectResult,
+  submitRawAttributes,
+} from "@/server/services/normalization";
 import { changeOrderStatus } from "@/server/services/order";
 import {
   addProductImage,
@@ -108,4 +115,28 @@ export async function setListingStatusAction(listingId: string, status: unknown)
 
 export async function changeOrderStatusAction(orderId: string, values: unknown) {
   return run("order.status", async () => changeOrderStatus(await getActor(), id(orderId), values));
+}
+
+export async function previewRawAttributesAction(variantId: string, values: unknown) {
+  return run("normalization.preview", async () =>
+    previewRawAttributes(await getActor(), id(variantId), values),
+  );
+}
+
+export async function submitRawAttributesAction(variantId: string, values: unknown) {
+  return run("normalization.submit", async () =>
+    submitRawAttributes(await getActor(), id(variantId), values),
+  );
+}
+
+export async function approveNormalizationAction(resultId: string, values: unknown) {
+  return run("normalization.approve", async () => approveResult(await getActor(), id(resultId), values));
+}
+
+export async function rejectNormalizationAction(resultId: string, values: unknown) {
+  return run("normalization.reject", async () => rejectResult(await getActor(), id(resultId), values));
+}
+
+export async function correctNormalizationAction(resultId: string, values: unknown) {
+  return run("normalization.correct", async () => correctResult(await getActor(), id(resultId), values));
 }

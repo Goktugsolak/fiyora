@@ -42,12 +42,14 @@ model User {
   accounts           Account[]
   addresses          Address[]
   auditLogs          AuditLog[]
-  sellersCreated     Seller[]            @relation("SellerCreatedBy")
+  sellersCreated     Seller[]              @relation("SellerCreatedBy")
   priceChanges       PriceHistory[]
   inventoryMovements InventoryMovement[]
   favorites          Favorite[]
   cart               Cart?
   orders             Order[]
+  rawAttributeInputs RawAttributeInput[]
+  reviewedResults    NormalizationResult[]
 
   @@index([role])
   @@index([sellerId])
@@ -159,8 +161,10 @@ model Category {
   createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  products   Product[]
-  attributes CategoryAttribute[]
+  products           Product[]
+  attributes         CategoryAttribute[]
+  attributeAliases   AttributeAlias[]
+  rawAttributeInputs RawAttributeInput[]
 
   @@index([parentId])
   @@map("category")
@@ -226,8 +230,9 @@ model ProductVariant {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  attributeValues ProductAttributeValue[]
-  listings        SellerListing[]
+  attributeValues    ProductAttributeValue[]
+  listings           SellerListing[]
+  rawAttributeInputs RawAttributeInput[]
 
   @@index([productId])
   @@map("product_variant")
@@ -278,8 +283,10 @@ model Attribute {
   createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  categories CategoryAttribute[]
-  values     ProductAttributeValue[]
+  categories           CategoryAttribute[]
+  values               ProductAttributeValue[]
+  aliases              AttributeAlias[]
+  normalizationResults NormalizationResult[]
 
   @@map("attribute")
 }
@@ -300,18 +307,21 @@ model CategoryAttribute {
 }
 
 model ProductAttributeValue {
-  id           String         @id @default(cuid())
-  variantId    String         @map("variant_id")
-  variant      ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  attributeId  String         @map("attribute_id")
-  attribute    Attribute      @relation(fields: [attributeId], references: [id], onDelete: Restrict)
+  id                    String               @id @default(cuid())
+  variantId             String               @map("variant_id")
+  variant               ProductVariant       @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  attributeId           String               @map("attribute_id")
+  attribute             Attribute            @relation(fields: [attributeId], references: [id], onDelete: Restrict)
   // Exactly one of the value columns is set (CHECK in migration). Numbers are in canonicalUnit.
-  valueNumber  Decimal?       @map("value_number") @db.Decimal(14, 4)
-  valueText    String?        @map("value_text")
-  valueBool    Boolean?       @map("value_bool")
-  displayValue String         @map("display_value")
-  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  valueNumber           Decimal?             @map("value_number") @db.Decimal(14, 4)
+  valueText             String?              @map("value_text")
+  valueBool             Boolean?             @map("value_bool")
+  displayValue          String               @map("display_value")
+  // Set when the value came from the normalization engine (or its review queue); null for direct edits.
+  normalizationResultId String?              @map("normalization_result_id")
+  normalizationResult   NormalizationResult? @relation(fields: [normalizationResultId], references: [id], onDelete: SetNull)
+  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@unique([variantId, attributeId])
   @@index([attributeId, valueNumber])
@@ -571,4 +581,101 @@ model Payment {
   @@index([orderId])
   @@index([status, createdAt])
   @@map("payment")
+}
+
+// Phase 7: normalization engine (ADR-011, ADR-022).
+
+// Folded alias → canonical attribute. categoryId null = valid in every category (a partial unique
+// index in the migration keeps global aliases unique, since NULLs never collide in @@unique).
+model AttributeAlias {
+  id          String    @id @default(cuid())
+  alias       String
+  attributeId String    @map("attribute_id")
+  attribute   Attribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  categoryId  String?   @map("category_id")
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([alias, categoryId])
+  @@index([attributeId])
+  @@map("attribute_alias")
+}
+
+enum RawInputSource {
+  ADMIN_FORM
+  IMPORT
+  SEED
+}
+
+// Raw input exactly as entered. Never edited (trigger in the migration); only the variant/category
+// links may become NULL when those rows are deleted.
+model RawAttributeInput {
+  id          String          @id @default(cuid())
+  variantId   String?         @map("variant_id")
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  categoryId  String?         @map("category_id")
+  category    Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  rawName     String          @map("raw_name")
+  rawValue    String          @map("raw_value")
+  source      RawInputSource
+  createdById String?         @map("created_by_id")
+  createdBy   User?           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  results NormalizationResult[]
+
+  @@index([variantId])
+  @@index([createdAt])
+  @@map("raw_attribute_input")
+}
+
+enum NormalizationMethod {
+  RULE
+  AI
+  MANUAL
+}
+
+enum NormalizationStatus {
+  AUTO_ACCEPTED
+  NEEDS_REVIEW
+  APPROVED
+  REJECTED
+}
+
+// One row per normalization attempt of a raw input (rule run, AI suggestion, manual correction).
+model NormalizationResult {
+  id            String              @id @default(cuid())
+  rawInputId    String              @map("raw_input_id")
+  rawInput      RawAttributeInput   @relation(fields: [rawInputId], references: [id], onDelete: Restrict)
+  // null = no attribute recognised.
+  attributeId   String?             @map("attribute_id")
+  attribute     Attribute?          @relation(fields: [attributeId], references: [id], onDelete: Restrict)
+  // Suggested/accepted value in the attribute's canonical unit; at most one column set (CHECK).
+  valueNumber   Decimal?            @map("value_number") @db.Decimal(14, 4)
+  valueText     String?             @map("value_text")
+  valueBool     Boolean?            @map("value_bool")
+  unit          String?
+  displayValue  String?             @map("display_value")
+  method        NormalizationMethod
+  // e.g. "ram.unit.mb_to_gb", "reject.unknown_attribute".
+  ruleId        String?             @map("rule_id")
+  // 0.00–1.00 (CHECK).
+  confidence    Decimal             @db.Decimal(3, 2)
+  status        NormalizationStatus
+  // Why it was not auto-accepted (REASON_CODES in src/server/normalization/types.ts).
+  reasonCode    String?             @map("reason_code")
+  reviewedById  String?             @map("reviewed_by_id")
+  reviewedBy    User?               @relation(fields: [reviewedById], references: [id], onDelete: Restrict)
+  reviewedAt    DateTime?           @map("reviewed_at") @db.Timestamptz(3)
+  reviewNote    String?             @map("review_note")
+  // AI method only: raw model output before validation, kept for auditing (Phase 8).
+  aiRawResponse Json?               @map("ai_raw_response")
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  appliedValues ProductAttributeValue[]
+
+  @@index([rawInputId])
+  @@index([status, createdAt])
+  @@index([attributeId])
+  @@map("normalization_result")
 }

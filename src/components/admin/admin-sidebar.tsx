@@ -49,7 +49,7 @@ const items: Item[] = [
   { key: "inventory", href: "/admin/inventory", Icon: BoxesIcon },
   { key: "prices", href: "/admin/prices", Icon: TrendingUpIcon },
   { key: "orders", href: "/admin/orders", Icon: ClipboardListIcon },
-  { key: "normalization", href: "/admin/normalization", Icon: RulerIcon, phase: 7 },
+  { key: "normalization", href: "/admin/normalization", Icon: RulerIcon },
   { key: "users", href: "/admin/users", Icon: UsersIcon, phase: 9 },
   { key: "reports", href: "/admin/reports", Icon: BarChart3Icon, phase: 9 },
   { key: "auditLogs", href: "/admin/audit-logs", Icon: ScrollTextIcon, phase: 9 },

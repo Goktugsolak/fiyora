@@ -16,6 +16,7 @@ export async function resetIdentityTables(db: PrismaClient) {
 export async function resetAllTables(db: PrismaClient) {
   requireTestDatabaseUrl();
   await db.$executeRaw`TRUNCATE TABLE
+    "normalization_result", "raw_attribute_input", "attribute_alias",
     "payment", "order_item", "customer_order", "cart_item", "cart",
     "favorite", "price_history", "inventory_movement", "inventory", "seller_listing",
     "product_attribute_value", "product_image", "product_variant", "product",

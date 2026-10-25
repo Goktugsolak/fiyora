@@ -1,0 +1,1628 @@
+{
+  "description": "Normalization evaluation set (requirements §9.4). outcome: accepted = auto-accepted with the expected key/value; review = sent to admin review (key/value = expected suggestion); rejected = no safe conversion, nothing suggested. Numbers are in the attribute's canonical unit.",
+  "cases": [
+    {
+      "id": "laptop-01",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "16 GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "16"
+      }
+    },
+    {
+      "id": "laptop-02",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "16GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "16"
+      }
+    },
+    {
+      "id": "laptop-03",
+      "category": "dizustu-bilgisayar",
+      "name": "",
+      "value": "16 GB RAM",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "16"
+      }
+    },
+    {
+      "id": "laptop-04",
+      "category": "dizustu-bilgisayar",
+      "name": "",
+      "value": "RAM 16GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "16"
+      }
+    },
+    {
+      "id": "laptop-05",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "16gb",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "16"
+      }
+    },
+    {
+      "id": "laptop-06",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "16384 MB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "16"
+      }
+    },
+    {
+      "id": "laptop-07",
+      "category": "dizustu-bilgisayar",
+      "name": "Bellek",
+      "value": "8 GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "8"
+      }
+    },
+    {
+      "id": "laptop-08",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM Kapasitesi",
+      "value": "32 GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "32"
+      }
+    },
+    {
+      "id": "laptop-09",
+      "category": "dizustu-bilgisayar",
+      "name": "ram_kapasitesi",
+      "value": "32GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "32"
+      }
+    },
+    {
+      "id": "laptop-10",
+      "category": "dizustu-bilgisayar",
+      "name": "Memory",
+      "value": "8192 MB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "8"
+      }
+    },
+    {
+      "id": "laptop-11",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "16 GB DDR5",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "16"
+      }
+    },
+    {
+      "id": "laptop-12",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "16",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "16"
+      }
+    },
+    {
+      "id": "laptop-13",
+      "category": "dizustu-bilgisayar",
+      "name": "Ram",
+      "value": "16 Gb",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "16"
+      }
+    },
+    {
+      "id": "laptop-14",
+      "category": "dizustu-bilgisayar",
+      "name": "Toplam RAM",
+      "value": "16 GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "16"
+      }
+    },
+    {
+      "id": "laptop-15",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "1 TB",
+      "expect": {
+        "outcome": "review",
+        "key": "ram",
+        "value": "1024",
+        "reason": "OUT_OF_RANGE"
+      }
+    },
+    {
+      "id": "laptop-16",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "0 GB",
+      "expect": {
+        "outcome": "review",
+        "key": "ram",
+        "value": "0",
+        "reason": "OUT_OF_RANGE"
+      }
+    },
+    {
+      "id": "laptop-17",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "1500 MB",
+      "expect": {
+        "outcome": "review",
+        "key": "ram",
+        "reason": "NOT_INTEGER"
+      }
+    },
+    {
+      "id": "laptop-18",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "8 GB + 8 GB",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "MULTIPLE_VALUES"
+      }
+    },
+    {
+      "id": "laptop-19",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "16-32 GB",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "MULTIPLE_VALUES"
+      }
+    },
+    {
+      "id": "laptop-20",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "16 GB (2x8 GB)",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "MULTIPLE_VALUES"
+      }
+    },
+    {
+      "id": "laptop-21",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "16 kg",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "UNIT_NOT_ALLOWED"
+      }
+    },
+    {
+      "id": "laptop-22",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "on altı",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "INVALID_NUMBER"
+      }
+    },
+    {
+      "id": "laptop-23",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "-8 GB",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "INVALID_NUMBER"
+      }
+    },
+    {
+      "id": "laptop-24",
+      "category": "dizustu-bilgisayar",
+      "name": "RAM",
+      "value": "",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "EMPTY_VALUE"
+      }
+    },
+    {
+      "id": "laptop-25",
+      "category": "dizustu-bilgisayar",
+      "name": "",
+      "value": "16gb",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "AMBIGUOUS_ATTRIBUTE"
+      }
+    },
+    {
+      "id": "laptop-26",
+      "category": "dizustu-bilgisayar",
+      "name": "",
+      "value": "16384 MB",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "AMBIGUOUS_ATTRIBUTE"
+      }
+    },
+    {
+      "id": "laptop-27",
+      "category": "dizustu-bilgisayar",
+      "name": "Depolama",
+      "value": "512 GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "storage_capacity",
+        "value": "512"
+      }
+    },
+    {
+      "id": "laptop-28",
+      "category": "dizustu-bilgisayar",
+      "name": "SSD Kapasitesi",
+      "value": "1 TB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "storage_capacity",
+        "value": "1000"
+      }
+    },
+    {
+      "id": "laptop-29",
+      "category": "dizustu-bilgisayar",
+      "name": "",
+      "value": "512 GB SSD",
+      "expect": {
+        "outcome": "accepted",
+        "key": "storage_capacity",
+        "value": "512"
+      }
+    },
+    {
+      "id": "laptop-30",
+      "category": "dizustu-bilgisayar",
+      "name": "Depolama",
+      "value": "2TB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "storage_capacity",
+        "value": "2000"
+      }
+    },
+    {
+      "id": "laptop-31",
+      "category": "dizustu-bilgisayar",
+      "name": "Storage",
+      "value": "256GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "storage_capacity",
+        "value": "256"
+      }
+    },
+    {
+      "id": "laptop-32",
+      "category": "dizustu-bilgisayar",
+      "name": "Depolama",
+      "value": "1.5 TB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "storage_capacity",
+        "value": "1500"
+      }
+    },
+    {
+      "id": "laptop-33",
+      "category": "dizustu-bilgisayar",
+      "name": "HDD",
+      "value": "1 TB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "storage_capacity",
+        "value": "1000"
+      }
+    },
+    {
+      "id": "laptop-34",
+      "category": "dizustu-bilgisayar",
+      "name": "Depolama",
+      "value": "1",
+      "expect": {
+        "outcome": "review",
+        "key": "storage_capacity",
+        "value": "1",
+        "reason": "UNIT_ASSUMED"
+      }
+    },
+    {
+      "id": "laptop-35",
+      "category": "dizustu-bilgisayar",
+      "name": "Depolama",
+      "value": "500 MB",
+      "expect": {
+        "outcome": "review",
+        "key": "storage_capacity",
+        "value": "0.5",
+        "reason": "OUT_OF_RANGE"
+      }
+    },
+    {
+      "id": "laptop-36",
+      "category": "dizustu-bilgisayar",
+      "name": "Depolama",
+      "value": "1.000 GB",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "AMBIGUOUS_NUMBER"
+      }
+    },
+    {
+      "id": "laptop-37",
+      "category": "dizustu-bilgisayar",
+      "name": "Bellek",
+      "value": "512 GB SSD",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "CONFLICTING_ATTRIBUTE"
+      }
+    },
+    {
+      "id": "laptop-38",
+      "category": "dizustu-bilgisayar",
+      "name": "Ekran Boyutu",
+      "value": "15.6 inç",
+      "expect": {
+        "outcome": "accepted",
+        "key": "screen_size",
+        "value": "15.6"
+      }
+    },
+    {
+      "id": "laptop-39",
+      "category": "dizustu-bilgisayar",
+      "name": "Ekran",
+      "value": "15,6\"",
+      "expect": {
+        "outcome": "accepted",
+        "key": "screen_size",
+        "value": "15.6"
+      }
+    },
+    {
+      "id": "laptop-40",
+      "category": "dizustu-bilgisayar",
+      "name": "Ekran Boyutu",
+      "value": "15.6\"",
+      "expect": {
+        "outcome": "accepted",
+        "key": "screen_size",
+        "value": "15.6"
+      }
+    },
+    {
+      "id": "laptop-41",
+      "category": "dizustu-bilgisayar",
+      "name": "Ekran Boyutu (inç)",
+      "value": "14",
+      "expect": {
+        "outcome": "accepted",
+        "key": "screen_size",
+        "value": "14"
+      }
+    },
+    {
+      "id": "laptop-42",
+      "category": "dizustu-bilgisayar",
+      "name": "Ekran Boyutu",
+      "value": "39,6 cm",
+      "expect": {
+        "outcome": "accepted",
+        "key": "screen_size",
+        "value": "15.6"
+      }
+    },
+    {
+      "id": "laptop-43",
+      "category": "dizustu-bilgisayar",
+      "name": "",
+      "value": "15,6 inç",
+      "expect": {
+        "outcome": "review",
+        "key": "screen_size",
+        "value": "15.6",
+        "reason": "ATTRIBUTE_INFERRED"
+      }
+    },
+    {
+      "id": "laptop-44",
+      "category": "dizustu-bilgisayar",
+      "name": "Ekran Boyutu",
+      "value": "400 inç",
+      "expect": {
+        "outcome": "review",
+        "key": "screen_size",
+        "value": "400",
+        "reason": "OUT_OF_RANGE"
+      }
+    },
+    {
+      "id": "laptop-45",
+      "category": "dizustu-bilgisayar",
+      "name": "Ekran",
+      "value": "120 Hz",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "UNIT_NOT_ALLOWED"
+      }
+    },
+    {
+      "id": "laptop-46",
+      "category": "dizustu-bilgisayar",
+      "name": "Ekran",
+      "value": "OLED",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "INVALID_NUMBER"
+      }
+    },
+    {
+      "id": "laptop-47",
+      "category": "dizustu-bilgisayar",
+      "name": "İşlemci",
+      "value": "NB Core X7 1360H",
+      "expect": {
+        "outcome": "accepted",
+        "key": "cpu_model",
+        "value": "NB Core X7 1360H"
+      }
+    },
+    {
+      "id": "laptop-48",
+      "category": "dizustu-bilgisayar",
+      "name": "CPU",
+      "value": "Kuzey KX-8 7840",
+      "expect": {
+        "outcome": "accepted",
+        "key": "cpu_model",
+        "value": "Kuzey KX-8 7840"
+      }
+    },
+    {
+      "id": "laptop-49",
+      "category": "dizustu-bilgisayar",
+      "name": "",
+      "value": "İşlemci NB Core X5",
+      "expect": {
+        "outcome": "accepted",
+        "key": "cpu_model",
+        "value": "NB Core X5"
+      }
+    },
+    {
+      "id": "laptop-50",
+      "category": "dizustu-bilgisayar",
+      "name": "İşlemci",
+      "value": "4 GB",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "INVALID_TEXT"
+      }
+    },
+    {
+      "id": "laptop-51",
+      "category": "dizustu-bilgisayar",
+      "name": "Ekran Kartı",
+      "value": "Lumio Arc G6",
+      "expect": {
+        "outcome": "accepted",
+        "key": "gpu_model",
+        "value": "Lumio Arc G6"
+      }
+    },
+    {
+      "id": "laptop-52",
+      "category": "dizustu-bilgisayar",
+      "name": "Ekran Kartı Belleği",
+      "value": "4 GB",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "INVALID_TEXT"
+      }
+    },
+    {
+      "id": "laptop-53",
+      "category": "dizustu-bilgisayar",
+      "name": "Ağırlık",
+      "value": "1,8 kg",
+      "expect": {
+        "outcome": "accepted",
+        "key": "weight",
+        "value": "1.8"
+      }
+    },
+    {
+      "id": "laptop-54",
+      "category": "dizustu-bilgisayar",
+      "name": "Ağırlık",
+      "value": "1.8 kg",
+      "expect": {
+        "outcome": "accepted",
+        "key": "weight",
+        "value": "1.8"
+      }
+    },
+    {
+      "id": "laptop-55",
+      "category": "dizustu-bilgisayar",
+      "name": "Ağırlık",
+      "value": "1800 g",
+      "expect": {
+        "outcome": "accepted",
+        "key": "weight",
+        "value": "1.8"
+      }
+    },
+    {
+      "id": "laptop-56",
+      "category": "dizustu-bilgisayar",
+      "name": "Weight",
+      "value": "3.5 lbs",
+      "expect": {
+        "outcome": "accepted",
+        "key": "weight",
+        "value": "1.588"
+      }
+    },
+    {
+      "id": "laptop-57",
+      "category": "dizustu-bilgisayar",
+      "name": "Ağırlık",
+      "value": "1800",
+      "expect": {
+        "outcome": "review",
+        "key": "weight",
+        "value": "1800",
+        "reason": "OUT_OF_RANGE"
+      }
+    },
+    {
+      "id": "laptop-58",
+      "category": "dizustu-bilgisayar",
+      "name": "Ağırlık",
+      "value": "1.800 kg",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "AMBIGUOUS_NUMBER"
+      }
+    },
+    {
+      "id": "laptop-59",
+      "category": "dizustu-bilgisayar",
+      "name": "Renk",
+      "value": "Uzay Grisi",
+      "expect": {
+        "outcome": "accepted",
+        "key": "color",
+        "value": "Gri"
+      }
+    },
+    {
+      "id": "laptop-60",
+      "category": "dizustu-bilgisayar",
+      "name": "Renk",
+      "value": "siyah",
+      "expect": {
+        "outcome": "accepted",
+        "key": "color",
+        "value": "Siyah"
+      }
+    },
+    {
+      "id": "laptop-61",
+      "category": "dizustu-bilgisayar",
+      "name": "Color",
+      "value": "Black",
+      "expect": {
+        "outcome": "accepted",
+        "key": "color",
+        "value": "Siyah"
+      }
+    },
+    {
+      "id": "laptop-62",
+      "category": "dizustu-bilgisayar",
+      "name": "Renk",
+      "value": "GÜMÜŞ",
+      "expect": {
+        "outcome": "accepted",
+        "key": "color",
+        "value": "Gümüş"
+      }
+    },
+    {
+      "id": "laptop-63",
+      "category": "dizustu-bilgisayar",
+      "name": "Renk",
+      "value": "Mor",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "INVALID_ENUM"
+      }
+    },
+    {
+      "id": "laptop-64",
+      "category": "dizustu-bilgisayar",
+      "name": "Renk",
+      "value": "Gri / Siyah",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "INVALID_ENUM"
+      }
+    },
+    {
+      "id": "laptop-65",
+      "category": "dizustu-bilgisayar",
+      "name": "Enerji Sınıfı",
+      "value": "A",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "NOT_IN_CATEGORY"
+      }
+    },
+    {
+      "id": "laptop-66",
+      "category": "dizustu-bilgisayar",
+      "name": "Garanti",
+      "value": "2 yıl",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "UNKNOWN_ATTRIBUTE"
+      }
+    },
+    {
+      "id": "laptop-67",
+      "category": "dizustu-bilgisayar",
+      "name": "Pil",
+      "value": "5000 mAh",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "UNKNOWN_ATTRIBUTE"
+      }
+    },
+    {
+      "id": "phone-01",
+      "category": "akilli-telefon",
+      "name": "Dahili Bellek",
+      "value": "128 GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "storage_capacity",
+        "value": "128"
+      }
+    },
+    {
+      "id": "phone-02",
+      "category": "akilli-telefon",
+      "name": "Dahili Hafıza",
+      "value": "256GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "storage_capacity",
+        "value": "256"
+      }
+    },
+    {
+      "id": "phone-03",
+      "category": "akilli-telefon",
+      "name": "",
+      "value": "128 GB dahili hafıza",
+      "expect": {
+        "outcome": "accepted",
+        "key": "storage_capacity",
+        "value": "128"
+      }
+    },
+    {
+      "id": "phone-04",
+      "category": "akilli-telefon",
+      "name": "ROM",
+      "value": "64 GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "storage_capacity",
+        "value": "64"
+      }
+    },
+    {
+      "id": "phone-05",
+      "category": "akilli-telefon",
+      "name": "RAM",
+      "value": "8 GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "8"
+      }
+    },
+    {
+      "id": "phone-06",
+      "category": "akilli-telefon",
+      "name": "",
+      "value": "8 GB RAM",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "8"
+      }
+    },
+    {
+      "id": "phone-07",
+      "category": "akilli-telefon",
+      "name": "Bellek",
+      "value": "128 GB",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "UNKNOWN_ATTRIBUTE"
+      }
+    },
+    {
+      "id": "phone-08",
+      "category": "akilli-telefon",
+      "name": "Depolama",
+      "value": "128 GB / 8 GB RAM",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "CONFLICTING_ATTRIBUTE"
+      }
+    },
+    {
+      "id": "phone-09",
+      "category": "akilli-telefon",
+      "name": "Yenileme Hızı",
+      "value": "120 Hz",
+      "expect": {
+        "outcome": "accepted",
+        "key": "refresh_rate",
+        "value": "120"
+      }
+    },
+    {
+      "id": "phone-10",
+      "category": "akilli-telefon",
+      "name": "Refresh Rate",
+      "value": "90hz",
+      "expect": {
+        "outcome": "accepted",
+        "key": "refresh_rate",
+        "value": "90"
+      }
+    },
+    {
+      "id": "phone-11",
+      "category": "akilli-telefon",
+      "name": "Yenileme Hızı",
+      "value": "120",
+      "expect": {
+        "outcome": "accepted",
+        "key": "refresh_rate",
+        "value": "120"
+      }
+    },
+    {
+      "id": "phone-12",
+      "category": "akilli-telefon",
+      "name": "Yenileme Hızı",
+      "value": "0,12 kHz",
+      "expect": {
+        "outcome": "accepted",
+        "key": "refresh_rate",
+        "value": "120"
+      }
+    },
+    {
+      "id": "phone-13",
+      "category": "akilli-telefon",
+      "name": "5G",
+      "value": "Var",
+      "expect": {
+        "outcome": "accepted",
+        "key": "has_5g",
+        "value": true
+      }
+    },
+    {
+      "id": "phone-14",
+      "category": "akilli-telefon",
+      "name": "5G Desteği",
+      "value": "Yok",
+      "expect": {
+        "outcome": "accepted",
+        "key": "has_5g",
+        "value": false
+      }
+    },
+    {
+      "id": "phone-15",
+      "category": "akilli-telefon",
+      "name": "",
+      "value": "5G destekli",
+      "expect": {
+        "outcome": "accepted",
+        "key": "has_5g",
+        "value": true
+      }
+    },
+    {
+      "id": "phone-16",
+      "category": "akilli-telefon",
+      "name": "5G",
+      "value": "✓",
+      "expect": {
+        "outcome": "accepted",
+        "key": "has_5g",
+        "value": true
+      }
+    },
+    {
+      "id": "phone-17",
+      "category": "akilli-telefon",
+      "name": "5G",
+      "value": "Belki",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "INVALID_BOOLEAN"
+      }
+    },
+    {
+      "id": "phone-18",
+      "category": "akilli-telefon",
+      "name": "Ekran",
+      "value": "6,1 inç",
+      "expect": {
+        "outcome": "accepted",
+        "key": "screen_size",
+        "value": "6.1"
+      }
+    },
+    {
+      "id": "phone-19",
+      "category": "akilli-telefon",
+      "name": "Ekran Boyutu",
+      "value": "6.7\"",
+      "expect": {
+        "outcome": "accepted",
+        "key": "screen_size",
+        "value": "6.7"
+      }
+    },
+    {
+      "id": "phone-20",
+      "category": "akilli-telefon",
+      "name": "Ekran",
+      "value": "2400x1080",
+      "expect": {
+        "outcome": "review",
+        "key": "screen_size",
+        "value": "2400",
+        "reason": "OUT_OF_RANGE"
+      }
+    },
+    {
+      "id": "phone-21",
+      "category": "akilli-telefon",
+      "name": "Ağırlık",
+      "value": "180 g",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "NOT_IN_CATEGORY"
+      }
+    },
+    {
+      "id": "phone-22",
+      "category": "akilli-telefon",
+      "name": "Renk",
+      "value": "Lacivert",
+      "expect": {
+        "outcome": "accepted",
+        "key": "color",
+        "value": "Lacivert"
+      }
+    },
+    {
+      "id": "phone-23",
+      "category": "akilli-telefon",
+      "name": "Renk",
+      "value": "Navy Blue",
+      "expect": {
+        "outcome": "accepted",
+        "key": "color",
+        "value": "Lacivert"
+      }
+    },
+    {
+      "id": "tablet-01",
+      "category": "tablet",
+      "name": "Ekran",
+      "value": "10,9 inç",
+      "expect": {
+        "outcome": "accepted",
+        "key": "screen_size",
+        "value": "10.9"
+      }
+    },
+    {
+      "id": "tablet-02",
+      "category": "tablet",
+      "name": "Depolama",
+      "value": "64GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "storage_capacity",
+        "value": "64"
+      }
+    },
+    {
+      "id": "tablet-03",
+      "category": "tablet",
+      "name": "Dahili Depolama",
+      "value": "0,5 TB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "storage_capacity",
+        "value": "500"
+      }
+    },
+    {
+      "id": "tablet-04",
+      "category": "tablet",
+      "name": "RAM",
+      "value": "4 GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "4"
+      }
+    },
+    {
+      "id": "tablet-05",
+      "category": "tablet",
+      "name": "",
+      "value": "11\"",
+      "expect": {
+        "outcome": "review",
+        "key": "screen_size",
+        "value": "11",
+        "reason": "ATTRIBUTE_INFERRED"
+      }
+    },
+    {
+      "id": "tablet-06",
+      "category": "tablet",
+      "name": "Yenileme Hızı",
+      "value": "120 Hz",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "NOT_IN_CATEGORY"
+      }
+    },
+    {
+      "id": "monitor-01",
+      "category": "monitor",
+      "name": "Panel Tipi",
+      "value": "IPS",
+      "expect": {
+        "outcome": "accepted",
+        "key": "panel_type",
+        "value": "IPS"
+      }
+    },
+    {
+      "id": "monitor-02",
+      "category": "monitor",
+      "name": "Panel",
+      "value": "ips lcd",
+      "expect": {
+        "outcome": "accepted",
+        "key": "panel_type",
+        "value": "IPS"
+      }
+    },
+    {
+      "id": "monitor-03",
+      "category": "monitor",
+      "name": "Panel Tipi",
+      "value": "AMOLED",
+      "expect": {
+        "outcome": "accepted",
+        "key": "panel_type",
+        "value": "OLED"
+      }
+    },
+    {
+      "id": "monitor-04",
+      "category": "monitor",
+      "name": "Panel Tipi",
+      "value": "QLED",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "INVALID_ENUM"
+      }
+    },
+    {
+      "id": "monitor-05",
+      "category": "monitor",
+      "name": "Enerji Sınıfı",
+      "value": "B",
+      "expect": {
+        "outcome": "accepted",
+        "key": "energy_class",
+        "value": "B"
+      }
+    },
+    {
+      "id": "monitor-06",
+      "category": "monitor",
+      "name": "Enerji Sınıfı",
+      "value": "A sınıfı",
+      "expect": {
+        "outcome": "accepted",
+        "key": "energy_class",
+        "value": "A"
+      }
+    },
+    {
+      "id": "monitor-07",
+      "category": "monitor",
+      "name": "Enerji Sınıfı",
+      "value": "A+",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "INVALID_ENUM"
+      }
+    },
+    {
+      "id": "monitor-08",
+      "category": "monitor",
+      "name": "Ekran Boyutu",
+      "value": "27 inç",
+      "expect": {
+        "outcome": "accepted",
+        "key": "screen_size",
+        "value": "27"
+      }
+    },
+    {
+      "id": "monitor-09",
+      "category": "monitor",
+      "name": "Ekran Boyutu",
+      "value": "27",
+      "expect": {
+        "outcome": "accepted",
+        "key": "screen_size",
+        "value": "27"
+      }
+    },
+    {
+      "id": "monitor-10",
+      "category": "monitor",
+      "name": "Ekran Boyutu",
+      "value": "68,6 cm",
+      "expect": {
+        "outcome": "accepted",
+        "key": "screen_size",
+        "value": "27"
+      }
+    },
+    {
+      "id": "monitor-11",
+      "category": "monitor",
+      "name": "Yenileme Hızı",
+      "value": "144Hz",
+      "expect": {
+        "outcome": "accepted",
+        "key": "refresh_rate",
+        "value": "144"
+      }
+    },
+    {
+      "id": "monitor-12",
+      "category": "monitor",
+      "name": "Tazeleme Hızı",
+      "value": "75",
+      "expect": {
+        "outcome": "accepted",
+        "key": "refresh_rate",
+        "value": "75"
+      }
+    },
+    {
+      "id": "monitor-13",
+      "category": "monitor",
+      "name": "Yenileme Hızı",
+      "value": "59.94 Hz",
+      "expect": {
+        "outcome": "review",
+        "key": "refresh_rate",
+        "reason": "NOT_INTEGER"
+      }
+    },
+    {
+      "id": "monitor-14",
+      "category": "monitor",
+      "name": "",
+      "value": "165 Hz",
+      "expect": {
+        "outcome": "review",
+        "key": "refresh_rate",
+        "value": "165",
+        "reason": "ATTRIBUTE_INFERRED"
+      }
+    },
+    {
+      "id": "monitor-15",
+      "category": "monitor",
+      "name": "RAM",
+      "value": "8 GB",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "NOT_IN_CATEGORY"
+      }
+    },
+    {
+      "id": "care-01",
+      "category": "kisisel-bakim",
+      "name": "Güç",
+      "value": "2000 W",
+      "expect": {
+        "outcome": "accepted",
+        "key": "power_watt",
+        "value": "2000"
+      }
+    },
+    {
+      "id": "care-02",
+      "category": "kisisel-bakim",
+      "name": "Motor Gücü",
+      "value": "2 kW",
+      "expect": {
+        "outcome": "accepted",
+        "key": "power_watt",
+        "value": "2000"
+      }
+    },
+    {
+      "id": "care-03",
+      "category": "kisisel-bakim",
+      "name": "Güç",
+      "value": "1200 watt",
+      "expect": {
+        "outcome": "accepted",
+        "key": "power_watt",
+        "value": "1200"
+      }
+    },
+    {
+      "id": "care-04",
+      "category": "kisisel-bakim",
+      "name": "Güç",
+      "value": "2000",
+      "expect": {
+        "outcome": "accepted",
+        "key": "power_watt",
+        "value": "2000"
+      }
+    },
+    {
+      "id": "care-05",
+      "category": "kisisel-bakim",
+      "name": "Şarjlı",
+      "value": "Evet",
+      "expect": {
+        "outcome": "accepted",
+        "key": "is_rechargeable",
+        "value": true
+      }
+    },
+    {
+      "id": "care-06",
+      "category": "kisisel-bakim",
+      "name": "Şarj Edilebilir",
+      "value": "Hayır",
+      "expect": {
+        "outcome": "accepted",
+        "key": "is_rechargeable",
+        "value": false
+      }
+    },
+    {
+      "id": "care-07",
+      "category": "kisisel-bakim",
+      "name": "",
+      "value": "Şarjlı",
+      "expect": {
+        "outcome": "accepted",
+        "key": "is_rechargeable",
+        "value": true
+      }
+    },
+    {
+      "id": "care-08",
+      "category": "kisisel-bakim",
+      "name": "Cilt Tipi",
+      "value": "Hassas",
+      "expect": {
+        "outcome": "accepted",
+        "key": "skin_type",
+        "value": "Hassas"
+      }
+    },
+    {
+      "id": "care-09",
+      "category": "kisisel-bakim",
+      "name": "Cilt Tipi",
+      "value": "sensitive",
+      "expect": {
+        "outcome": "accepted",
+        "key": "skin_type",
+        "value": "Hassas"
+      }
+    },
+    {
+      "id": "care-10",
+      "category": "kisisel-bakim",
+      "name": "Cilt Tipi",
+      "value": "Normal",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "INVALID_ENUM"
+      }
+    },
+    {
+      "id": "fashion-01",
+      "category": "giyim-moda",
+      "name": "Beden",
+      "value": "M",
+      "expect": {
+        "outcome": "accepted",
+        "key": "size",
+        "value": "M"
+      }
+    },
+    {
+      "id": "fashion-02",
+      "category": "giyim-moda",
+      "name": "Beden",
+      "value": "medium",
+      "expect": {
+        "outcome": "accepted",
+        "key": "size",
+        "value": "M"
+      }
+    },
+    {
+      "id": "fashion-03",
+      "category": "giyim-moda",
+      "name": "Beden",
+      "value": "XL",
+      "expect": {
+        "outcome": "accepted",
+        "key": "size",
+        "value": "XL"
+      }
+    },
+    {
+      "id": "fashion-04",
+      "category": "giyim-moda",
+      "name": "Beden",
+      "value": "Tek Beden",
+      "expect": {
+        "outcome": "accepted",
+        "key": "size",
+        "value": "Standart"
+      }
+    },
+    {
+      "id": "fashion-05",
+      "category": "giyim-moda",
+      "name": "Beden",
+      "value": "42",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "INVALID_ENUM"
+      }
+    },
+    {
+      "id": "fashion-06",
+      "category": "giyim-moda",
+      "name": "Kumaş",
+      "value": "%100 pamuk",
+      "expect": {
+        "outcome": "accepted",
+        "key": "fabric_type",
+        "value": "%100 Pamuk"
+      }
+    },
+    {
+      "id": "fashion-07",
+      "category": "giyim-moda",
+      "name": "Kumaş",
+      "value": "Pamuk",
+      "expect": {
+        "outcome": "accepted",
+        "key": "fabric_type",
+        "value": "%100 Pamuk"
+      }
+    },
+    {
+      "id": "fashion-08",
+      "category": "giyim-moda",
+      "name": "Materyal",
+      "value": "Keten",
+      "expect": {
+        "outcome": "accepted",
+        "key": "fabric_type",
+        "value": "Keten"
+      }
+    },
+    {
+      "id": "fashion-09",
+      "category": "giyim-moda",
+      "name": "Kumaş",
+      "value": "İpek",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "INVALID_ENUM"
+      }
+    },
+    {
+      "id": "fashion-10",
+      "category": "giyim-moda",
+      "name": "Renk",
+      "value": "Haki",
+      "expect": {
+        "outcome": "accepted",
+        "key": "color",
+        "value": "Haki"
+      }
+    },
+    {
+      "id": "fashion-11",
+      "category": "giyim-moda",
+      "name": "Renk",
+      "value": "Khaki",
+      "expect": {
+        "outcome": "accepted",
+        "key": "color",
+        "value": "Haki"
+      }
+    },
+    {
+      "id": "cosmetics-01",
+      "category": "kozmetik-makyaj",
+      "name": "Hacim",
+      "value": "50 ml",
+      "expect": {
+        "outcome": "accepted",
+        "key": "volume_ml",
+        "value": "50"
+      }
+    },
+    {
+      "id": "cosmetics-02",
+      "category": "kozmetik-makyaj",
+      "name": "Hacim",
+      "value": "0,5 L",
+      "expect": {
+        "outcome": "accepted",
+        "key": "volume_ml",
+        "value": "500"
+      }
+    },
+    {
+      "id": "cosmetics-03",
+      "category": "kozmetik-makyaj",
+      "name": "Hacim",
+      "value": "50",
+      "expect": {
+        "outcome": "accepted",
+        "key": "volume_ml",
+        "value": "50"
+      }
+    },
+    {
+      "id": "cosmetics-04",
+      "category": "kozmetik-makyaj",
+      "name": "İçerik Miktarı",
+      "value": "75 mL",
+      "expect": {
+        "outcome": "accepted",
+        "key": "volume_ml",
+        "value": "75"
+      }
+    },
+    {
+      "id": "cosmetics-05",
+      "category": "kozmetik-makyaj",
+      "name": "Hacim",
+      "value": "50 g",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "UNIT_NOT_ALLOWED"
+      }
+    },
+    {
+      "id": "cosmetics-06",
+      "category": "kozmetik-makyaj",
+      "name": "Cilt Tipi",
+      "value": "Tüm Ciltler",
+      "expect": {
+        "outcome": "accepted",
+        "key": "skin_type",
+        "value": "Tüm Ciltler"
+      }
+    },
+    {
+      "id": "cosmetics-07",
+      "category": "kozmetik-makyaj",
+      "name": "Cilt Tipi",
+      "value": "Her cilt tipi",
+      "expect": {
+        "outcome": "accepted",
+        "key": "skin_type",
+        "value": "Tüm Ciltler"
+      }
+    },
+    {
+      "id": "home-01",
+      "category": "ev-bakim-temizlik",
+      "name": "Çevre Dostu",
+      "value": "Evet",
+      "expect": {
+        "outcome": "accepted",
+        "key": "eco_friendly",
+        "value": true
+      }
+    },
+    {
+      "id": "home-02",
+      "category": "ev-bakim-temizlik",
+      "name": "Eco Friendly",
+      "value": "Yes",
+      "expect": {
+        "outcome": "accepted",
+        "key": "eco_friendly",
+        "value": true
+      }
+    },
+    {
+      "id": "home-03",
+      "category": "ev-bakim-temizlik",
+      "name": "Hacim",
+      "value": "1,5 lt",
+      "expect": {
+        "outcome": "accepted",
+        "key": "volume_ml",
+        "value": "1500"
+      }
+    },
+    {
+      "id": "home-04",
+      "category": "ev-bakim-temizlik",
+      "name": "Hacim",
+      "value": "75 cl",
+      "expect": {
+        "outcome": "accepted",
+        "key": "volume_ml",
+        "value": "750"
+      }
+    },
+    {
+      "id": "home-05",
+      "category": "ev-bakim-temizlik",
+      "name": "Hacim",
+      "value": "1 litre",
+      "expect": {
+        "outcome": "accepted",
+        "key": "volume_ml",
+        "value": "1000"
+      }
+    },
+    {
+      "id": "home-06",
+      "category": "ev-bakim-temizlik",
+      "name": "Hacim",
+      "value": "iki litre",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "INVALID_NUMBER"
+      }
+    },
+    {
+      "id": "home-07",
+      "category": "ev-bakim-temizlik",
+      "name": "Güç",
+      "value": "1.200 W",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "AMBIGUOUS_NUMBER"
+      }
+    },
+    {
+      "id": "home-08",
+      "category": "ev-bakim-temizlik",
+      "name": "Güç",
+      "value": "1.200,5 W",
+      "expect": {
+        "outcome": "accepted",
+        "key": "power_watt",
+        "value": "1200.5"
+      }
+    },
+    {
+      "id": "home-09",
+      "category": "ev-bakim-temizlik",
+      "name": "Renk",
+      "value": "Beyaz",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "NOT_IN_CATEGORY"
+      }
+    },
+    {
+      "id": "nocat-01",
+      "category": null,
+      "name": "RAM",
+      "value": "16 GB",
+      "expect": {
+        "outcome": "accepted",
+        "key": "ram",
+        "value": "16"
+      }
+    },
+    {
+      "id": "nocat-02",
+      "category": null,
+      "name": "",
+      "value": "16 GB",
+      "expect": {
+        "outcome": "rejected",
+        "reason": "AMBIGUOUS_ATTRIBUTE"
+      }
+    }
+  ]
+}

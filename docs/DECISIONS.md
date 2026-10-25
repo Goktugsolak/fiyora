@@ -240,3 +240,18 @@ Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound
 - **Ödeme kayıtları append-only:** `payment` tablosunda `price_history` ile aynı `forbid_row_mutation()` trigger'ı var. `provider = 'SIMULATED'` CHECK'i ile sabit, kart alanı yok (SECURITY.md S19).
 - **Sepet ve oturum (ADR-010 sapması):** Oturumsuz kullanıcının "Sepete ekle" düğmesi `/login?next=<ürün sayfası>` bağlantısıdır. Girişten sonra kullanıcı ürün sayfasına döner ama ekleme otomatik yapılmaz, tekrar tıklaması gerekir. Gerekçe: bekleyen bir eylemi URL'de taşımak, girişten sonra kullanıcının görmediği bir yazma işlemi yapmak demek.
 - **Sepet satırı fiyat tutmaz:** Her okuma güncel teklif fiyatını birleştirir. Satın alınamayan satırlar (`UNAVAILABLE`, `OUT_OF_STOCK`, `INSUFFICIENT_STOCK`) işaretlenir ve ara toplama girmez. Checkout bu satırlardan biri varsa reddedilir.
+
+---
+
+## ADR-022 — Normalizasyon motorunun ayrıntıları
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi · ADR-011'i ayrıntılandırır.
+
+- **Saf modül:** `src/server/normalization/` G/Ç yapmaz ve `server-only` içermez. Sözlüğü parametre olarak alır. Böylece aynı kod servis katmanında (sözlük veritabanından), seed'de ve `npm run eval:normalization` betiğinde (sözlük seed tanımlarından) çalışır.
+- **Üç sonuç türü:** `accepted` (güven ≥ 0,90 ve gerekçe yok → `AUTO_ACCEPTED`, ürüne yazılır), `review` (önerilen bir değer var ama yönetici onayı gerekir → `NEEDS_REVIEW`), `rejected` (güvenli bir yorum yok, **hiçbir değer önerilmez** → yine `NEEDS_REVIEW`, yönetici düzeltir veya reddeder). Böylece "bilinmeyen girdide sessiz yanlış dönüşüm yok" hedefi yapısal olarak korunur.
+- **Belirsizlikler tahmin edilmez:** `1.000` / `1,000` (binlik mi ondalık mı), birden fazla sayı (`8 GB + 8 GB`, `16-32 GB`), birimsiz depolama değeri (`1` → 1 GB mı 1 TB mı), yalnızca birimden çıkarılan özellik (`15,6 inç` → ekran boyutu) incelemeye gider ya da reddedilir. RAM için birimsiz değer GB kabul edilir (olası aralık 1–512).
+- **Birim sistemleri açık tablolarla:** RAM ikili (1024), depolama ondalık (1000), uzunluk inç (cm/2,54), kütle kg, frekans Hz, güç W, hacim ml. Başka sistemin birimi (`16 kg` RAM için) reddedilir. Her özellik için olası aralık ve hassasiyet tanımlıdır (`NUMBER_RULES`); aralık dışı değerler incelemeye gider.
+- **Kategori bağlamı:** Özellik, kategorinin `CategoryAttribute` sözlüğünde yoksa reddedilir. Eş anlamlılar kategoriye özel olabilir (`attribute_alias.category_id`): "Bellek" dizüstünde RAM'dir, telefonda depolama için de kullanıldığından orada tanımsızdır ve incelemeye gider.
+- **Kayıtlar:** Ham girdi (`raw_attribute_input`) trigger ile korunur, yalnızca varyant/kategori bağlantısı silme sırasında NULL olabilir. Her deneme ayrı bir `normalization_result` satırıdır. Düzeltme, orijinal sonucu `REJECTED` yapıp aynı ham girdiye yeni bir `MANUAL` / `APPROVED` sonuç ekler. `product_attribute_value.normalization_result_id` değerin hangi sonuçtan geldiğini gösterir; değer elle değiştirilirse bağlantı kalkar.
+- **Ölçüm:** `tests/fixtures/normalization-dataset.json` (150 örnek: 101 kabul, 12 inceleme, 37 ret). Birim testi ve `npm run eval:normalization` %95 hedefini ve sıfır sessiz yanlış kabulü kontrol eder. **Sınırlama:** Veri kümesini motoru yazan kişi hazırladı; motorun kurallarıyla aynı varsayımları paylaşır. Gerçek satıcı verisiyle başarı oranı daha düşük olabilir.
+- **LLM (Faz 8):** Kuralların `rejected` / `review` bıraktığı girdiler için yalnızca sözlükteki anahtarları önerebilen, Zod ile doğrulanan bir AI adımı eklenecek. AI sonucu da hiçbir zaman otomatik kabul edilmez.

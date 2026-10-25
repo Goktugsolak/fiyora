@@ -1054,7 +1054,8 @@ export async function seedCatalog(prisma: PrismaClient, opts: { actorId: string 
 
         await prisma.productAttributeValue.upsert({
           where: { variantId_attributeId: { variantId: variant.id, attributeId } },
-          update: typed,
+          // Seed values replace whatever was there, including values from the normalization queue.
+          update: { ...typed, normalizationResultId: null },
           create: { variantId: variant.id, attributeId, ...typed },
         });
       }
