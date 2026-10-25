@@ -67,7 +67,7 @@ Cart, CartItem, Order, OrderItem, Payment. `cartService`, `checkoutService` (ADR
 AIProvider + seçilen sağlayıcı adaptörü, zaman aşımı/yeniden deneme/hata eşlemesi. `parseNaturalLanguageSearch`, `normalizeAttributeWithAI`, asistan araçları, `/assistant` (akışlı yanıt, araç sonuçlarından ürün kartları). Oran sınırı.
 **Testler:** fake provider ile araç çağrısı akışı, geçersiz LLM çıktısının reddedilmesi, sözlükte olmayan anahtarın reddedilmesi, AI kapalıyken aramanın çalışması, build çıktısında anahtar sızıntısı kontrolü.
 
-## Faz 9 — Raporlar ve operasyon
+## Faz 9 — Raporlar ve operasyon ✅ (2026-10-25, rapor: phases/PHASE_09.md)
 `/admin` dashboard metrikleri, `/admin/reports` (tarih aralığı: sn/users` (rol yönetimi, engelleme), `/admin/audit-logs`. CSV diparişler, kategori dağılımı, stok, fiyat değişimleri, ödeme simülasyonu sonuçları), `/admiışa aktarma (hassas veri olmadan).
 **Testler:** metriklerin bilinen seed verisiyle eşleşmesi, admin olmayan kullanıcının reddedilmesi, CSV kaçışlama.
 

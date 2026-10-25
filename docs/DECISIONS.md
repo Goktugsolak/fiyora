@@ -269,3 +269,13 @@ Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound
 - **Asistan:** `/api/assistant` NDJSON akışı (mod, metin parçaları, anlaşılan filtreler, ürün kartları, bilgilendirme anahtarları). En fazla 4 araç turu; araçlar salt okunur ve yalnızca yayındaki katalog (`search_products`, `get_product_details`, `compare_products`, `get_price_history`, `get_stock_status`). Ürün kartları araç sonuçlarından çizilir. Konuşma saklanmaz. Hata veya zaman aşımında kural tabanlı yanıta düşülür.
 - **Oran sınırı:** Bellek içi token bucket, dakikada 10 istek (oturum açmış kullanıcı başına, değilse istemci adresi başına). Tek süreçli yerel MVP için yeterli; birden fazla süreçte paylaşılan bir depo gerekir.
 - **Anahtar sızıntısı kontrolü:** `npm run check:secrets` build çıktısında (`.next/static`, `.next/server`) gizli değişkenlerin değerlerini ve yaygın anahtar biçimlerini arar, değerleri hiçbir zaman yazdırmaz.
+
+## ADR-024 — Rapor tanımları, zaman dilimi ve CSV dışa aktarma
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi
+
+- **Ciro:** Durumu `PAID`, `PREPARING`, `SHIPPED` veya `DELIVERED` olan siparişlerin `total` toplamı. İptal edilen ve ödemesi başarısız olan siparişler ciroya girmez, durum tablosunda ayrı gösterilir. Ortalama sepet = ciro / ödenmiş sipariş sayısı. Tüm para değerleri `numeric` → metin / `Decimal` olarak taşınır, `number` ile toplanmaz.
+- **Gün sınırları:** Tarih aralığı İstanbul takvim günleridir (`Europe/Istanbul`), iki uç dahil. SQL'de `(gün::timestamp AT TIME ZONE 'Europe/Istanbul')` ile `[başlangıç, bitiş+1)` aralığı kullanılır. Varsayılan son 30 gün, en fazla 366 gün. Geçersiz, ters veya imkânsız tarihler (ör. 2026-02-31) sayfayı bozmaz, varsayılana döner.
+- **Sorgular:** Toplamalar `$queryRaw` tagged template ile veritabanında yapılır. Tarih değerleri parametre olarak geçer, `…Unsafe` kullanılmaz.
+- **CSV:** Yalnızca toplulaştırılmış veri (gün, kategori, durum, stok hareketi nedeni) ve en büyük 5 fiyat düşüşü (ürün/satıcı adı). Müşteri adı, e-posta, adres veya telefon yoktur. RFC 4180 kaçışlama, CRLF, UTF-8 BOM. `= + - @`, sekme veya satır başıyla başlayan metin hücreleri formül enjeksiyonuna karşı `'` ile öne eklenir. Ondalık sayı metinleri (ör. `-10.0`) istisnadır. Her dışa aktarma `report.export` olarak audit log'a yazılır. Yetki kontrolü servis katmanındadır (`requireAdmin`), Route Handler yalnızca girdiyi doğrular ve hatayı eşler.
+- **Kullanıcı engelleme:** Admin kendini engelleyemez. Son aktif admin engellenemez (aktif adminler `FOR UPDATE` ile kilitlenerek sayılır). Engelleme kullanıcının tüm oturumlarını siler. `user.ban` / `user.unban` audit log'a yazılır. SELLER rolü bu ekrandan değiştirilmez (ADR-018).

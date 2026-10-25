@@ -24,6 +24,7 @@ import {
   updateVariant,
 } from "@/server/services/product";
 import { addSellerMember, createSeller, removeSellerMember, updateSeller } from "@/server/services/seller";
+import { changeUserRole, setUserBanned } from "@/server/services/user";
 import { entityId } from "@/validators/common";
 
 // Thin entry points: session → actor, id validation, service call, safe error mapping.
@@ -144,4 +145,12 @@ export async function correctNormalizationAction(resultId: string, values: unkno
 
 export async function requestAISuggestionAction(resultId: string) {
   return run("normalization.ai", async () => requestAISuggestion(await getActor(), id(resultId)));
+}
+
+export async function changeUserRoleAction(userId: string, role: unknown) {
+  return run("user.role.change", async () => changeUserRole(await getActor(), id(userId), role));
+}
+
+export async function setUserBannedAction(userId: string, values: unknown) {
+  return run("user.ban", async () => setUserBanned(await getActor(), id(userId), values));
 }

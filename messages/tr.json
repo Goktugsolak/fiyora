@@ -303,14 +303,29 @@
     },
     "overview": {
       "title": "Genel bakış",
-      "lead": "Veritabanından anlık sayılar. Ayrıntılı raporlar Faz 9'da eklenecek.",
+      "lead": "Veritabanından anlık sayılar. Ciro, ödenmiş ve iptal edilmemiş siparişlerin toplamıdır.",
       "users": "Kullanıcı",
       "products": "Ürün",
       "publishedProducts": "Yayındaki ürün",
       "sellers": "Satıcı",
       "activeListings": "Aktif teklif",
       "categories": "Kategori",
-      "brands": "Marka"
+      "brands": "Marka",
+      "activityTitle": "Satış ve operasyon",
+      "catalogTitle": "Katalog",
+      "todayOrders": "Bugünkü siparişler",
+      "weekOrders": "Son 7 gün siparişleri",
+      "paymentSuccess": "Ödeme başarı oranı",
+      "last7": "Son 7 gün (simülasyon)",
+      "pendingReviews": "İnceleme bekleyen özellik",
+      "lowStock": "Düşük stoklu teklif",
+      "outOfStock": "{count} teklif stokta yok",
+      "recentOrders": "Son siparişler",
+      "noOrders": "Henüz sipariş yok.",
+      "orderNumber": "Sipariş no",
+      "date": "Tarih",
+      "status": "Durum",
+      "total": "Toplam"
     },
     "categories": {
       "title": "Kategoriler",
@@ -585,6 +600,102 @@
       "askAi": "AI önerisi",
       "aiSuggested": "AI önerisi kuyruğa eklendi; onaylamanız gerekiyor.",
       "aiInvalid": "AI yanıtı doğrulamadan geçemedi; kayıt değişmedi."
+    },
+    "reports": {
+      "title": "Raporlar",
+      "lead": "Seçilen tarih aralığı için siparişler, kategori dağılımı, stok, fiyat değişimleri ve ödeme simülasyonu sonuçları. CSV dosyaları kişisel veri içermez.",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "apply": "Uygula",
+      "rangeNote": "Günler İstanbul saatine göre, iki tarih de dahil. En fazla 366 gün.",
+      "csv": "CSV indir",
+      "none": "—",
+      "day": "Tarih",
+      "newUsers": "Yeni kullanıcı",
+      "orders": {
+        "title": "Siparişler",
+        "lead": "Ciro: ödenmiş ve iptal edilmemiş siparişler (ödendi, hazırlanıyor, kargoda, teslim edildi).",
+        "paidCount": "Ödenmiş sipariş",
+        "revenue": "Ciro",
+        "average": "Ortalama sepet",
+        "empty": "Bu aralıkta sipariş yok.",
+        "dailyCount": "Günlük ödenmiş sipariş",
+        "dailyRevenue": "Günlük ciro",
+        "status": "Durum",
+        "count": "Adet",
+        "total": "Tutar",
+        "tableView": "Günlük değerleri tablo olarak göster"
+      },
+      "categories": {
+        "title": "Kategori dağılımı",
+        "lead": "Yayındaki ürün sayısı ve aralıktaki ödenmiş siparişlerden satılan adet ve ciro.",
+        "category": "Kategori",
+        "products": "Yayındaki ürün",
+        "units": "Satılan adet",
+        "revenue": "Ciro"
+      },
+      "stock": {
+        "title": "Stok",
+        "lead": "Aktif tekliflerin güncel stok durumu ve aralıktaki stok hareketleri.",
+        "activeListings": "Aktif teklif",
+        "units": "Toplam adet",
+        "lowStock": "Düşük stok",
+        "outOfStock": "Stokta yok",
+        "empty": "Bu aralıkta stok hareketi yok.",
+        "reason": "Neden",
+        "movements": "Hareket",
+        "net": "Net değişim"
+      },
+      "prices": {
+        "title": "Fiyat değişimleri",
+        "lead": "Aralıktaki fiyat değişiklikleri (ilk fiyat kayıtları hariç) ve en büyük 5 düşüş.",
+        "changes": "Değişiklik",
+        "increases": "Artış",
+        "decreases": "Düşüş",
+        "average": "Ortalama değişim",
+        "empty": "Bu aralıkta fiyat düşüşü yok.",
+        "product": "Ürün",
+        "seller": "Satıcı",
+        "from": "Önceki",
+        "to": "Yeni",
+        "percent": "Değişim"
+      },
+      "payments": {
+        "title": "Ödeme simülasyonu",
+        "lead": "Simüle edilmiş ödeme denemeleri. Gerçek ödeme alınmaz.",
+        "empty": "Bu aralıkta ödeme denemesi yok.",
+        "successRate": "Başarı oranı"
+      }
+    },
+    "users": {
+      "title": "Kullanıcılar",
+      "lead": "Rol değişikliği ve hesap engelleme. Satıcı rolü satıcı sayfasından yönetilir. Engellenen kullanıcının oturumları hemen kapatılır.",
+      "searchPlaceholder": "Ad veya e-posta",
+      "user": "Kullanıcı",
+      "role": "Rol",
+      "orders": "Sipariş",
+      "joined": "Kayıt",
+      "active": "Aktif",
+      "blocked": "Engelli",
+      "ban": "Engelle",
+      "unban": "Engeli kaldır",
+      "banned": "Hesap engellendi.",
+      "unbanned": "Engel kaldırıldı.",
+      "roleChanged": "Rol güncellendi.",
+      "sellerManaged": "Satıcı sayfasından yönetilir"
+    },
+    "auditLogs": {
+      "title": "Denetim kayıtları",
+      "lead": "Yetkili işlemler ve reddedilen erişim denemeleri. Kayıtlar değiştirilemez; parola, e-posta veya adres içermez.",
+      "date": "Tarih",
+      "actor": "Yapan",
+      "action": "İşlem",
+      "entity": "Kayıt türü",
+      "entityPlaceholder": "order, user…",
+      "details": "Ayrıntı",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "system": "Sistem"
     }
   },
   "validation": {
@@ -660,7 +771,8 @@
     "aiUnavailable": "Yapay zekâ hizmeti şu an kullanılamıyor.",
     "aiNotConfigured": "Yapay zekâ sağlayıcısı yapılandırılmamış.",
     "aiTimeout": "Yapay zekâ hizmeti zamanında yanıt vermedi.",
-    "aiInvalidOutput": "Yapay zekâ yanıtı doğrulamadan geçemedi; hiçbir değişiklik yapılmadı."
+    "aiInvalidOutput": "Yapay zekâ yanıtı doğrulamadan geçemedi; hiçbir değişiklik yapılmadı.",
+    "cannotBanSelf": "Kendi hesabınızı engelleyemezsiniz."
   },
   "shop": {
     "searchBar": {
