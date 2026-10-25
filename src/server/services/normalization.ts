@@ -1,10 +1,12 @@
 import "server-only";
 import type { NormalizationStatus, Prisma } from "@/generated/prisma/client";
 import { toTypedAttributeValue, type TypedAttributeValue } from "@/server/catalog/attribute-value";
+import { callAI, getAIProvider } from "@/server/ai";
+import { AI_ATTRIBUTE_JSON_SCHEMA, validateAIAttribute } from "@/server/ai/validate";
 import { requireAdmin } from "@/server/auth/guard";
 import type { Actor } from "@/server/auth/permissions";
 import { getDb } from "@/server/db/client";
-import { ConflictError, NotFoundError, ValidationError } from "@/server/errors";
+import { AIUnavailableError, ConflictError, NotFoundError, ValidationError } from "@/server/errors";
 import { buildDictionary } from "@/server/normalization/dictionary";
 import { normalizeBatch, parseRawLines } from "@/server/normalization/pipeline";
 import type {
@@ -464,4 +466,134 @@ export async function getDictionaryStats(actor: Actor | null) {
   const db = getDb();
   const [aliases, attributes] = await Promise.all([db.attributeAlias.count(), db.attribute.count()]);
   return { aliases, attributes };
+}
+
+const AI_NORMALIZE_SYSTEM = [
+  "You map one raw product attribute (Turkish or English) to a canonical attribute of an e-commerce",
+  "catalog. Choose attributeKey ONLY from the allowed list; if none fits or the value is unclear,",
+  "return null for attributeKey and value. Copy the value and unit as written — do not convert or",
+  "guess. Answer only with the JSON object.",
+].join(" ");
+
+/**
+ * Asks the AI provider for a suggestion on a pending result (ADR-011, ADR-022). The model may only
+ * name keys of the category dictionary; its value must pass the rule engine. A valid suggestion is
+ * stored as a new AI result (still NEEDS_REVIEW) and replaces the original in the queue; an invalid
+ * one is stored as REJECTED with the raw response for auditing, and the original stays pending.
+ */
+export async function requestAISuggestion(actor: Actor | null, resultId: string) {
+  const admin = await requireAdmin(actor, "normalization.ai", { type: "normalization_result", id: resultId });
+  const provider = getAIProvider();
+  if (!provider.enabled) throw new AIUnavailableError("aiNotConfigured");
+  const db = getDb();
+
+  const pending = await db.normalizationResult.findUnique({
+    where: { id: resultId },
+    select: {
+      status: true,
+      rawInput: { select: { id: true, rawName: true, rawValue: true, categoryId: true } },
+    },
+  });
+  if (!pending) throw new NotFoundError();
+  if (pending.status !== "NEEDS_REVIEW") throw new ConflictError("alreadyReviewed");
+  const { rawInput } = pending;
+
+  const dict = await loadDictionary(db);
+  const ctx: NormalizationContext = rawInput.categoryId
+    ? await contextFor(db, rawInput.categoryId)
+    : { categoryId: null, categoryKeys: null };
+  const allowed = [...dict.attributes.values()]
+    .filter((a) => !ctx.categoryKeys || ctx.categoryKeys.has(a.key))
+    .map((a) => ({
+      key: a.key,
+      label: a.label,
+      type: a.dataType,
+      unit: a.canonicalUnit,
+      values: a.allowedValues,
+    }));
+
+  // The call happens outside the transaction; only the outcome is written transactionally.
+  const raw = await callAI("normalize", (signal) =>
+    provider.generateStructured({
+      system: AI_NORMALIZE_SYSTEM,
+      prompt: JSON.stringify({ rawName: rawInput.rawName, rawValue: rawInput.rawValue, allowed }),
+      schemaName: "attribute_suggestion",
+      jsonSchema: AI_ATTRIBUTE_JSON_SCHEMA,
+      signal,
+    }),
+  );
+  const checked = validateAIAttribute(raw, dict, ctx);
+  const aiRawResponse = JSON.parse(JSON.stringify(raw ?? null)) as Prisma.InputJsonValue;
+
+  return db.$transaction(async (tx) => {
+    await lockPending(tx, resultId);
+    const now = new Date();
+    if (!checked.ok) {
+      await tx.normalizationResult.create({
+        data: {
+          rawInputId: rawInput.id,
+          method: "AI",
+          ruleId: "ai.rejected",
+          confidence: "0.00",
+          status: "REJECTED",
+          reasonCode: checked.reason,
+          reviewedById: admin.userId,
+          reviewedAt: now,
+          reviewNote: "invalid_ai_output",
+          aiRawResponse,
+        },
+      });
+      await recordAudit(
+        {
+          actorId: admin.userId,
+          action: "normalization.ai",
+          entityType: "normalization_result",
+          entityId: resultId,
+          metadata: { valid: false, reason: checked.reason },
+        },
+        tx,
+      );
+      return { ok: false as const, reason: checked.reason };
+    }
+    const o = checked.outcome;
+    const attribute = await tx.attribute.findUniqueOrThrow({
+      where: { key: o.attributeKey },
+      select: { id: true },
+    });
+    const ai = await tx.normalizationResult.create({
+      data: {
+        rawInputId: rawInput.id,
+        attributeId: attribute.id,
+        ...o.value,
+        unit: o.unit,
+        method: "AI",
+        ruleId: o.ruleId,
+        confidence: o.confidence.toFixed(2),
+        status: "NEEDS_REVIEW",
+        reasonCode: "AI_SUGGESTION",
+        aiRawResponse,
+      },
+      select: { id: true },
+    });
+    await tx.normalizationResult.update({
+      where: { id: resultId },
+      data: {
+        status: "REJECTED",
+        reviewedById: admin.userId,
+        reviewedAt: now,
+        reviewNote: "superseded_by_ai",
+      },
+    });
+    await recordAudit(
+      {
+        actorId: admin.userId,
+        action: "normalization.ai",
+        entityType: "normalization_result",
+        entityId: resultId,
+        metadata: { valid: true, aiResultId: ai.id },
+      },
+      tx,
+    );
+    return { ok: true as const, aiResultId: ai.id };
+  });
 }

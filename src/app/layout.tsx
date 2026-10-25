@@ -40,6 +40,7 @@ const CLIENT_NAMESPACES = [
   "priceHistory",
   "listing",
   "sellerPanel",
+  "assistant",
 ] as const;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

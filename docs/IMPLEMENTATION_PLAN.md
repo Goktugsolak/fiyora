@@ -62,7 +62,7 @@ Cart, CartItem, Order, OrderItem, Payment. `cartService`, `checkoutService` (ADR
 `src/server/normalization/`: sözlük (Attribute + AttributeAlias seed), metin normalizasyonu, değer/birim ayrıştırıcı, birim dönüşüm tablosu, kategori bağlamı doğrulaması, güven puanı, pipeline. RawAttributeInput + NormalizationResult. Admin ürün formunda ham özellik girişi → önizleme. `/admin/normalization` inceleme kuyruğu (onayla, reddet, düzelt).
 **Testler:** `tests/fixtures/normalization-dataset.json` (en az 100 örnek, pozitif ve ret durumları dahil). Başarı oranı raporu betiği (`npm run eval:normalization`).
 
-## Faz 8 — LLM ve asistan
+## Faz 8 — LLM ve asistan ✅ sağlayıcı adaptörü hariç (2026-10-25, rapor: phases/PHASE_08.md)
 **Ön koşul:** Kullanıcı sağlayıcıyı seçer ve anahtarı `.env`'e kendisi ekler. Anahtar olmadan da yapılacaklar: adaptör arayüzü, `DisabledAIProvider`, sahte (fake) sağlayıcıyla testler.
 AIProvider + seçilen sağlayıcı adaptörü, zaman aşımı/yeniden deneme/hata eşlemesi. `parseNaturalLanguageSearch`, `normalizeAttributeWithAI`, asistan araçları, `/assistant` (akışlı yanıt, araç sonuçlarından ürün kartları). Oran sınırı.
 **Testler:** fake provider ile araç çağrısı akışı, geçersiz LLM çıktısının reddedilmesi, sözlükte olmayan anahtarın reddedilmesi, AI kapalıyken aramanın çalışması, build çıktısında anahtar sızıntısı kontrolü.
@@ -82,5 +82,5 @@ Playwright E2E (ana senaryo + 5 ek senaryo). Güvenlik incelemesi (SECURITY.md t
 | Proje konumu (OneDrive dışı önerilir) | 1 | Kullanıcı kararı bekleniyor |
 | AUTH_SECRET | 2 | Kurulumda yerelde üretilecek |
 | Demo hesap parolaları | 2 | Kullanıcı `.env`'e yazacak |
-| LLM sağlayıcı + model + anahtar | 8 | Henüz gerekli değil |
+| LLM sağlayıcı + model + anahtar | 8 | Kullanıcı kararı bekleniyor. Bu karar verilene kadar AI kapalı, kural tabanlı mod çalışıyor (ADR-023) |
 | Ürün görselleri | 3 | Placeholder kullanılacak |

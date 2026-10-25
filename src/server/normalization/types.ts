@@ -54,6 +54,7 @@ export const REASON_CODES = [
   "INVALID_ENUM",
   "INVALID_TEXT",
   "DUPLICATE_ATTRIBUTE",
+  "AI_SUGGESTION",
 ] as const;
 export type ReasonCode = (typeof REASON_CODES)[number];
 

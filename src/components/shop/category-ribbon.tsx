@@ -9,6 +9,7 @@ import {
   HomeIcon,
   LaptopIcon,
   LayersIcon,
+  MessagesSquareIcon,
   MonitorIcon,
   ShirtIcon,
   SmartphoneIcon,
@@ -83,6 +84,10 @@ export function CategoryRibbon({
       <Link href="/compare" className={cn(pill, pathname === "/compare" ? active : idle)}>
         <GitCompareArrowsIcon className="size-3.5" aria-hidden="true" />
         {t("compare")}
+      </Link>
+      <Link href="/assistant" className={cn(pill, pathname === "/assistant" ? active : idle)}>
+        <MessagesSquareIcon className="size-3.5" aria-hidden="true" />
+        {t("assistant")}
       </Link>
     </nav>
   );

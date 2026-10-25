@@ -10,6 +10,7 @@ import {
   correctResult,
   previewRawAttributes,
   rejectResult,
+  requestAISuggestion,
   submitRawAttributes,
 } from "@/server/services/normalization";
 import { changeOrderStatus } from "@/server/services/order";
@@ -139,4 +140,8 @@ export async function rejectNormalizationAction(resultId: string, values: unknow
 
 export async function correctNormalizationAction(resultId: string, values: unknown) {
   return run("normalization.correct", async () => correctResult(await getActor(), id(resultId), values));
+}
+
+export async function requestAISuggestionAction(resultId: string) {
+  return run("normalization.ai", async () => requestAISuggestion(await getActor(), id(resultId)));
 }

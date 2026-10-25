@@ -62,3 +62,10 @@ export class InsufficientStockError extends AppError {
     super("INSUFFICIENT_STOCK", messageKey);
   }
 }
+
+/** The AI provider is not configured, timed out, failed, or returned output that failed validation. */
+export class AIUnavailableError extends AppError {
+  constructor(messageKey = "aiUnavailable", options?: { cause?: unknown }) {
+    super("AI_UNAVAILABLE", messageKey, options);
+  }
+}

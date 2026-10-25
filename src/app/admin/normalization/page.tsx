@@ -14,6 +14,7 @@ import { Pagination } from "@/components/admin/pagination";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { isAIEnabled } from "@/server/ai";
 import type { Actor } from "@/server/auth/permissions";
 import { REASON_CODES, type ReasonCode } from "@/server/normalization/types";
 import {
@@ -66,6 +67,7 @@ async function NormalizationContent({ searchParams }: { searchParams: SearchPara
     getFormatter(),
   ]);
   const pendingView = page.query.status === "NEEDS_REVIEW";
+  const aiEnabled = isAIEnabled();
   const attrs = pendingView
     ? await correctionAttributesByCategory(
         actor,
@@ -167,6 +169,7 @@ async function NormalizationContent({ searchParams }: { searchParams: SearchPara
                           canApprove={!!r.attribute && !!r.displayValue}
                           attributes={attrs.get(r.rawInput.category?.id ?? null) ?? []}
                           suggestedAttributeId={r.attribute?.id ?? null}
+                          aiEnabled={aiEnabled}
                         />
                       ) : (
                         <div className="grid gap-1 text-xs">

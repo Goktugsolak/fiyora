@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { QuerySuggestion } from "@/components/shop/query-suggestion";
 import { SearchResults } from "@/components/shop/search-results";
 import { SearchResultsSkeleton } from "@/components/shop/search-results-skeleton";
 import { listTopLevelCategories } from "@/server/services/catalog";
@@ -30,5 +31,12 @@ async function SearchContent({ searchParams }: { searchParams: PageProps<"/searc
   const title = result.applied.q
     ? t("resultsFor", { q: result.applied.q })
     : (result.category?.name ?? t("allProducts"));
-  return <SearchResults result={result} basePath="/search" title={title} categories={categories} />;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <QuerySuggestion filters={result.applied} />
+      </Suspense>
+      <SearchResults result={result} basePath="/search" title={title} categories={categories} />
+    </>
+  );
 }

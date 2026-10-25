@@ -54,7 +54,7 @@
         "body": "Doğal dilde sorun; asistan yalnızca katalogdaki gerçek ürünlerle yanıt verir."
       }
     },
-    "roadmapNote": "Alışveriş asistanı geliştirme planının sonraki fazında etkinleştirilecek. Standart özellik eşleştirme yönetim panelinde kullanılıyor."
+    "roadmapNote": "Alışveriş asistanı, yapay zekâ sağlayıcısı yapılandırılana kadar kural tabanlı arama modunda çalışır."
   },
   "footer": {
     "rights": "SmartMarket AI · Bitirme projesi",
@@ -581,7 +581,10 @@
       "cancel": "Vazgeç",
       "save": "Kaydet",
       "by": "{name} · {date}",
-      "dictionaryNote": "Eş anlamlılar ve birim kuralları: {aliases} kayıtlı eş anlamlı. Kural tablosu kodda (src/server/normalization)."
+      "dictionaryNote": "Eş anlamlılar ve birim kuralları: {aliases} kayıtlı eş anlamlı. Kural tablosu kodda (src/server/normalization).",
+      "askAi": "AI önerisi",
+      "aiSuggested": "AI önerisi kuyruğa eklendi; onaylamanız gerekiyor.",
+      "aiInvalid": "AI yanıtı doğrulamadan geçemedi; kayıt değişmedi."
     }
   },
   "validation": {
@@ -653,7 +656,11 @@
     "addressNotFound": "Teslimat adresi bulunamadı.",
     "invalidOrderTransition": "Sipariş bu duruma geçirilemez.",
     "alreadyReviewed": "Bu kayıt zaten incelenmiş.",
-    "nothingToApprove": "Bu kayıtta onaylanacak bir öneri yok. Düzeltin veya reddedin."
+    "nothingToApprove": "Bu kayıtta onaylanacak bir öneri yok. Düzeltin veya reddedin.",
+    "aiUnavailable": "Yapay zekâ hizmeti şu an kullanılamıyor.",
+    "aiNotConfigured": "Yapay zekâ sağlayıcısı yapılandırılmamış.",
+    "aiTimeout": "Yapay zekâ hizmeti zamanında yanıt vermedi.",
+    "aiInvalidOutput": "Yapay zekâ yanıtı doğrulamadan geçemedi; hiçbir değişiklik yapılmadı."
   },
   "shop": {
     "searchBar": {
@@ -665,7 +672,8 @@
       "label": "Kategoriler",
       "all": "Tüm ürünler",
       "multiSeller": "Çok satıcılı",
-      "compare": "Karşılaştır"
+      "compare": "Karşılaştır",
+      "assistant": "Asistan"
     },
     "card": {
       "from": "En düşük fiyat",
@@ -894,6 +902,14 @@
       "paidAt": "Ödeme: {date}",
       "cancelledAt": "İptal: {date}",
       "failedHint": "Ödeme başarısız olduğu için bu sipariş işleme alınmadı. Sepetinizden tekrar deneyebilirsiniz."
+    },
+    "querySuggestion": {
+      "titleRules": "Sorgunuzu şu filtrelere çevirebiliriz:",
+      "titleAi": "Yapay zekâ sorgunuzu şöyle yorumladı:",
+      "apply": "Bu filtrelerle ara",
+      "min": "En az {price}",
+      "max": "En fazla {price}",
+      "text": "Metin: “{text}”"
     }
   },
   "orderStatuses": {
@@ -945,7 +961,45 @@
       "INVALID_BOOLEAN": "Var/yok olarak okunamadı",
       "INVALID_ENUM": "İzin verilen değerlerden biri değil",
       "INVALID_TEXT": "Metin değeri geçersiz",
-      "DUPLICATE_ATTRIBUTE": "Aynı özellik birden fazla satırda"
+      "DUPLICATE_ATTRIBUTE": "Aynı özellik birden fazla satırda",
+      "AI_SUGGESTION": "Yapay zekâ önerisi (onay gerekir)"
+    }
+  },
+  "assistant": {
+    "title": "Alışveriş asistanı",
+    "lead": "Ne aradığınızı kendi cümlelerinizle yazın. Yanıtlar yalnızca katalogdaki gerçek ürün ve tekliflerden üretilir.",
+    "noticeRules": "Yapay zekâ sağlayıcısı yapılandırılmadı. Asistan şu an kural tabanlı modda: sorunuzdaki kategori, fiyat ve teknik özellikleri tanıyıp eşleşen ürünleri gösterir, serbest sohbet yapmaz.",
+    "noticeAi": "Yanıtlar bir dil modeli tarafından, yalnızca salt okunur katalog araçlarının sonuçlarıyla üretilir. Fiyat ve stok bilgisini ürün sayfasından doğrulayın.",
+    "examplesTitle": "Örnek sorular",
+    "example1": "16 GB RAM ve 512 GB SSD olan laptoplar",
+    "example2": "30 bin TL altı telefon",
+    "example3": "144 Hz IPS monitör",
+    "example4": "En ucuz şarjlı tıraş makinesi",
+    "placeholder": "Örn. 20 bin TL altı, en az 8 GB RAM'li 5G telefon",
+    "inputLabel": "Sorunuz",
+    "send": "Gönder",
+    "thinking": "Yanıt hazırlanıyor…",
+    "modeAi": "Yapay zekâ",
+    "modeRules": "Kural tabanlı arama",
+    "understood": "Anlaşılan",
+    "openInSearch": "Bu filtrelerle aramada aç",
+    "chips": {
+      "min": "En az {price}",
+      "max": "En fazla {price}",
+      "text": "Metin: “{text}”"
+    },
+    "rules": {
+      "summary": "Kriterlere uyan {count, plural, one {# ürün} other {# ürün}} bulundu{shown, plural, =0 {} other {, ilk # tanesi gösteriliyor}}.",
+      "none": "Bu kriterlere uyan ürün bulunamadı. Fiyat aralığını genişletmeyi ya da bir özelliği çıkarmayı deneyin.",
+      "droppedText": "“{text}” için eşleşme bulunamadı; yalnızca tanınan filtrelerle arandı.",
+      "failed": "Soru işlenemedi. Lütfen farklı bir şekilde yazın."
+    },
+    "errors": {
+      "aiUnavailable": "Yapay zekâ hizmetine ulaşılamadı; kural tabanlı aramayla yanıtlandı.",
+      "aiNotConfigured": "Yapay zekâ sağlayıcısı yapılandırılmamış; kural tabanlı aramayla yanıtlandı.",
+      "aiTimeout": "Yapay zekâ hizmeti zamanında yanıt vermedi; kural tabanlı aramayla yanıtlandı.",
+      "rateLimited": "Çok fazla istek gönderildi. Lütfen bir dakika sonra tekrar deneyin.",
+      "internal": "Beklenmeyen bir hata oluştu. Normal aramayı kullanabilirsiniz."
     }
   }
 }

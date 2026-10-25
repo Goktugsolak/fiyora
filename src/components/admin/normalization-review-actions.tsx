@@ -7,6 +7,7 @@ import {
   approveNormalizationAction,
   correctNormalizationAction,
   rejectNormalizationAction,
+  requestAISuggestionAction,
 } from "@/app/admin/actions";
 import { useServerAction } from "@/components/forms/use-server-action";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,8 @@ type Props = {
   canApprove: boolean;
   attributes: CorrectionAttribute[];
   suggestedAttributeId: string | null;
+  /** Shown only when an AI provider is configured. */
+  aiEnabled: boolean;
 };
 
 export function NormalizationReviewActions({
@@ -44,6 +47,7 @@ export function NormalizationReviewActions({
   canApprove,
   attributes,
   suggestedAttributeId,
+  aiEnabled,
 }: Props) {
   const t = useTranslations("admin.normalization");
   const run = useServerAction();
@@ -69,6 +73,23 @@ export function NormalizationReviewActions({
       <Button size="sm" variant="outline" disabled={pending} onClick={() => setOpen("correct")}>
         {t("correct")}
       </Button>
+      {aiEnabled ? (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={pending}
+          onClick={() =>
+            startTransition(async () => {
+              const r = await run(() => requestAISuggestionAction(resultId));
+              if (!r) return;
+              if (r.ok) toast.success(t("aiSuggested"));
+              else toast.error(t("aiInvalid"));
+            })
+          }
+        >
+          {t("askAi")}
+        </Button>
+      ) : null}
       <Button size="sm" variant="ghost" disabled={pending} onClick={() => setOpen("reject")}>
         {t("reject")}
       </Button>
