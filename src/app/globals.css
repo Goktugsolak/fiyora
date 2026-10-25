@@ -180,6 +180,173 @@
   --sidebar-ring: oklch(0.6 0.1 190);
 }
 
+/*
+ * Color palettes (ADR-028), chosen in the theme menu and stored in localStorage ("palette").
+ * Default "petrol" is :root/.dark above. Sources: colorhunt.co palettes
+ * 6d0808·2d0000·757d6f·eeead7 (bordo), 499a13·bbdc12·8eca3c·276f27 (yesil),
+ * 086288·4d8dba·97d7ff·ffefc4 (mavi). Text/background pairs are tuned for WCAG AA.
+ */
+:root {
+  --swatch-petrol: oklch(0.47 0.09 196);
+  --swatch-bordo: #6d0808;
+  --swatch-yesil: #499a13;
+  --swatch-mavi: #086288;
+}
+
+:root[data-palette="bordo"] {
+  --background: #faf8f1;
+  --foreground: #2d0000;
+  --surface: #f3f0e3;
+  --card: #fffdf8;
+  --card-foreground: #2d0000;
+  --popover: #fffdf8;
+  --popover-foreground: #2d0000;
+  --primary: #6d0808;
+  --primary-foreground: #ffffff;
+  --secondary: #eeead7;
+  --secondary-foreground: #4a0606;
+  --muted: #eeead7;
+  --muted-foreground: #565d51;
+  --accent: #eeead7;
+  --accent-foreground: #4a0606;
+  --deal: #eeead7;
+  --deal-foreground: #6d0808;
+  --border: #e2ddc8;
+  --input: #d8d2ba;
+  --ring: #6d0808;
+  --chart-1: #6d0808;
+  --chart-2: #757d6f;
+}
+
+:root[data-palette="bordo"].dark {
+  --background: #160404;
+  --foreground: #eeead7;
+  --surface: #1e0606;
+  --card: #250808;
+  --card-foreground: #eeead7;
+  --popover: #250808;
+  --popover-foreground: #eeead7;
+  --primary: #e27a6f;
+  --primary-foreground: #2d0000;
+  --secondary: #3a1010;
+  --secondary-foreground: #eeead7;
+  --muted: #2f0c0c;
+  --muted-foreground: #bfc3b8;
+  --accent: #3a1010;
+  --accent-foreground: #eeead7;
+  --deal: #eeead7;
+  --deal-foreground: #6d0808;
+  --border: rgb(238 234 215 / 12%);
+  --input: rgb(238 234 215 / 18%);
+  --ring: #e27a6f;
+  --chart-1: #e27a6f;
+  --chart-2: #b7bdb0;
+}
+
+:root[data-palette="yesil"] {
+  --background: #f8fbf2;
+  --foreground: #142a10;
+  --surface: #eef5e2;
+  --card: #ffffff;
+  --card-foreground: #142a10;
+  --popover: #ffffff;
+  --popover-foreground: #142a10;
+  --primary: #276f27;
+  --primary-foreground: #ffffff;
+  --secondary: #e6f2d3;
+  --secondary-foreground: #1d4d1d;
+  --muted: #edf4e1;
+  --muted-foreground: #4b5e45;
+  --accent: #e6f2d3;
+  --accent-foreground: #1d4d1d;
+  --deal: #bbdc12;
+  --deal-foreground: #1d3a0a;
+  --border: #dbe8c8;
+  --input: #cfe0b8;
+  --ring: #499a13;
+  --chart-1: #276f27;
+  --chart-2: #499a13;
+}
+
+:root[data-palette="yesil"].dark {
+  /* Brighter success text: "Stokta" badges stay AA on the tinted dark cards. */
+  --success: #7ad9a0;
+  --background: #0d170a;
+  --foreground: #eef5e2;
+  --surface: #121f0e;
+  --card: #172712;
+  --card-foreground: #eef5e2;
+  --popover: #172712;
+  --popover-foreground: #eef5e2;
+  --primary: #8eca3c;
+  --primary-foreground: #0d170a;
+  --secondary: #1f3317;
+  --secondary-foreground: #e5f2cf;
+  --muted: #1b2c14;
+  --muted-foreground: #aec1a0;
+  --accent: #1f3317;
+  --accent-foreground: #e5f2cf;
+  --deal: #bbdc12;
+  --deal-foreground: #1d3a0a;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: #8eca3c;
+  --chart-1: #8eca3c;
+  --chart-2: #bbdc12;
+}
+
+:root[data-palette="mavi"] {
+  --background: #f7fbfe;
+  --foreground: #06283a;
+  --surface: #ebf5fc;
+  --card: #ffffff;
+  --card-foreground: #06283a;
+  --popover: #ffffff;
+  --popover-foreground: #06283a;
+  --primary: #086288;
+  --primary-foreground: #ffffff;
+  --secondary: #e0f2ff;
+  --secondary-foreground: #064a66;
+  --muted: #e9f3fa;
+  --muted-foreground: #45606f;
+  --accent: #e0f2ff;
+  --accent-foreground: #064a66;
+  --deal: #ffefc4;
+  --deal-foreground: #5c3d00;
+  --border: #d4e6f2;
+  --input: #c4dcec;
+  --ring: #4d8dba;
+  --chart-1: #086288;
+  --chart-2: #4d8dba;
+}
+
+:root[data-palette="mavi"].dark {
+  /* Brighter success text: "Stokta" badges stay AA on the tinted dark cards. */
+  --success: #7ad9a0;
+  --background: #05121a;
+  --foreground: #e3f4ff;
+  --surface: #091a24;
+  --card: #0c202d;
+  --card-foreground: #e3f4ff;
+  --popover: #0c202d;
+  --popover-foreground: #e3f4ff;
+  --primary: #97d7ff;
+  --primary-foreground: #06283a;
+  --secondary: #12324a;
+  --secondary-foreground: #d9efff;
+  --muted: #0f2a3b;
+  --muted-foreground: #a3bccc;
+  --accent: #12324a;
+  --accent-foreground: #d9efff;
+  --deal: #ffefc4;
+  --deal-foreground: #4a3300;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: #4d8dba;
+  --chart-1: #97d7ff;
+  --chart-2: #4d8dba;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

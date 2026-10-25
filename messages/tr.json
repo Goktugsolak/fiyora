@@ -10,7 +10,6 @@
     "description": "Farklı satıcıların tekliflerini karşılaştırabileceğiniz, fiyat geçmişini görebileceğiniz yapay zekâ destekli alışveriş platformu."
   },
   "demo": {
-    "badge": "Demo ortamı",
     "notice": "Bu bir bitirme projesi demosudur. Ürünler, satıcılar ve fiyatlar örnek verilerdir; gerçek ödeme alınmaz."
   },
   "home": {
@@ -84,7 +83,20 @@
     "cart": "Sepetim",
     "cartCount": "Sepet, {count, plural, =0 {boş} other {# ürün}}",
     "orders": "Siparişlerim",
-    "themeToggle": "Açık / koyu tema"
+    "theme": {
+      "menu": "Tema ve renk",
+      "mode": "Görünüm",
+      "light": "Açık",
+      "dark": "Koyu",
+      "system": "Sistem",
+      "palette": "Renk paleti",
+      "palettes": {
+        "petrol": "Petrol (varsayılan)",
+        "bordo": "Bordo",
+        "yesil": "Yeşil",
+        "mavi": "Mavi"
+      }
+    }
   },
   "priceHistory": {
     "title": "Fiyat geçmişi",

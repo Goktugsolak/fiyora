@@ -1,27 +1,16 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { useTranslations } from "next-intl";
 import { Logo } from "@/components/brand/logo";
 import { CategoryRibbon } from "@/components/shop/category-ribbon";
 import { SearchBar } from "@/components/shop/search-bar";
 import { CartNav, UserNav, UserNavSkeleton } from "@/components/shop/user-nav";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { ThemeMenu } from "@/components/theme/theme-menu";
 import { listTopLevelCategories, type CategorySummary } from "@/server/services/catalog";
 
 export function SiteHeader() {
-  const t = useTranslations("demo");
-
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 shadow-xs backdrop-blur-md supports-backdrop-filter:bg-background/80">
-      <div className="border-b bg-secondary/40 px-4 py-1 text-xs text-muted-foreground sm:px-6">
-        <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 sm:justify-start">
-          <Badge variant="warning">{t("badge")}</Badge>
-          <span className="line-clamp-1">{t("notice")}</span>
-        </div>
-      </div>
-
       {/* Mobile: logo + account on the first row, search on its own row (no horizontal overflow). */}
       <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:h-16 sm:flex-nowrap sm:px-6 sm:py-0">
         <div className="flex shrink-0 items-center">
@@ -33,7 +22,7 @@ export function SiteHeader() {
           </Suspense>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <ThemeToggle />
+          <ThemeMenu />
           <Suspense fallback={<Skeleton className="h-7 w-10 rounded-md sm:w-24" />}>
             <CartNav />
           </Suspense>

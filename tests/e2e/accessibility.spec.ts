@@ -97,23 +97,57 @@ test("erişilebilirlik: koyu tema", async ({ browser }) => {
   expectClean({ ...visitor, ...customer, ...admin });
 });
 
-test("tema düğmesi: açık ↔ koyu geçiş yapar ve seçim yenilemede korunur", async ({ browser }) => {
+test("tema menüsü: görünüm ve renk paleti değişir, seçim yenilemede korunur", async ({ browser }) => {
   const ctx = await browser.newContext({ colorScheme: "light" });
   const page = await ctx.newPage();
   await page.goto("/", { waitUntil: "networkidle" });
   const html = page.locator("html");
   await expect(html).not.toHaveClass(/\bdark\b/);
-  const toggle = page.getByRole("button", { name: "Açık / koyu tema" });
-  await toggle.click();
+  await expect(html).not.toHaveAttribute("data-palette");
+
+  const choose = async (item: string) => {
+    await page.getByRole("button", { name: "Tema ve renk" }).click();
+    await page.getByRole("menuitemradio", { name: item }).click();
+  };
+  await choose("Koyu");
   await expect(html).toHaveClass(/\bdark\b/);
-  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await choose("Bordo");
+  await expect(html).toHaveAttribute("data-palette", "bordo");
+  const primary = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--primary").trim());
+  expect(await primary()).toBe("#e27a6f");
+
   await page.reload({ waitUntil: "networkidle" });
   await expect(html).toHaveClass(/\bdark\b/);
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(bg);
-  await page.getByRole("button", { name: "Açık / koyu tema" }).click();
+  await expect(html).toHaveAttribute("data-palette", "bordo");
+
+  await choose("Açık");
+  await choose("Mavi");
   await expect(html).not.toHaveClass(/\bdark\b/);
+  expect(await primary()).toBe("#086288");
+  await choose("Petrol (varsayılan)");
+  await expect(html).not.toHaveAttribute("data-palette");
   await ctx.close();
 });
+
+// Every palette in light and dark: axe (incl. contrast) on pages with buttons, badges, tables and forms.
+for (const palette of ["bordo", "yesil", "mavi"] as const) {
+  test(`erişilebilirlik: ${palette} paleti (açık ve koyu)`, async ({ browser }) => {
+    const offer = await findOffer(5, 5);
+    for (const colorScheme of ["light", "dark"] as const) {
+      const ctx = await browser.newContext({ colorScheme, storageState: storage("admin") });
+      await ctx.addInitScript((p) => localStorage.setItem("palette", p), palette);
+      const page = await ctx.newPage();
+      const report: Record<string, Awaited<ReturnType<typeof scan>>> = {};
+      for (const path of ["/", `/products/${offer.slug}`, "/cart", "/admin", "/admin/users"]) {
+        report[`${colorScheme} ${path}`] = await scan(page, path);
+      }
+      await expect(page.locator("html")).toHaveAttribute("data-palette", palette);
+      await ctx.close();
+      expectClean(report);
+    }
+  });
+}
 
 test("klavye: içeriğe geç bağlantısı, arama ve giriş formu klavyeyle kullanılabilir", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });

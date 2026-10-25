@@ -313,3 +313,14 @@ Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound
 - `next-themes` (`attribute="class"`, `defaultTheme="system"`): ilk ziyarette işletim sistemi ayarı izlenir, seçim `localStorage`'da tutulur. Koyu renkler `globals.css` içindeki `.dark` token'larıdır; bileşenler yalnızca token kullandığı için ayrı bir stil gerekmedi.
 - Tema düğmesi mağaza, giriş ve yönetim başlıklarında. Simge `dark:` varyantıyla seçilir, sunucu ve istemci çıktısı aynı kalır (hidrasyon uyumsuzluğu yok). next-themes'in satır içi betiği mevcut CSP ile uyumlu (`script-src 'unsafe-inline'`, ADR-025).
 - Doğrulama: E2E'de 9 sayfada koyu temada axe-core WCAG 2.1 AA (kontrast dahil) taraması ve düğmenin geçiş/kalıcılık testi.
+
+## ADR-028 — Renk paletleri ve demo şeridinin kaldırılması
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi
+
+- Proje kararıyla üç palet eklendi (colorhunt.co): Bordo (`6d0808·2d0000·757d6f·eeead7`), Yeşil (`499a13·bbdc12·8eca3c·276f27`), Mavi (`086288·4d8dba·97d7ff·ffefc4`). Varsayılan petrol paleti değişmedi.
+- `<html data-palette="…">` + `globals.css` içinde palet başına açık ve koyu token blokları. Açık/koyu seçimi (next-themes) ile palet bağımsızdır; 4 palet × 2 görünüm.
+- Seçim `localStorage` ("palette"). Kayıtlı palet, hidrasyondan önce `next/script` (`beforeInteractive`, statik metin, kullanıcı girdisi yok) ile uygulanır. Sunucuda çerez okumak kök düzeni dinamik yapar ve statik kabuğu (PPR) kaybettirirdi.
+- Paletlerin renkleri yazı/zemin çiftlerinde WCAG AA'ya göre ayarlandı (koyu modda palet rengi açılarak kullanılır). E2E: her palet açık ve koyu modda 5 sayfada axe taraması.
+- Not: CSS küçültücü `oklch()` değerlerini `@supports` bloğuna taşıyıp özgüllük sırasını bozabildiği için palet blokları hex kullanır.
+- Başlıktaki "Demo ortamı" şeridi proje kararıyla kaldırıldı. Demo olduğu bilgisi altbilgide, ödeme ekranında ("Demo / simüle edilmiş ödeme") ve görsellerdeki "Temsilî görsel" etiketinde korunur.

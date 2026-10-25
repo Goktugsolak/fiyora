@@ -7,7 +7,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import { AdminSidebar, AdminSidebarFallback } from "@/components/admin/admin-sidebar";
 import { Logo } from "@/components/brand/logo";
 import { UserNav, UserNavSkeleton } from "@/components/shop/user-nav";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { ThemeMenu } from "@/components/theme/theme-menu";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin");
@@ -58,7 +58,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
               {t("backToStore")}
             </Link>
             <div className="flex items-center gap-2">
-              <ThemeToggle />
+              <ThemeMenu />
               <Suspense fallback={<UserNavSkeleton />}>
                 <UserNav />
               </Suspense>

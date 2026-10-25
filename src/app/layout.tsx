@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import Script from "next/script";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
+import { PALETTE_SCRIPT } from "@/components/theme/palette-config";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { SkipLink } from "@/components/ui/skip-link";
 import { Toaster } from "@/components/ui/sonner";
@@ -57,6 +59,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
+        {/* Applies the saved color palette before hydration (static script, no user input). */}
+        <Script id="palette" strategy="beforeInteractive">
+          {PALETTE_SCRIPT}
+        </Script>
         <ThemeProvider>
           <SkipLink />
           <NextIntlClientProvider messages={clientMessages}>
