@@ -6,7 +6,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { IMAGE_TYPES } from "../prisma/seed/image-types.ts";
+import { IMAGE_TYPES } from "../prisma/seed/image-types";
 
 const OUT_DIR = "public/products";
 const MANIFEST = "prisma/seed/product-images.json";
