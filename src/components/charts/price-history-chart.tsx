@@ -262,20 +262,23 @@ function StatTile({
   return (
     <div className="rounded-lg border bg-surface px-3 py-2">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 flex items-center gap-1 text-lg font-semibold tabular-nums">
-        {Icon ? (
-          // Icon carries the direction (with color as a secondary cue); the text stays in text ink.
-          <Icon
-            aria-hidden="true"
-            className={cn(
-              "size-4",
-              trend! < 0 ? "text-price-down" : trend! > 0 ? "text-price-up" : "text-muted-foreground",
-            )}
-          />
-        ) : null}
-        {value}
+      {/* A <dl> group may only hold <dt>/<dd>, so the hint lives inside the <dd>. */}
+      <dd className="mt-0.5">
+        <span className="flex items-center gap-1 text-lg font-semibold tabular-nums">
+          {Icon ? (
+            // Icon carries the direction (with color as a secondary cue); the text stays in text ink.
+            <Icon
+              aria-hidden="true"
+              className={cn(
+                "size-4",
+                trend! < 0 ? "text-price-down" : trend! > 0 ? "text-price-up" : "text-muted-foreground",
+              )}
+            />
+          ) : null}
+          {value}
+        </span>
+        {hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
       </dd>
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

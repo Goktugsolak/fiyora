@@ -184,7 +184,9 @@ describe("cart, checkout and orders (test DB)", () => {
       await addToCart(user, { listingId: c.listingA, quantity: 2 });
       await addToCart(user, { listingId: c.listingB, quantity: 2 });
 
-      await expect(checkout(user, attempt(address.id))).rejects.toBeInstanceOf(InsufficientStockError);
+      const rejected = checkout(user, attempt(address.id));
+      await expect(rejected).rejects.toBeInstanceOf(InsufficientStockError);
+      await expect(rejected).rejects.toMatchObject({ messageKey: "checkoutInsufficientStock" });
       expect(await db.order.count()).toBe(0);
       expect(await db.payment.count()).toBe(0);
       expect(await stockOf(c.listingA)).toBe(5);

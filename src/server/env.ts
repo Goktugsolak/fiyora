@@ -1,6 +1,7 @@
+import "server-only";
 import { z } from "zod";
 
-// Server-side environment. Never import this from client components.
+// Server-side environment (server-only: importing it from a client component fails the build).
 // Grouped by concern so a missing auth secret does not break DB-only code paths (health, seed).
 // AI variables are optional: the app must run without them (docs/DECISIONS.md ADR-012).
 const serverEnvSchema = z.object({

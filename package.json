@@ -17,6 +17,8 @@
     "test": "vitest run tests/unit",
     "test:integration": "node scripts/with-test-db.mjs vitest run tests/integration --no-file-parallelism",
     "test:all": "npm run test && npm run test:integration",
+    "test:e2e": "npm run build && playwright test",
+    "test:e2e:only": "playwright test",
     "test:watch": "vitest tests/unit",
     "eval:normalization": "tsx scripts/eval-normalization.ts",
     "check:secrets": "node scripts/check-build-secrets.mjs",
@@ -54,6 +56,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.11.1",
     "@playwright/test": "^1.64.0",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^24.19.2",

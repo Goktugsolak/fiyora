@@ -81,7 +81,11 @@ function createAuth() {
               select: { banned: true },
             });
             if (!user || user.banned) {
-              throw new APIError("FORBIDDEN", { message: "Hesap erişime kapatılmış." });
+              // The code lets the login form tell a blocked account apart from other 403s (origin check).
+              throw new APIError("FORBIDDEN", {
+                code: "ACCOUNT_BANNED",
+                message: "Hesap erişime kapatılmış.",
+              });
             }
           },
         },

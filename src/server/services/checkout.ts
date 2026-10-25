@@ -4,7 +4,7 @@ import { DEFAULT_CURRENCY, lineTotal, sumMoney, toMoney } from "@/lib/money";
 import { assertAuthenticated, type Actor } from "@/server/auth/permissions";
 import { getDb } from "@/server/db/client";
 import { isUniqueViolation } from "@/server/db/errors";
-import { ConflictError, NotFoundError } from "@/server/errors";
+import { ConflictError, InsufficientStockError, NotFoundError } from "@/server/errors";
 import { recordAudit } from "@/server/services/audit";
 import { isPurchasable } from "@/server/services/cart";
 import { applyStockChange } from "@/server/services/inventory";
@@ -151,6 +151,11 @@ export async function checkout(actor: Actor | null, raw: unknown): Promise<Check
             reason: "SALE",
             actorId: userId,
             orderId: order.id,
+          }).catch((error: unknown) => {
+            // Customer-facing wording (the default key describes a manual stock adjustment).
+            if (error instanceof InsufficientStockError)
+              throw new InsufficientStockError("checkoutInsufficientStock");
+            throw error;
           });
         }
         await tx.payment.create({

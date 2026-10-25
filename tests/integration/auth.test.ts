@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { getAuth } from "@/server/auth/auth";
 import { getDb } from "@/server/db/client";
 import {
+  TEST_ORIGIN,
   TEST_PASSWORD,
   authRequest,
   cookieHeaderFrom,
@@ -78,7 +79,9 @@ describe("authentication (Better Auth, test DB)", () => {
   it("blocks sign-in for banned users", async () => {
     const u = await createTestUser(db, { withPassword: true, banned: true });
     const res = await authRequest(handler, "/sign-in/email", { email: u.email, password: TEST_PASSWORD });
-    expect(res.ok).toBe(false);
+    expect(res.status).toBe(403);
+    // The login form shows "account blocked" only for this code (not for other 403s).
+    expect(await res.json()).toMatchObject({ code: "ACCOUNT_BANNED" });
     expect(await db.session.count({ where: { userId: u.userId } })).toBe(0);
   });
 
@@ -90,6 +93,23 @@ describe("authentication (Better Auth, test DB)", () => {
     const res = await authRequest(handler, "/update-user", { name: "x", role: "ADMIN" }, cookie);
     expect(res.status).toBe(404);
     expect((await db.user.findUniqueOrThrow({ where: { id: u.userId } })).role).toBe("CUSTOMER");
+  });
+
+  it("rate-limits sign-in attempts per client address (5 per minute)", async () => {
+    // A unique address keeps this test's bucket separate from the other tests' requests.
+    const ip = `203.0.113.${Math.floor(Math.random() * 200) + 1}`;
+    const attempt = () =>
+      handler(
+        new Request(`${TEST_ORIGIN}/api/auth/sign-in/email`, {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: TEST_ORIGIN, "x-forwarded-for": ip },
+          body: JSON.stringify({ email: "yok@smartmarket.test", password: "yanlis-parola-1" }),
+        }),
+      );
+    const statuses: number[] = [];
+    for (let i = 0; i < 7; i++) statuses.push((await attempt()).status);
+    expect(statuses.slice(0, 5).every((s) => s === 401)).toBe(true);
+    expect(statuses.slice(5)).toEqual([429, 429]);
   });
 
   it("rejects state-changing requests from a foreign origin (CSRF)", async () => {

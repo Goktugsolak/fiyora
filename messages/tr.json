@@ -70,6 +70,7 @@
     "backHome": "Ana sayfaya dön"
   },
   "nav": {
+    "skipToContent": "İçeriğe geç",
     "login": "Giriş yap",
     "register": "Kayıt ol",
     "account": "Hesabım",
@@ -171,7 +172,8 @@
       "registerLink": "Kayıt olun",
       "failed": "E-posta veya parola hatalı.",
       "rateLimited": "Çok fazla deneme yapıldı. Lütfen bir dakika sonra tekrar deneyin.",
-      "blocked": "Bu hesap erişime kapatılmış."
+      "blocked": "Bu hesap erişime kapatılmış.",
+      "forbidden": "Giriş isteği güvenlik kontrolünden geçmedi. Uygulamayı yapılandırılmış adresinden açtığınızdan emin olun."
     },
     "register": {
       "title": "Hesap oluştur",
@@ -758,6 +760,7 @@
     "variantNotFound": "Varyant bulunamadı.",
     "variantInactive": "Pasif varyanta teklif verilemez.",
     "insufficientStock": "Stok yetersiz: bu değişiklik stoğu sıfırın altına düşürür.",
+    "checkoutInsufficientStock": "Sepetinizdeki bir ürünün stoğu siz sipariş verirken azaldı. Sepetinizi kontrol edin.",
     "internal": "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
     "listingUnavailable": "Bu teklif şu an satışta değil.",
     "cartFull": "Sepete en fazla 50 farklı ürün eklenebilir.",
