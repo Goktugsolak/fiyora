@@ -2,20 +2,39 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
-function LogoMark({ className }: { className?: string }) {
-  // Two overlapping price tags: one catalog item, many seller offers.
+/**
+ * Fiyora mark (ADR-032): a rising and a falling price line cross; the spark marks the best offer.
+ * Colors are theme tokens, so the mark follows light/dark mode and the color palettes.
+ */
+export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("size-8", className)}>
+    <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("size-8 shrink-0", className)}>
       <rect width="32" height="32" rx="9" className="fill-primary" />
+      {/* Rising price (faded) */}
       <path
-        d="M9 12.5V9.8c0-.5.4-.8.8-.8h6.4c.3 0 .5.1.7.3l5.8 5.8c.4.4.4 1 0 1.4l-6.4 6.4c-.4.4-1 .4-1.4 0L9.3 17.3a1 1 0 0 1-.3-.7v-4.1Z"
-        className="fill-primary-foreground/35"
+        d="M6.5 22.5C11 21.5 13.5 12.5 25.5 9.5"
+        fill="none"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        className="stroke-primary-foreground/45"
       />
+      {/* Falling price (the deal) */}
       <path
-        d="M11.5 15V12.3c0-.5.4-.8.8-.8h6.4c.3 0 .5.1.7.3l5.8 5.8c.4.4.4 1 0 1.4l-6.4 6.4c-.4.4-1 .4-1.4 0l-5.6-5.6a1 1 0 0 1-.3-.7V15Z"
-        className="fill-primary-foreground"
+        d="M6.5 9.5C12.5 10.5 16.5 21 25.5 22.5"
+        fill="none"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        className="stroke-primary-foreground"
       />
-      <circle cx="15" cy="15" r="1.5" className="fill-deal" />
+      <circle cx="25.5" cy="22.5" r="1.9" className="fill-primary-foreground" />
+      {/* Spark at the crossing */}
+      <path
+        d="M15.7 9.6c.5 3.8 1.7 5 5.5 5.6-3.8.5-5 1.7-5.5 5.5-.5-3.8-1.7-5-5.5-5.5 3.8-.6 5-1.8 5.5-5.6Z"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+        paintOrder="stroke"
+        className="fill-deal stroke-primary"
+      />
     </svg>
   );
 }
@@ -32,11 +51,9 @@ export function Logo({ className }: { className?: string }) {
       )}
     >
       <LogoMark />
-      <span className="text-lg font-bold tracking-tight">
-        {t("name")}
-        <span className="ml-1 rounded-md bg-deal px-1.5 py-0.5 align-middle text-xs font-bold text-deal-foreground">
-          {t("suffix")}
-        </span>
+      <span className="text-xl leading-none font-extrabold tracking-tight">
+        {t("namePrefix")}
+        <span className="logo-accent text-primary">{t("nameSuffix")}</span>
       </span>
     </Link>
   );

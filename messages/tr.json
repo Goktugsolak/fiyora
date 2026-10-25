@@ -1,18 +1,19 @@
 {
   "brand": {
-    "name": "SmartMarket",
-    "suffix": "AI",
-    "tagline": "Satıcıları karşılaştır, doğru fiyatı yakala.",
-    "homeLink": "SmartMarket ana sayfa"
+    "name": "Fiyora",
+    "namePrefix": "Fiy",
+    "nameSuffix": "ora",
+    "tagline": "Doğru fiyat, akıllı seçim.",
+    "homeLink": "Fiyora ana sayfa"
   },
   "metadata": {
-    "title": "SmartMarket AI",
+    "title": "Fiyora",
     "description": "Farklı satıcıların tekliflerini karşılaştırabileceğiniz, fiyat geçmişini görebileceğiniz yapay zekâ destekli alışveriş platformu."
   },
   "home": {
     "eyebrow": "Akıllı ürün karşılaştırma",
     "title": "Aynı ürün, farklı satıcılar. Hangisi gerçekten daha iyi?",
-    "lead": "SmartMarket; satıcı tekliflerini tek katalog kaydında toplar, teknik özellikleri ortak biçime getirir ve fiyatın zaman içindeki değişimini gerçek kayıtlarla gösterir.",
+    "lead": "Fiyora; satıcı tekliflerini tek katalog kaydında toplar, teknik özellikleri ortak biçime getirir ve fiyatın zaman içindeki değişimini gerçek kayıtlarla gösterir.",
     "browseAll": "Ürünlere göz at",
     "compareCta": "Karşılaştırma listem",
     "stats": {
@@ -53,7 +54,7 @@
     "roadmapNote": "Alışveriş asistanı, yapay zekâ sağlayıcısı yapılandırılana kadar kural tabanlı arama modunda çalışır."
   },
   "footer": {
-    "rights": "© 2026 SmartMarket AI",
+    "rights": "© 2026 Fiyora · Doğru fiyat, akıllı seçim.",
     "health": "Sistem durumu"
   },
   "states": {
@@ -1117,7 +1118,7 @@
       "open": "AI asistanı aç",
       "openProduct": "Bu ürün hakkında AI asistana sor",
       "close": "Asistanı kapat",
-      "title": "SmartMarket Asistan",
+      "title": "Fiyora Asistan",
       "subtitle": "Ürünler ve site hakkında sorularınızı yanıtlar",
       "productContext": "Bu ürün hakkında konuşuyorsunuz",
       "fullPage": "Tam sayfada aç",

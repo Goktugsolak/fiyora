@@ -1,4 +1,4 @@
-# SmartMarket AI
+# Fiyora
 
 Yapay zekâ destekli e-ticaret ve ürün karşılaştırma platformu (bitirme projesi).
 

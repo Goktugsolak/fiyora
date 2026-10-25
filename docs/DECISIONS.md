@@ -355,3 +355,11 @@ Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound
 - **Saat dilimi hatası (düzeltildi):** `@prisma/adapter-pg` zaman damgalarını ofsetsiz gönderip okuyor. Sunucunun varsayılan saat dilimi Europe/Istanbul olduğu için Prisma'nın yazdığı tüm zamanlar 3 saat kaymış saklanıyordu ve SQL tarafındaki gün sınırları (raporlar) 00:00–03:00 arasında yanlıştı. Uygulama ve seed bağlantısı artık oturumu UTC'ye sabitler (`-c TimeZone=UTC`). Regresyon testi: `tests/integration/database.test.ts`. Not: düzeltmeden önce dev veritabanına yazılmış kayıtların zamanları 3 saat erken görünür; temiz bir canlı veritabanında sorun yoktur.
 - **Kategori şeridi:** Taşma varsa sağda kaydırma düğmesi; en sağdayken düğme sola geçip başa döndürür.
 - **Asistan animasyonları:** Panel köşeden ölçeklenerek açılır/kapanır, düğme simgeleri dönerek değişir, mesajlar kayarak gelir, yazıyor göstergesi. `prefers-reduced-motion` açıkken hareket yoktur.
+
+## ADR-032 — Marka: Fiyora
+
+**Tarih:** 2026-10-26 · **Durum:** Kabul edildi
+
+- Dört aday arasından **Fiyora** seçildi ("fiyat" + "aura"; slogan: "Doğru fiyat, akıllı seçim."). Tescil (TPMK) ve alan adı uygunluğu buradan doğrulanmadı, kullanıcının kontrol etmesi gerekir.
+- Logo: yuvarlatılmış kare içinde kesişen iki fiyat çizgisi (yükselen soluk, düşen belirgin) ve kesişimde parıltı (en iyi teklif anı). Kelime işareti "Fiy" + "ora" (vurgu rengi). Sayfa içindeki logo tema token'larını kullanır (koyu tema ve paletlerle değişir); sekme simgesi `src/app/icon.svg` varsayılan petrol renklerindedir.
+- İç tanımlayıcılar değişmedi: veritabanı adları (`smartmarket_*`), seed e-postaları (`@smartmarket.test`), karşılaştırma listesinin `localStorage` anahtarı (değişirse kullanıcıların kayıtlı listesi kaybolur), depo adı.

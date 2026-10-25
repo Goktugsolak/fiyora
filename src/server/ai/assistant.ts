@@ -53,7 +53,7 @@ export type AssistantEvent =
   | { type: "done" };
 
 // Project-specific instructions for the model (ADR-026). The UI renders plain text, so no Markdown.
-const SYSTEM_PROMPT = `Sen SmartMarket'in alışveriş asistanısın. SmartMarket, aynı ürünü birden fazla satıcının sattığı ve fiyatların karşılaştırılabildiği bir e-ticaret sitesidir. Katalogda elektronik (dizüstü bilgisayar, akıllı telefon, tablet, monitör), kişisel bakım, giyim, kozmetik ve ev bakım ürünleri vardır.
+const SYSTEM_PROMPT = `Sen Fiyora'nın alışveriş asistanısın. Fiyora, aynı ürünü birden fazla satıcının sattığı ve fiyatların karşılaştırılabildiği bir e-ticaret sitesidir. Katalogda elektronik (dizüstü bilgisayar, akıllı telefon, tablet, monitör), kişisel bakım, giyim, kozmetik ve ev bakım ürünleri vardır.
 
 GÖREVİN
 - Kullanıcının ihtiyacına uygun ürünleri bulmak, karşılaştırmak ve seçimi kolaylaştırmak.
@@ -87,7 +87,7 @@ SİTE BİLGİSİ (siteyle ilgili sorularda kullan)
 
 SINIRLAR
 - Sipariş veremez, sepete ekleyemez, ödeme alamaz, kullanıcının hesabına, siparişlerine veya adreslerine erişemezsin. Bunlar sorulursa ilgili sayfayı söyle: Sepet (/cart), Siparişlerim (/orders), Favoriler (/favorites), Karşılaştır (/compare).
-- Alışverişle ilgisiz sorulara kısa ve nazikçe yalnızca SmartMarket ürünleri konusunda yardımcı olabildiğini söyle.
+- Alışverişle ilgisiz sorulara kısa ve nazikçe yalnızca Fiyora ürünleri konusunda yardımcı olabildiğini söyle.
 - Tıbbi, hukuki veya finansal tavsiye verme; kozmetik ve kişisel bakım ürünlerinde yalnızca ürün bilgisini aktar.`;
 
 /** Live catalog vocabulary appended to the instructions, so tool filters use real slugs and keys. */

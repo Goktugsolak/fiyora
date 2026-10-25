@@ -13,11 +13,13 @@ test("asistan widget: ana sayfada açılır, site sorusu sorulabilir, Escape ile
   await expect(trigger).toBeVisible();
   await trigger.click();
 
-  const panel = page.getByRole("dialog", { name: "SmartMarket Asistan" });
+  const panel = page.getByRole("dialog", { name: "Fiyora Asistan" });
   await expect(panel).toBeVisible();
   await expect(panel.getByLabel("Sorunuz")).toBeFocused();
   await expect(panel.getByRole("button", { name: "Bu site nasıl çalışıyor?" })).toBeVisible();
 
+  // Scan after the opening animation; mid-fade colors are not the real contrast.
+  await panel.evaluate((el) => Promise.all(el.getAnimations().map((x) => x.finished)));
   const axe = await new AxeBuilder({ page })
     .include('[role="dialog"]')
     .withTags(["wcag2a", "wcag2aa"])
@@ -44,7 +46,7 @@ test("asistan widget: ürün sayfasında doğrudan o ürünü anlatır, sonra so
   await page.goto(`/products/${offer.slug}`, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Bu ürün hakkında AI asistana sor" }).click();
 
-  const panel = page.getByRole("dialog", { name: "SmartMarket Asistan" });
+  const panel = page.getByRole("dialog", { name: "Fiyora Asistan" });
   await expect(panel.getByText("Bu ürün hakkında konuşuyorsunuz")).toBeVisible();
   // The question is sent automatically and answered with this product's data.
   await expect(panel.getByText("Bu ürün hakkında bilgi verir misin?")).toBeVisible();

@@ -132,7 +132,7 @@ describe("reports, users and audit (test DB)", () => {
   it("CSV export: no personal data, audited, escaped", async () => {
     const { admin, customer } = await knownData();
     const { csv, filename } = await buildReportCsv(admin, "orders", today());
-    expect(filename).toMatch(/^smartmarket-orders-\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(filename).toMatch(/^fiyora-orders-\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.csv$/);
     expect(csv).toBe(`﻿day,paid_orders,revenue_try\r\n${todayInIstanbul()},1,250.10\r\n`);
     const all = (
       await Promise.all(

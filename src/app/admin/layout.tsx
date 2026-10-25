@@ -38,7 +38,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     <NextIntlClientProvider messages={messages}>
       <div className="flex min-h-dvh flex-1 flex-col bg-surface lg:flex-row">
         <aside className="border-b border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-b-0">
-          <div className="flex h-16 items-center gap-2 px-5 [&_a]:text-sidebar-foreground">
+          <div className="flex h-16 items-center gap-2 px-5 [&_.logo-accent]:text-sidebar-primary [&_a]:text-sidebar-foreground">
             <Logo />
           </div>
           <p className="px-6 pb-2 text-xs font-semibold tracking-wider text-sidebar-foreground/60 uppercase">

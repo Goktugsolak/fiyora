@@ -248,7 +248,7 @@ export async function buildReportCsv(actor: Actor | null, kind: ReportKind, rang
     entityId: kind,
     metadata: { from: range.from, to: range.to },
   });
-  return { filename: `smartmarket-${kind}-${range.from}_${range.to}.csv`, csv };
+  return { filename: `fiyora-${kind}-${range.from}_${range.to}.csv`, csv };
 }
 
 export type Dashboard = {
