@@ -71,7 +71,7 @@ AIProvider + seçilen sağlayıcı adaptörü, zaman aşımı/yeniden deneme/hat
 `/admin` dashboard metrikleri, `/admin/reports` (tarih aralığı: sn/users` (rol yönetimi, engelleme), `/admin/audit-logs`. CSV diparişler, kategori dağılımı, stok, fiyat değişimleri, ödeme simülasyonu sonuçları), `/admiışa aktarma (hassas veri olmadan).
 **Testler:** metriklerin bilinen seed verisiyle eşleşmesi, admin olmayan kullanıcının reddedilmesi, CSV kaçışlama.
 
-## Faz 10 — Test, güvenlik, teslim
+## Faz 10 — Test, güvenlik, teslim ✅ (2026-10-25, rapor: phases/PHASE_10.md)
 Playwright E2E (ana senaryo + 5 ek senaryo). Güvenlik incelemesi (SECURITY.md tablosu tek tek kontrol edilir). Erişilebilirlik kontrolü (klavye, kontrast). Build. README, TESTING.md, bilinen eksikler listesi, yedekleme ve sıfırlama talimatları. `docs/phases/PHASE_10.md` içinde nihai teslim kontrol listesi.
 
 ## Eksik bilgi / bağımlılık takibi

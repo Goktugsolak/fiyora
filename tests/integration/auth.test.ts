@@ -112,6 +112,29 @@ describe("authentication (Better Auth, test DB)", () => {
     expect(statuses.slice(5)).toEqual([429, 429]);
   });
 
+  it("rate-limits sign-in per account even when X-Forwarded-For is rotated", async () => {
+    const email = `hedef-${Date.now()}@smartmarket.test`;
+    const statuses: number[] = [];
+    for (let i = 1; i <= 11; i++) {
+      const res = await handler(
+        new Request(`${TEST_ORIGIN}/api/auth/sign-in/email`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            origin: TEST_ORIGIN,
+            // A new spoofed address each time: the per-IP limit never triggers.
+            "x-forwarded-for": `198.51.100.${i}`,
+          },
+          body: JSON.stringify({ email: email.toUpperCase(), password: "yanlis-parola-1" }),
+        }),
+      );
+      statuses.push(res.status);
+      if (res.status === 429) expect(await res.json()).toMatchObject({ code: "ACCOUNT_RATE_LIMITED" });
+    }
+    expect(statuses.slice(0, 10).every((s) => s === 401)).toBe(true);
+    expect(statuses[10]).toBe(429);
+  });
+
   it("rejects state-changing requests from a foreign origin (CSRF)", async () => {
     const u = await createTestUser(db, { withPassword: true });
     const res = await handler(
