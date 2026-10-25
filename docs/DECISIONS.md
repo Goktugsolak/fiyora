@@ -322,7 +322,7 @@ Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound
 - `<html data-palette="…">` + `globals.css` içinde palet başına açık ve koyu token blokları. Açık/koyu seçimi (next-themes) ile palet bağımsızdır; 4 palet × 2 görünüm.
 - Seçim `localStorage` ("palette"). Kayıtlı palet, hidrasyondan önce `next/script` (`beforeInteractive`, statik metin, kullanıcı girdisi yok) ile uygulanır. Sunucuda çerez okumak kök düzeni dinamik yapar ve statik kabuğu (PPR) kaybettirirdi.
 - Paletlerin renkleri yazı/zemin çiftlerinde WCAG AA'ya göre ayarlandı (koyu modda palet rengi açılarak kullanılır). E2E: her palet açık ve koyu modda 5 sayfada axe taraması.
-- Not: CSS küçültücü `oklch()` değerlerini `@supports` bloğuna taşıyıp özgüllük sırasını bozabildiği için palet blokları hex kullanır.
+- Not: Palet blokları hex kullanır. (Önce bir küçültücü sorunu sanılan durum, aslında bayat Turbopack önbelleğiydi; bkz. ADR-030.)
 - Başlıktaki "Demo ortamı" şeridi proje kararıyla kaldırıldı. Demo olduğu bilgisi altbilgide, ödeme ekranında ("Demo / simüle edilmiş ödeme") ve görsellerdeki "Temsilî görsel" etiketinde korunur.
 
 ## ADR-029 — Yüzen asistan (sağ alt) ve ürün bağlamı
@@ -335,3 +335,13 @@ Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound
   - Kural modu: arama ölçütü içermeyen sorular o ürünün katalog özetiyle (en düşük teklif, satıcı/teklif sayısı, öne çıkan özellikler) yanıtlanır; metinler `messages/tr.json` anahtarlarıdır.
 - Başka bir ürüne geçilip panel açılınca yeni sohbet başlar. Asistan talimatına site bilgisi bölümü eklendi (karşılaştırma, favoriler, demo ödeme, kargo, iade).
 - `usePathname()` istek verisi olduğu için widget `<Suspense>` içinde (cacheComponents).
+
+## ADR-030 — Kaydırma çubuğu
+
+**Tarih:** 2026-10-26 · **Durum:** Kabul edildi
+
+- Sorun: Radix menü, seçim kutusu ve diyaloglar açılınca sayfa kaydırmasını kilitler (`body` `overflow: hidden` + sağ boşluk telafisi). Windows'taki klasik kaydırma çubuğu kaybolup geri geliyor, içerik yana kayıyordu.
+- Çözüm: `html { overflow-y: scroll }`. Kaydırma izi her zaman var, şeffaf; kaydırılacak içerik yoksa tutamak görünmez. `scrollbar-gutter: stable` tek başına yetmedi: Chromium, `overflow: visible` olan kök öğede boşluğu ayırmıyor (ölçüldü). Kök kaydırıcı olduğu için kilit artık çubuğu gizlemez; kilidin ekstra sağ boşluğu sıfırlanır, tekerlek/dokunma kaydırması kilitli kalır.
+- Görünüm: ince, yuvarlatılmış tutamak, şeffaf iz. Renk token'lardan (`--muted-foreground`, üzerine gelince `--primary`), koyu tema ve paletlerle uyumlu. Firefox için standart `scrollbar-width/color`; Chromium'da bunlar `::-webkit-scrollbar` kurallarını devre dışı bıraktığı için yalnızca `::-webkit-scrollbar` desteklenmeyen tarayıcıda uygulanır.
+- Doğrulama: görünür kaydırma çubuklarıyla, menü açılıp kapanırken 3 sayfada × 2 temada genişlik ve konum değişmiyor.
+- Not: `next build` bir kez CSS değişikliğini almadı (bayat `.next/cache`). Stil değişikliği tarayıcıda görünmüyorsa `.next/cache` silinip yeniden derlenmeli.
