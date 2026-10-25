@@ -98,14 +98,14 @@ test.describe("geçersiz miktar ve istemciden fiyat", () => {
         '"simulatedOutcome":"SUCCESS","unitPrice":"0.01","total":"0.01"',
       ),
     );
-    await page.getByLabel(/Başarılı ödeme simüle et/).check();
+    await page.getByLabel(/Ödeme başarılı \(test\)/).check();
     await page.getByRole("button", { name: /Siparişi onayla/ }).click();
     await page.waitForURL(/\/orders\/[^/]+$/);
     await restore();
-    const [order] = await sql<{ total: string }>(
-      `SELECT total::text AS total FROM customer_order WHERE id = $1`,
+    const [order] = await sql<{ subtotal: string; shipping: string }>(
+      `SELECT subtotal::text AS subtotal, shipping_total::text AS shipping FROM customer_order WHERE id = $1`,
       [orderIdFromUrl(page)],
     );
-    expect(order?.total).toBe(offer.price);
+    expect(order).toEqual({ subtotal: offer.price, shipping: "49.90" });
   });
 });

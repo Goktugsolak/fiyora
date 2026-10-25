@@ -6,7 +6,7 @@ import { getDb } from "@/server/db/client";
 import { isUniqueViolation } from "@/server/db/errors";
 import { ConflictError, InsufficientStockError, NotFoundError } from "@/server/errors";
 import { recordAudit } from "@/server/services/audit";
-import { isPurchasable } from "@/server/services/cart";
+import { isPurchasable, SHIPPING_FEE } from "@/server/services/cart";
 import { applyStockChange } from "@/server/services/inventory";
 import { parseInput } from "@/server/validation";
 import { checkoutSchema } from "@/validators/order";
@@ -15,8 +15,8 @@ import { checkoutSchema } from "@/validators/order";
 // reservation. Prices and totals are read from the database inside the transaction; the input
 // has no price fields at all. Idempotent per (userId, idempotencyKey).
 
-/** Demo: shipping is not calculated (no carrier integration); shown as such in the UI. */
-export const SHIPPING_TOTAL = "0.00";
+/** Flat shipping fee (ADR-031), same value the cart shows. */
+export const SHIPPING_TOTAL = SHIPPING_FEE;
 export const SIMULATED_FAILURE_REASON = "INSUFFICIENT_FUNDS_SIMULATED";
 
 export type CheckoutResult = {

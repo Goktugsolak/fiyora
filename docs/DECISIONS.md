@@ -345,3 +345,13 @@ Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound
 - Görünüm: ince, yuvarlatılmış tutamak, şeffaf iz. Renk token'lardan (`--muted-foreground`, üzerine gelince `--primary`), koyu tema ve paletlerle uyumlu. Firefox için standart `scrollbar-width/color`; Chromium'da bunlar `::-webkit-scrollbar` kurallarını devre dışı bıraktığı için yalnızca `::-webkit-scrollbar` desteklenmeyen tarayıcıda uygulanır.
 - Doğrulama: görünür kaydırma çubuklarıyla, menü açılıp kapanırken 3 sayfada × 2 temada genişlik ve konum değişmiyor.
 - Not: `next build` bir kez CSS değişikliğini almadı (bayat `.next/cache`). Stil değişikliği tarayıcıda görünmüyorsa `.next/cache` silinip yeniden derlenmeli.
+
+## ADR-031 — Canlıya hazırlık: kargo ücreti, "demo" ifadelerinin kaldırılması, veritabanı saat dilimi
+
+**Tarih:** 2026-10-26 · **Durum:** Kabul edildi (ADR-021'deki "kargo hesaplanmaz" kararını değiştirir)
+
+- **Kargo:** Sipariş başına sabit 49,90 TL (`SHIPPING_FEE`, `cartService`). Sepet, checkout ve sipariş aynı değeri kullanır; satın alınabilir satır yoksa kargo 0. Sipariş toplamı = ara toplam + kargo (DB CHECK zaten bunu doğrular). Ciro raporları sipariş toplamını kullandığı için kargo dahildir; kategori cirosu satır toplamlarından hesaplanır.
+- **"Demo" ifadeleri:** Proje kararıyla arayüzden, asistan talimatından ve seed açıklamalarından kaldırıldı. Ödeme hâlâ simülasyon olduğundan ödeme ekranı "Test ödemesi" etiketini ve "ücret çekilmez" açıklamasını korur (müşteri yanıltılmasın). Gerçek ödeme sağlayıcısı bağlanınca kaldırılır. "Temsilî görsel" etiketi korunur.
+- **Saat dilimi hatası (düzeltildi):** `@prisma/adapter-pg` zaman damgalarını ofsetsiz gönderip okuyor. Sunucunun varsayılan saat dilimi Europe/Istanbul olduğu için Prisma'nın yazdığı tüm zamanlar 3 saat kaymış saklanıyordu ve SQL tarafındaki gün sınırları (raporlar) 00:00–03:00 arasında yanlıştı. Uygulama ve seed bağlantısı artık oturumu UTC'ye sabitler (`-c TimeZone=UTC`). Regresyon testi: `tests/integration/database.test.ts`. Not: düzeltmeden önce dev veritabanına yazılmış kayıtların zamanları 3 saat erken görünür; temiz bir canlı veritabanında sorun yoktur.
+- **Kategori şeridi:** Taşma varsa sağda kaydırma düğmesi; en sağdayken düğme sola geçip başa döndürür.
+- **Asistan animasyonları:** Panel köşeden ölçeklenerek açılır/kapanır, düğme simgeleri dönerek değişir, mesajlar kayarak gelir, yazıyor göstergesi. `prefers-reduced-motion` açıkken hareket yoktur.

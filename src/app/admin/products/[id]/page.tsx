@@ -18,7 +18,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { NotFoundError } from "@/server/errors";
 import { listBrandsAdmin } from "@/server/services/brand";
 import { listCategoriesAdmin } from "@/server/services/category";
-import { getProductPriceHistory, productHasSeedPriceData } from "@/server/services/price-history";
+import { getProductPriceHistory } from "@/server/services/price-history";
 import { getProductAdmin } from "@/server/services/product";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -61,11 +61,10 @@ async function EditProductContent({ params }: { params: Params }) {
     }
     throw error;
   }
-  const [categories, brands, priceHistory, hasSeedPrices, tHistory] = await Promise.all([
+  const [categories, brands, priceHistory, tHistory] = await Promise.all([
     listCategoriesAdmin(actor),
     listBrandsAdmin(actor),
     getProductPriceHistory(actor, product.id),
-    productHasSeedPriceData(product.id),
     getTranslations("priceHistory"),
   ]);
 
@@ -165,7 +164,7 @@ async function EditProductContent({ params }: { params: Params }) {
         </AdminSection>
 
         <AdminSection title={tHistory("title")} description={tHistory("lead")}>
-          <PriceHistoryChart series={priceHistory} showDemoNote={hasSeedPrices} />
+          <PriceHistoryChart series={priceHistory} />
         </AdminSection>
       </div>
     </>

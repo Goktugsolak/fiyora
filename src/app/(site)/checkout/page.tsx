@@ -70,7 +70,7 @@ async function CheckoutContent() {
     );
   }
 
-  const totalLabel = formatMoney(cart.subtotal, cart.currency);
+  const totalLabel = formatMoney(cart.total, cart.currency);
 
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
@@ -115,11 +115,11 @@ async function CheckoutContent() {
         <dl className="mt-4 grid gap-2 border-t pt-3 text-sm">
           <div className="flex justify-between">
             <dt className="text-muted-foreground">{tCart("subtotal")}</dt>
-            <dd className="tabular-nums">{totalLabel}</dd>
+            <dd className="tabular-nums">{formatMoney(cart.subtotal, cart.currency)}</dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-muted-foreground">{tCart("shipping")}</dt>
-            <dd className="text-muted-foreground">{tCart("shippingDemo")}</dd>
+            <dd className="tabular-nums">{formatMoney(cart.shippingTotal, cart.currency)}</dd>
           </div>
           <div className="flex justify-between text-base font-bold">
             <dt>{tCart("total")}</dt>

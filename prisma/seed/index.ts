@@ -19,7 +19,9 @@ async function main() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL tanımlı değil.");
 
-  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  const prisma = new PrismaClient({
+    adapter: new PrismaPg({ connectionString, options: "-c TimeZone=UTC" }),
+  });
   try {
     const admin = await seedDemoUser(prisma, "ADMIN");
     report("ADMIN", admin);

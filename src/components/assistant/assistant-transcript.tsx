@@ -12,6 +12,27 @@ import type { Understood } from "@/server/normalization/query";
 import type { SearchResultCard } from "@/server/services/search";
 import type { Notice, Turn } from "./use-assistant-chat";
 
+/** New messages slide up and fade in (no motion with prefers-reduced-motion). */
+const ENTER = "animate-in fade-in-0 slide-in-from-bottom-2 duration-300 ease-out motion-reduce:animate-none";
+
+const DOT_DELAYS = ["[animation-delay:0ms]", "[animation-delay:150ms]", "[animation-delay:300ms]"];
+
+/** "Answer is being prepared": three bouncing dots, the label stays readable for screen readers. */
+function TypingDots({ label }: { label: string }) {
+  return (
+    <p role="status" className="flex h-5 items-center gap-1 text-muted-foreground">
+      <span className="sr-only">{label}</span>
+      {DOT_DELAYS.map((delay) => (
+        <span
+          key={delay}
+          aria-hidden="true"
+          className={cn("size-1.5 animate-bounce rounded-full bg-current motion-reduce:animate-none", delay)}
+        />
+      ))}
+    </p>
+  );
+}
+
 /** Conversation turns. `compact` is the floating widget layout (narrow panel, small product rows). */
 export function AssistantTranscript({ turns, compact = false }: { turns: Turn[]; compact?: boolean }) {
   const t = useTranslations("assistant");
@@ -54,7 +75,7 @@ export function AssistantTranscript({ turns, compact = false }: { turns: Turn[];
     <ol className={cn("grid", compact ? "gap-3" : "gap-4")} aria-live="polite">
       {turns.map((turn, i) =>
         turn.role === "user" ? (
-          <li key={i} className="flex justify-end gap-2">
+          <li key={i} className={cn("flex justify-end gap-2", ENTER)}>
             <p className="max-w-[85%] rounded-xl bg-primary px-4 py-2 text-sm whitespace-pre-wrap text-primary-foreground">
               {turn.text}
             </p>
@@ -63,7 +84,7 @@ export function AssistantTranscript({ turns, compact = false }: { turns: Turn[];
             )}
           </li>
         ) : (
-          <li key={i} className="flex gap-2">
+          <li key={i} className={cn("flex gap-2", ENTER)}>
             {compact ? null : (
               <BotIcon className="mt-2 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             )}
@@ -115,7 +136,7 @@ export function AssistantTranscript({ turns, compact = false }: { turns: Turn[];
                   <Link href={turn.searchHref}>{t("openInSearch")}</Link>
                 </Button>
               ) : null}
-              {turn.pending ? <p className="text-sm text-muted-foreground">{t("thinking")}</p> : null}
+              {turn.pending ? <TypingDots label={t("thinking")} /> : null}
             </div>
           </li>
         ),

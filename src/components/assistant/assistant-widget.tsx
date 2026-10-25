@@ -25,6 +25,9 @@ export function AssistantWidget() {
   const pathname = usePathname();
   const productSlug = PRODUCT_PATH.exec(pathname)?.[1];
   const [open, setOpen] = useState(false);
+  // Kept mounted while the close animation plays.
+  const [mounted, setMounted] = useState(false);
+  const [opened, setOpened] = useState(false);
   const [input, setInput] = useState("");
   // Product the current conversation is about (null: general site conversation).
   const [contextSlug, setContextSlug] = useState<string | null>(null);
@@ -35,8 +38,7 @@ export function AssistantWidget() {
   const scrollToEnd = useCallback(
     () =>
       requestAnimationFrame(() => {
-        const el = scrollRef.current;
-        if (el) el.scrollTop = el.scrollHeight;
+        scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
       }),
     [],
   );
@@ -44,6 +46,8 @@ export function AssistantWidget() {
 
   const close = useCallback(() => {
     setOpen(false);
+    // Without motion there is no animationend to wait for.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setMounted(false);
     triggerRef.current?.focus();
   }, []);
 
@@ -69,6 +73,8 @@ export function AssistantWidget() {
   const toggle = () => {
     if (open) return close();
     setOpen(true);
+    setMounted(true);
+    setOpened(true);
     // On a product page, a new product starts a fresh conversation about it.
     if (productSlug && productSlug !== contextSlug) {
       reset();
@@ -81,12 +87,21 @@ export function AssistantWidget() {
 
   return (
     <>
-      {open ? (
+      {mounted ? (
         <section
           role="dialog"
           aria-modal="false"
           aria-labelledby="assistant-widget-title"
-          className="fixed right-4 bottom-20 z-50 flex h-[min(36rem,calc(100dvh-7rem))] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border bg-background shadow-raised"
+          data-state={open ? "open" : "closed"}
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget && !open) setMounted(false);
+          }}
+          className={cn(
+            "fixed right-4 bottom-20 z-50 flex h-[min(36rem,calc(100dvh-7rem))] w-[min(26rem,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border bg-background shadow-raised",
+            "data-[state=open]:animate-in data-[state=open]:duration-300 data-[state=open]:ease-out data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90 data-[state=open]:slide-in-from-bottom-4",
+            "data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=closed]:ease-in data-[state=closed]:fade-out-0 data-[state=closed]:fill-mode-forwards data-[state=closed]:zoom-out-95 data-[state=closed]:slide-out-to-bottom-2",
+            "motion-reduce:animate-none",
+          )}
         >
           <header className="flex items-center gap-2 border-b bg-primary px-4 py-3 text-primary-foreground">
             <BotIcon className="size-5 shrink-0" aria-hidden="true" />
@@ -182,12 +197,29 @@ export function AssistantWidget() {
         aria-expanded={open}
         aria-label={open ? t("close") : productSlug ? t("openProduct") : t("open")}
         title={open ? t("close") : productSlug ? t("openProduct") : t("open")}
-        className={cn(
-          "fixed right-4 bottom-4 z-50 size-14 rounded-full shadow-raised transition-transform hover:scale-105",
-          "[&_svg:not([class*='size-'])]:size-6",
-        )}
+        className="fixed right-4 bottom-4 z-50 size-14 rounded-full shadow-raised transition-transform duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none"
       >
-        {open ? <XIcon aria-hidden="true" /> : <BotIcon aria-hidden="true" />}
+        {/* Soft pulse until the assistant is opened for the first time. */}
+        {!opened ? (
+          <span
+            className="absolute inset-0 animate-ping rounded-full bg-primary/40 [animation-iteration-count:3] motion-reduce:hidden"
+            aria-hidden="true"
+          />
+        ) : null}
+        <span className="relative size-6" aria-hidden="true">
+          <BotIcon
+            className={cn(
+              "absolute inset-0 size-6 transition-all duration-300 motion-reduce:transition-none",
+              open ? "scale-0 rotate-90 opacity-0" : "scale-100 rotate-0 opacity-100",
+            )}
+          />
+          <XIcon
+            className={cn(
+              "absolute inset-0 size-6 transition-all duration-300 motion-reduce:transition-none",
+              open ? "scale-100 rotate-0 opacity-100" : "scale-0 -rotate-90 opacity-0",
+            )}
+          />
+        </span>
       </Button>
     </>
   );

@@ -275,7 +275,7 @@ function laptops(): ProductSeed[] {
       category: "dizustu-bilgisayar",
       brand,
       warrantyMonths: 24,
-      description: `${m.name}, ${m.screen} inç ekran ve ${m.cpu} yüksek performanslı işlemciye sahip demo dizüstü bilgisayar.`,
+      description: `${m.name}, ${m.screen} inç ekran ve ${m.cpu} yüksek performanslı işlemciye sahip dizüstü bilgisayar.`,
       variants: [
         {
           suffix: "8-256",
@@ -1100,7 +1100,7 @@ export async function seedCatalog(prisma: PrismaClient, opts: { actorId: string 
                 quantityAfter: stock,
                 reason: "INITIAL",
                 actorId: opts.actorId,
-                note: "Demo seed",
+                note: "Başlangıç fiyatı",
               },
             });
           }

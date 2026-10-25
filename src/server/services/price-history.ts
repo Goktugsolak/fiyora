@@ -92,14 +92,6 @@ export async function getProductPriceHistory(
   return result;
 }
 
-/** True when any price row of the product came from the demo seed (so the UI can say so). */
-export async function productHasSeedPriceData(productId: string): Promise<boolean> {
-  const count = await getDb().priceHistory.count({
-    where: { source: "SEED", listing: { variant: { productId } } },
-  });
-  return count > 0;
-}
-
 /** Paginated feed of real price changes (admin /admin/prices). INITIAL/SEED rows included, labeled by source. */
 export async function listRecentPriceChanges(actor: Actor | null, rawQuery: unknown) {
   await requireAdmin(actor, "price.list");

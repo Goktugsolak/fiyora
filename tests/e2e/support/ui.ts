@@ -57,7 +57,7 @@ export function cartLine(page: Page, productName: string) {
 export async function placeOrder(page: Page, outcome: "SUCCESS" | "FAILED") {
   await page.goto("/checkout", { waitUntil: "networkidle" });
   await page
-    .getByLabel(outcome === "SUCCESS" ? /Başarılı ödeme simüle et/ : /Başarısız ödeme simüle et/)
+    .getByLabel(outcome === "SUCCESS" ? /Ödeme başarılı \(test\)/ : /Ödeme başarısız \(test\)/)
     .check();
   await page.getByRole("button", { name: /Siparişi onayla/ }).click();
 }

@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { getActor } from "@/server/auth/session";
 import { getPublishedProduct, type ProductVariantDetail } from "@/server/services/catalog";
 import { isFavorite } from "@/server/services/favorite";
-import { getProductPriceHistory, productHasSeedPriceData } from "@/server/services/price-history";
+import { getProductPriceHistory } from "@/server/services/price-history";
 
 type Props = PageProps<"/products/[slug]">;
 
@@ -44,10 +44,9 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
   const requested = typeof query.v === "string" ? query.v : undefined;
   const variant = product.variants.find((v) => v.sku === requested) ?? product.variants[0];
   const actor = await getActor();
-  const [t, history, hasSeedPrices, favorite] = await Promise.all([
+  const [t, history, favorite] = await Promise.all([
     getTranslations("shop.product"),
     getProductPriceHistory(null, product.id),
-    productHasSeedPriceData(product.id),
     isFavorite(actor, product.id),
   ]);
   const image = product.images[0];
@@ -215,7 +214,7 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{t("historyLead")}</p>
         <div className="mt-4">
-          <PriceHistoryChart series={orderedHistory} showDemoNote={hasSeedPrices} />
+          <PriceHistoryChart series={orderedHistory} />
         </div>
       </section>
     </div>

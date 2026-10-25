@@ -99,7 +99,7 @@ describe("cart, checkout and orders (test DB)", () => {
       await expect(removeCartItem(other, lineId)).rejects.toBeInstanceOf(NotFoundError);
       await updateCartItem(user, lineId, { quantity: 2 });
       cart = await getMyCart(user);
-      expect(cart.subtotal).toBe("200.20");
+      expect(cart).toMatchObject({ subtotal: "200.20", shippingTotal: "49.90", total: "250.10" });
       expect(await getMyCart(other)).toMatchObject({ lines: [], itemCount: 0 });
       await removeCartItem(user, lineId);
       expect((await getMyCart(user)).lines).toEqual([]);
@@ -117,7 +117,8 @@ describe("cart, checkout and orders (test DB)", () => {
       await db.sellerListing.update({ where: { id: c.listingA }, data: { status: "PAUSED" } });
       const cart = await getMyCart(user);
       expect(cart.lines[0]?.problem).toBe("UNAVAILABLE");
-      expect(cart.subtotal).toBe("0.00");
+      // Nothing purchasable: no shipping fee either.
+      expect(cart).toMatchObject({ subtotal: "0.00", shippingTotal: "0.00", total: "0.00" });
     });
   });
 
@@ -135,7 +136,8 @@ describe("cart, checkout and orders (test DB)", () => {
 
       const order = await getMyOrder(user, r.orderId);
       expect(order.subtotal.toFixed(2)).toBe("450.45"); // 2 × 100.10 + 250.25
-      expect(order.total.toFixed(2)).toBe("450.45");
+      expect(order.shippingTotal.toFixed(2)).toBe("49.90"); // flat fee (ADR-031)
+      expect(order.total.toFixed(2)).toBe("500.35");
       expect(
         order.items.map((i) => [i.sellerName, i.unitPrice.toFixed(2), i.quantity, i.lineTotal.toFixed(2)]),
       ).toEqual(
@@ -255,7 +257,7 @@ describe("cart, checkout and orders (test DB)", () => {
       const order = await getMyOrder(user, r.orderId);
       expect(order.items[0]).toMatchObject({ productName: c.product.name });
       expect(order.items[0]?.unitPrice.toFixed(2)).toBe("100.10");
-      expect(order.total.toFixed(2)).toBe("100.10");
+      expect(order.total.toFixed(2)).toBe("150.00"); // 100.10 + 49.90 shipping
     });
   });
 

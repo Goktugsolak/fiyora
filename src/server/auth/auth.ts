@@ -56,7 +56,7 @@ function createAuth() {
         if (env.NODE_ENV === "production") {
           throw new APIError("NOT_IMPLEMENTED", { message: "E-posta sağlayıcısı yapılandırılmadı." });
         }
-        console.info(`[auth][demo] Parola sıfırlama bağlantısı (${user.email}): ${url}`);
+        console.info(`[auth][dev] Parola sıfırlama bağlantısı (${user.email}): ${url}`);
       },
     },
 

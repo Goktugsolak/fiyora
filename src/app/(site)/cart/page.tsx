@@ -85,11 +85,11 @@ async function CartContent() {
           </div>
           <div className="flex justify-between">
             <dt className="text-muted-foreground">{t("shipping")}</dt>
-            <dd className="text-muted-foreground">{t("shippingDemo")}</dd>
+            <dd className="tabular-nums">{formatMoney(cart.shippingTotal, cart.currency)}</dd>
           </div>
           <div className="flex justify-between border-t pt-2 text-base font-bold">
             <dt>{t("total")}</dt>
-            <dd className="tabular-nums">{formatMoney(cart.subtotal, cart.currency)}</dd>
+            <dd className="tabular-nums">{formatMoney(cart.total, cart.currency)}</dd>
           </div>
         </dl>
         {cart.hasProblems ? (
