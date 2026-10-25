@@ -291,3 +291,16 @@ Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound
 - **İstemci doğrulamasını atlama testleri:** Server Action istek gövdesi Playwright `route` ile değiştirilir. Böylece sunucu tarafı doğrulaması tarayıcı üzerinden de kanıtlanır.
 - **Güvenlik başlıkları** (`next.config.ts`): nonce'suz CSP (Next.js kılavuzundaki "Without Nonces" yaklaşımı). Nonce, her sayfayı dinamik render etmeye zorlar ve statik kabuğu (PPR) kaybettirir; bu proje için gerekçesiz bir maliyet. Bu yüzden `script-src`/`style-src` içinde `'unsafe-inline'` var. Next.js ve Recharts satır içi script/stil kullanır. `img-src https:` (admin `https://` görsel adresi girebilir), `upgrade-insecure-requests` yok (yerel demo HTTP). Ek olarak `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `poweredByHeader: false`.
 - **Erişilebilirlik:** `@axe-core/playwright` ile WCAG 2.1 A/AA otomatik denetim (renk kontrastı dahil) ve elle yazılmış klavye senaryoları. Otomatik denetim her sorunu yakalamaz; ekran okuyucuyla elle test yapılmadı.
+
+## ADR-026 — LLM sağlayıcısı: Google Gemini (OpenAI uyumlu uç nokta)
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi (ADR-023'teki "sağlayıcı seçilene kadar kapalı" durumunu kapatır)
+
+- **Seçim:** Ücretsiz bir sağlayıcı tercih edildi. Google Gemini API, kredi kartı gerektirmeyen ücretsiz katman sunuyor; araç çağrısı (function calling), JSON şeması ile yapılandırılmış çıktı ve akış destekliyor; Türkçe yanıt kalitesi bu proje için yeterli. Model kimlikleri ve ücretsiz katman resmi belgelerden doğrulandı (ai.google.dev/gemini-api/docs/models, /pricing, /openai). Önerilen model `gemini-3.8-flash` (kararlı); model kimliği koda gömülü değil, `AI_MODEL` ile verilir.
+- **Ücretsiz katmanın bedeli:** Google'ın fiyat sayfasına göre ücretsiz katmanda gönderilen içerik Google ürünlerini geliştirmek için kullanılabilir. Asistan ve normalizasyon istekleri yalnızca katalog verisi ve kullanıcının yazdığı soruyu içerir, kişisel veri veya sipariş bilgisi gönderilmez. Gerçek kullanıcılı bir ortamda ücretli katmana geçilmeli.
+- **Uygulama:** `src/server/ai/openai-compatible.ts`, OpenAI Chat Completions biçimini konuşan genel bir adaptör (SDK yok, `fetch`). Gemini bunun `https://generativelanguage.googleapis.com/v1beta/openai` adresiyle kullanılan bir yapılandırması. İleride Groq/OpenRouter gibi OpenAI uyumlu bir sağlayıcı eklemek yalnızca yeni bir `AI_PROVIDER` değeri gerektirir.
+- **Araç çağrısı geçmişi:** Sağlayıcıya özel alanlar (Gemini 3'ün "thought signature" bilgisi) `ToolCall.providerData` içinde saklanır ve sonraki turda değiştirilmeden geri gönderilir.
+- **Düşünme düzeyi:** `reasoning_effort: "low"`. Gecikme ve token kullanımı azalır; asistanın işi araç sonuçlarını özetlemek.
+- **Hata yönetimi:** 408/429/5xx ve ağ hataları bir kez yeniden denenir (`AITransientError`), diğer 4xx kesin hatadır. Hata mesajları yanıt gövdesini içermez. Her hata kullanıcıya kural tabanlı yedek olarak yansır (ADR-023).
+- **Anahtar yoksa:** `AI_PROVIDER="gemini"` olup `AI_API_KEY` veya `AI_MODEL` boşsa uygulama AI kapalı çalışır (uyarı logu, değer içermez).
+- **Testler:** Entegrasyon ve E2E çalıştırıcıları `AI_PROVIDER=disabled` ile çalışır: sonuçlar deterministik kalır, kota harcanmaz. Gerçek sağlayıcı `npm run test:ai` (canlı duman testi, salt okunur) ile doğrulanır.

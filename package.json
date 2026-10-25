@@ -19,6 +19,7 @@
     "test:all": "npm run test && npm run test:integration",
     "test:e2e": "npm run build && playwright test",
     "test:e2e:only": "playwright test",
+    "test:ai": "vitest run tests/smoke",
     "test:watch": "vitest tests/unit",
     "eval:normalization": "tsx scripts/eval-normalization.ts",
     "check:secrets": "node scripts/check-build-secrets.mjs",

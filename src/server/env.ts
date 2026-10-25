@@ -23,10 +23,11 @@ const authEnvSchema = z.object({
   BETTER_AUTH_URL: z.url("BETTER_AUTH_URL geçerli bir URL olmalı").default("http://localhost:3000"),
 });
 
-// AI (ADR-012): every variable is optional. Only providers with an implemented adapter are accepted;
-// the default "disabled" keeps the app fully usable without a key. The key is read only here and
+// AI (ADR-012, ADR-026): every variable is optional. Only providers with an implemented adapter are
+// accepted; the default "disabled" keeps the app fully usable without a key, and a provider without
+// AI_API_KEY/AI_MODEL falls back to disabled (getAIProvider). The key is read only here and
 // never logged or sent to the client.
-export const AI_PROVIDERS = ["disabled"] as const;
+export const AI_PROVIDERS = ["disabled", "gemini"] as const;
 const aiEnvSchema = z.object({
   AI_PROVIDER: z.enum(AI_PROVIDERS, { error: "AI_PROVIDER desteklenmeyen bir değer" }).default("disabled"),
   AI_MODEL: z.string().trim().min(1).max(200).optional(),

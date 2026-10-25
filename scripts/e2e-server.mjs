@@ -30,7 +30,8 @@ if (rows.length > 0) {
 await client.end();
 console.log(`[e2e] ${dbName}: ${rows.length} tablo boşaltıldı, seed çalışıyor…`);
 
-const env = { ...process.env, DATABASE_URL: testUrl, BETTER_AUTH_URL: origin };
+// AI is off in E2E: the assistant runs in rule mode and no provider quota is used.
+const env = { ...process.env, DATABASE_URL: testUrl, BETTER_AUTH_URL: origin, AI_PROVIDER: "disabled" };
 const seed = spawnSync("npx", ["prisma", "db", "seed"], {
   stdio: "inherit",
   shell: true,

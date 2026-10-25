@@ -468,7 +468,7 @@ export async function getDictionaryStats(actor: Actor | null) {
   return { aliases, attributes };
 }
 
-const AI_NORMALIZE_SYSTEM = [
+export const AI_NORMALIZE_SYSTEM = [
   "You map one raw product attribute (Turkish or English) to a canonical attribute of an e-commerce",
   "catalog. Choose attributeKey ONLY from the allowed list; if none fits or the value is unclear,",
   "return null for attributeKey and value. Copy the value and unit as written — do not convert or",

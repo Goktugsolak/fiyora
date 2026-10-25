@@ -3,7 +3,8 @@ import "server-only";
 // Provider-independent AI interface (ADR-012). Adapters translate these shapes to a vendor API.
 // Nothing here trusts model output: callers validate every result with Zod (SECURITY.md S15).
 
-export type ToolCall = { id: string; name: string; input: unknown };
+/** `providerData` carries vendor fields that must be sent back unchanged (e.g. thought signatures). */
+export type ToolCall = { id: string; name: string; input: unknown; providerData?: unknown };
 
 export type AIMessage =
   | { role: "user"; content: string }

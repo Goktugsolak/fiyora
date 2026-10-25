@@ -22,6 +22,7 @@ if (!cmd) {
 const result = spawnSync(cmd, args, {
   stdio: "inherit",
   shell: true,
-  env: { ...process.env, DATABASE_URL: testUrl, NODE_ENV: "test" },
+  // AI is off in tests: results stay deterministic and no provider quota is used.
+  env: { ...process.env, DATABASE_URL: testUrl, NODE_ENV: "test", AI_PROVIDER: "disabled" },
 });
 process.exit(result.status ?? 1);

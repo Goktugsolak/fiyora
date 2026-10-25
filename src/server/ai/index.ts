@@ -1,10 +1,14 @@
 import "server-only";
 import { getAIEnv } from "@/server/env";
 import { AIUnavailableError } from "@/server/errors";
+import { OpenAICompatibleProvider } from "./openai-compatible";
 import { AITransientError, type AIProvider } from "./provider";
 
-// Provider selection (ADR-012). Only "disabled" exists until the user picks a provider and model
-// (Phase 8 prerequisite); no vendor, model id or key is assumed here.
+// Provider selection (ADR-012, ADR-026). "gemini" uses Google's OpenAI-compatible endpoint; the model
+// id and key always come from .env, nothing is assumed here. A provider without a key or model runs
+// as disabled so the app keeps working.
+
+const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
 
 export class DisabledAIProvider implements AIProvider {
   readonly id = "disabled";
@@ -24,13 +28,33 @@ export function setAIProviderForTests(provider: AIProvider | null): void {
   override = provider;
 }
 
-export function getAIProvider(): AIProvider {
-  if (override) return override;
+let configured: AIProvider | undefined;
+
+function createProvider(): AIProvider {
   const env = getAIEnv();
   switch (env.AI_PROVIDER) {
     case "disabled":
       return new DisabledAIProvider();
+    case "gemini":
+      if (!env.AI_API_KEY || !env.AI_MODEL) {
+        console.warn("[ai] AI_PROVIDER=gemini but AI_API_KEY or AI_MODEL is missing; AI is disabled.");
+        return new DisabledAIProvider();
+      }
+      return new OpenAICompatibleProvider({
+        id: "gemini",
+        baseUrl: GEMINI_BASE_URL,
+        apiKey: env.AI_API_KEY,
+        model: env.AI_MODEL,
+        // Lower thinking level: shorter latency and fewer tokens on the free tier.
+        reasoningEffort: "low",
+      });
   }
+}
+
+export function getAIProvider(): AIProvider {
+  if (override) return override;
+  configured ??= createProvider();
+  return configured;
 }
 
 export function isAIEnabled(): boolean {
