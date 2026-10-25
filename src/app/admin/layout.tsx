@@ -24,6 +24,7 @@ const ADMIN_CLIENT_NAMESPACES = [
   "admin",
   "priceHistory",
   "listing",
+  "orderStatuses",
 ] as const;
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {

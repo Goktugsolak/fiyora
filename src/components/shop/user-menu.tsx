@@ -9,6 +9,7 @@ import {
   HeartIcon,
   LogOutIcon,
   MapPinIcon,
+  PackageIcon,
   ShieldIcon,
   StoreIcon,
   UserIcon,
@@ -64,6 +65,12 @@ export function UserMenu({ name, email, isAdmin, isSeller }: UserMenuProps) {
           <Link href="/addresses">
             <MapPinIcon aria-hidden="true" />
             {t("addresses")}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/orders">
+            <PackageIcon aria-hidden="true" />
+            {t("orders")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

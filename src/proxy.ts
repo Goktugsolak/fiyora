@@ -18,6 +18,8 @@ export const config = {
     "/addresses/:path*",
     "/favorites/:path*",
     "/orders/:path*",
+    "/cart/:path*",
+    "/checkout/:path*",
     "/admin/:path*",
     "/seller/:path*",
   ],

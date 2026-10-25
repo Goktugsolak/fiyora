@@ -46,6 +46,8 @@ model User {
   priceChanges       PriceHistory[]
   inventoryMovements InventoryMovement[]
   favorites          Favorite[]
+  cart               Cart?
+  orders             Order[]
 
   @@index([role])
   @@index([sellerId])
@@ -366,6 +368,8 @@ model SellerListing {
 
   inventory    Inventory?
   priceHistory PriceHistory[]
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
 
   @@unique([sellerId, variantId])
   @@unique([sellerId, sellerSku])
@@ -394,6 +398,7 @@ enum InventoryMovementReason {
   SALE
   RETURN
   CORRECTION
+  ORDER_CANCELLED
 }
 
 // Append-only stock ledger.
@@ -407,9 +412,13 @@ model InventoryMovement {
   actorId       String?                 @map("actor_id")
   actor         User?                   @relation(fields: [actorId], references: [id], onDelete: Restrict)
   note          String?
+  // Set for SALE / ORDER_CANCELLED rows written by checkout and order cancellation.
+  orderId       String?                 @map("order_id")
+  order         Order?                  @relation(fields: [orderId], references: [id], onDelete: Restrict)
   createdAt     DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([inventoryId, createdAt])
+  @@index([orderId])
   @@map("inventory_movement")
 }
 
@@ -449,4 +458,117 @@ model Favorite {
   @@unique([userId, productId])
   @@index([productId])
   @@map("favorite")
+}
+
+// Phase 6: cart (ADR-010) and orders (ADR-007). Prices are never stored in the cart; orders keep
+// snapshots so later price or name changes do not alter past orders.
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique @map("user_id")
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  items     CartItem[]
+
+  @@map("cart")
+}
+
+model CartItem {
+  id        String        @id @default(cuid())
+  cartId    String        @map("cart_id")
+  cart      Cart          @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  listingId String        @map("listing_id")
+  listing   SellerListing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  // 1..99 (CHECK in migration).
+  quantity  Int
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([cartId, listingId])
+  @@index([listingId])
+  @@map("cart_item")
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PAYMENT_FAILED
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  orderNumber     String      @unique @map("order_number")
+  userId          String      @map("user_id")
+  user            User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status          OrderStatus @default(PENDING_PAYMENT)
+  idempotencyKey  String      @map("idempotency_key")
+  // Totals: CHECK >= 0 and total = subtotal + shipping_total (migration).
+  subtotal        Decimal     @db.Decimal(12, 2)
+  shippingTotal   Decimal     @map("shipping_total") @db.Decimal(12, 2)
+  total           Decimal     @db.Decimal(12, 2)
+  currency        String      @default("TRY") @db.Char(3)
+  // Address snapshot taken at checkout.
+  shippingAddress Json        @map("shipping_address")
+  placedAt        DateTime    @default(now()) @map("placed_at") @db.Timestamptz(3)
+  paidAt          DateTime?   @map("paid_at") @db.Timestamptz(3)
+  cancelledAt     DateTime?   @map("cancelled_at") @db.Timestamptz(3)
+  updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  items     OrderItem[]
+  payments  Payment[]
+  movements InventoryMovement[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, placedAt])
+  @@index([status, placedAt])
+  @@map("customer_order")
+}
+
+model OrderItem {
+  id          String         @id @default(cuid())
+  orderId     String         @map("order_id")
+  order       Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  listingId   String?        @map("listing_id")
+  listing     SellerListing? @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  // Snapshots at purchase time.
+  productName String         @map("product_name")
+  productSlug String         @map("product_slug")
+  variantName String         @map("variant_name")
+  brandName   String         @map("brand_name")
+  sellerName  String         @map("seller_name")
+  sku         String
+  unitPrice   Decimal        @map("unit_price") @db.Decimal(12, 2)
+  quantity    Int
+  // CHECK line_total = unit_price * quantity (migration).
+  lineTotal   Decimal        @map("line_total") @db.Decimal(12, 2)
+
+  @@index([orderId])
+  @@index([listingId])
+  @@map("order_item")
+}
+
+enum PaymentStatus {
+  SUCCESS
+  FAILED
+}
+
+// Simulated payment only; there are no card fields (SECURITY.md S19).
+model Payment {
+  id            String        @id @default(cuid())
+  orderId       String        @map("order_id")
+  order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status        PaymentStatus
+  amount        Decimal       @db.Decimal(12, 2)
+  currency      String        @default("TRY") @db.Char(3)
+  provider      String        @default("SIMULATED")
+  failureReason String?       @map("failure_reason")
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([orderId])
+  @@index([status, createdAt])
+  @@map("payment")
 }

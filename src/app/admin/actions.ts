@@ -5,6 +5,7 @@ import { getActor } from "@/server/auth/session";
 import { createBrand, updateBrand } from "@/server/services/brand";
 import { createCategory, deleteCategory, updateCategory } from "@/server/services/category";
 import { createListing, setListingStatus } from "@/server/services/listing";
+import { changeOrderStatus } from "@/server/services/order";
 import {
   addProductImage,
   createProduct,
@@ -103,4 +104,8 @@ export async function createListingAction(sellerId: string, values: unknown) {
 
 export async function setListingStatusAction(listingId: string, status: unknown) {
   return run("listing.status", async () => setListingStatus(await getActor(), id(listingId), { status }));
+}
+
+export async function changeOrderStatusAction(orderId: string, values: unknown) {
+  return run("order.status", async () => changeOrderStatus(await getActor(), id(orderId), values));
 }

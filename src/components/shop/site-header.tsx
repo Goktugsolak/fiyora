@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Logo } from "@/components/brand/logo";
 import { CategoryRibbon } from "@/components/shop/category-ribbon";
 import { SearchBar } from "@/components/shop/search-bar";
-import { UserNav, UserNavSkeleton } from "@/components/shop/user-nav";
+import { CartNav, UserNav, UserNavSkeleton } from "@/components/shop/user-nav";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listTopLevelCategories, type CategorySummary } from "@/server/services/catalog";
@@ -32,6 +32,9 @@ export function SiteHeader() {
           </Suspense>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <Suspense fallback={<Skeleton className="h-7 w-10 rounded-md sm:w-24" />}>
+            <CartNav />
+          </Suspense>
           <Suspense fallback={<UserNavSkeleton />}>
             <UserNav />
           </Suspense>

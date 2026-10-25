@@ -54,7 +54,7 @@ Modeller: Product, ProductVariant, ProductImage, Attribute, CategoryAttribute, P
 search_vector + trigger migration. `searchService`. `/`, `/categories/[slug]`, `/search`, `/products/[slug]` (teklif tablosu, fiyat geçmişi grafiği, "yeterli veri yok" durumu), `/favorites`, `/compare`. Özellik filtreleri (CategoryAttribute.isFilterable). Responsive kontrolü.
 **Testler:** Türkçe normalizasyon (`şarj`/`sarj`, `İ`/`i`), filtre doğruluğu, sonuç olmadığında boş durum, karşılaştırmada eksik özelliğin "—" olarak gösterilmesi.
 
-## Faz 6 — Sepet, checkout, sipariş
+## Faz 6 — Sepet, checkout, sipariş ✅ (2026-10-25, rapor: phases/PHASE_06.md)
 Cart, CartItem, Order, OrderItem, Payment. `cartService`, `checkoutService` (ADR-007), `orderService`. `/cart`, `/checkout` (adres seçimi + demo ödeme seçimi), `/orders`, `/orders/[id]`, `/admin/orders` (durum güncelleme).
 **Testler:** sunucu tarafı toplam hesabı, pasif teklifin reddi, stok yetersizliği, başarısız ödemede stoğun değişmemesi, idempotency, paralel son stok, snapshot'ın fiyat değişiminden etkilenmemesi, başka kullanıcının siparişinin 404 dönmesi.
 

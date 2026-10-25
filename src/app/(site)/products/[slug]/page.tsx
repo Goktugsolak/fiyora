@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ChevronRightIcon, ShieldCheckIcon, StoreIcon } from "lucide-react";
 import { PriceHistoryChart } from "@/components/charts/price-history-chart";
+import { AddToCartButton } from "@/components/shop/cart-actions";
 import { CompareButton, FavoriteButton } from "@/components/shop/product-actions";
 import { ProductImage } from "@/components/shop/product-image";
 import { Badge } from "@/components/ui/badge";
@@ -173,7 +174,12 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
         </div>
       </div>
 
-      {variant ? <OffersSection variant={variant} /> : null}
+      {variant ? (
+        <OffersSection
+          variant={variant}
+          loginHref={actor ? undefined : `/login?next=${encodeURIComponent(`${path}?v=${variant.sku}`)}`}
+        />
+      ) : null}
 
       <div className="mt-10 grid gap-8 lg:grid-cols-2">
         <section aria-labelledby="specs">
@@ -216,7 +222,7 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
   );
 }
 
-async function OffersSection({ variant }: { variant: ProductVariantDetail }) {
+async function OffersSection({ variant, loginHref }: { variant: ProductVariantDetail; loginHref?: string }) {
   const t = await getTranslations("shop.product");
   return (
     <section aria-labelledby="offers" className="mt-10">
@@ -234,6 +240,9 @@ async function OffersSection({ variant }: { variant: ProductVariantDetail }) {
                 <TableHead>{t("seller")}</TableHead>
                 <TableHead className="text-right">{t("price")}</TableHead>
                 <TableHead>{t("stock")}</TableHead>
+                <TableHead>
+                  <span className="sr-only">{t("buy")}</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -258,6 +267,9 @@ async function OffersSection({ variant }: { variant: ProductVariantDetail }) {
                     ) : (
                       <Badge variant="success">{t("inStock")}</Badge>
                     )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <AddToCartButton listingId={o.listingId} inStock={o.quantity > 0} loginHref={loginHref} />
                   </TableCell>
                 </TableRow>
               ))}

@@ -226,3 +226,17 @@ Karar: Arama anahtarı her iki tarafta `lower(unaccent(x))` (SQL `search_fold()`
 Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound()` çağırıyor. Akış başlamış olduğu için yanıt HTTP 200 kalıyor, Next.js sayfaya `<meta name="robots" content="noindex">` ekliyor ve `(site)/not-found.tsx` arayüzünü gösteriyor (canlı testte doğrulandı). Gerçek 404 gerekirse seçenekler: build'de DB erişimini kabul edip `generateStaticParams` eklemek ya da `proxy.ts`'te varlık kontrolü yapmak.
 
 **3. Arama sayfaları JavaScript gerektirir.** Filtreler GET formu (durum URL'de, her değer sunucuda Zod ile doğrulanıyor), ancak sayfa içeriği akışla geldiği için JS kapalıyken Suspense içeriği görünmüyor. "JS'siz çalışır" hedeflenmedi.
+
+---
+
+## ADR-021 — Sipariş ayrıntıları: durum makinesi, sipariş numarası, kargo ve ödeme kayıtları
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi · ADR-007 ve ADR-010'u ayrıntılandırır.
+
+- **Durum makinesi:** `PAID → PREPARING → SHIPPED → DELIVERED`. `PAID` ve `PREPARING` iptal edilebilir (`CANCELLED`). `PAYMENT_FAILED`, `DELIVERED` ve `CANCELLED` son durumlardır. Kargodaki sipariş iptal edilemez (iade akışı kapsam dışı). Geçişler `ORDER_TRANSITIONS` tablosunda (`src/validators/order.ts`), servis satırı `FOR UPDATE` ile kilitleyip yeniden kontrol eder. `PENDING_PAYMENT` yalnızca checkout transaction'ı içinde ara durumdur, dışarıdan görünmez.
+- **İptal stoğu geri ekler:** Aynı transaction'da her kalem için `ORDER_CANCELLED` stok hareketi yazılır ve hareket `order_id` ile siparişe bağlanır. Satış (`SALE`) hareketleri de siparişe bağlıdır, böylece stok defteri siparişten izlenebilir.
+- **Sipariş numarası:** `SM-YYYYMMDD-000123`. Tarih İstanbul saatine göre, numara bir PostgreSQL sequence'inden gelir. Sequence değerleri geri alınan transaction'larda da tüketildiği için numaralarda boşluk olabilir, numara asla tekrar kullanılmaz.
+- **Kargo:** Taşıyıcı entegrasyonu olmadığı için `shipping_total = 0.00` ve arayüzde "Demo: hesaplanmıyor" yazar. `total = subtotal + shipping_total` DB CHECK'i ile korunur, ileride kargo ücreti eklemek şema değişikliği gerektirmez.
+- **Ödeme kayıtları append-only:** `payment` tablosunda `price_history` ile aynı `forbid_row_mutation()` trigger'ı var. `provider = 'SIMULATED'` CHECK'i ile sabit, kart alanı yok (SECURITY.md S19).
+- **Sepet ve oturum (ADR-010 sapması):** Oturumsuz kullanıcının "Sepete ekle" düğmesi `/login?next=<ürün sayfası>` bağlantısıdır. Girişten sonra kullanıcı ürün sayfasına döner ama ekleme otomatik yapılmaz, tekrar tıklaması gerekir. Gerekçe: bekleyen bir eylemi URL'de taşımak, girişten sonra kullanıcının görmediği bir yazma işlemi yapmak demek.
+- **Sepet satırı fiyat tutmaz:** Her okuma güncel teklif fiyatını birleştirir. Satın alınamayan satırlar (`UNAVAILABLE`, `OUT_OF_STOCK`, `INSUFFICIENT_STOCK`) işaretlenir ve ara toplama girmez. Checkout bu satırlardan biri varsa reddedilir.

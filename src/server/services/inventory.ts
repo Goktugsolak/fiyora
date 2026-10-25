@@ -15,6 +15,8 @@ export type StockChange = {
   reason: InventoryMovementReason;
   actorId: string | null;
   note?: string | null;
+  /** Set by checkout (SALE) and order cancellation (ORDER_CANCELLED). */
+  orderId?: string | null;
 };
 
 /**
@@ -49,6 +51,7 @@ export async function applyStockChange(tx: Prisma.TransactionClient, change: Sto
       reason: change.reason,
       actorId: change.actorId,
       note: change.note ?? null,
+      orderId: change.orderId ?? null,
     },
   });
   return { quantity: row.quantity };

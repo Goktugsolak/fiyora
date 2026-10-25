@@ -2,7 +2,7 @@ import { z } from "zod";
 import { priceText } from "./catalog";
 import { optionalTrimmed } from "./common";
 
-// Reasons a person may choose. SALE is written only by checkout (Phase 6), INITIAL only on creation.
+// Reasons a person may choose. SALE / ORDER_CANCELLED are written only by orders, INITIAL only on creation.
 export const MANUAL_STOCK_REASONS = ["RESTOCK", "MANUAL_ADJUSTMENT", "CORRECTION", "RETURN"] as const;
 export type ManualStockReason = (typeof MANUAL_STOCK_REASONS)[number];
 
