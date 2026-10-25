@@ -305,3 +305,11 @@ Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound
 - **Hata yönetimi:** 408/429/5xx ve ağ hataları bir kez yeniden denenir (`AITransientError`), diğer 4xx kesin hatadır. Hata mesajları yanıt gövdesini içermez. Her hata kullanıcıya kural tabanlı yedek olarak yansır (ADR-023).
 - **Anahtar yoksa:** `AI_PROVIDER="gemini"` olup `AI_API_KEY` veya `AI_MODEL` boşsa uygulama AI kapalı çalışır (uyarı logu, değer içermez).
 - **Testler:** Entegrasyon ve E2E çalıştırıcıları `AI_PROVIDER=disabled` ile çalışır: sonuçlar deterministik kalır, kota harcanmaz. Gerçek sağlayıcı `npm run test:ai` (canlı duman testi, salt okunur) ile doğrulanır.
+
+## ADR-027 — Koyu tema
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi
+
+- `next-themes` (`attribute="class"`, `defaultTheme="system"`): ilk ziyarette işletim sistemi ayarı izlenir, seçim `localStorage`'da tutulur. Koyu renkler `globals.css` içindeki `.dark` token'larıdır; bileşenler yalnızca token kullandığı için ayrı bir stil gerekmedi.
+- Tema düğmesi mağaza, giriş ve yönetim başlıklarında. Simge `dark:` varyantıyla seçilir, sunucu ve istemci çıktısı aynı kalır (hidrasyon uyumsuzluğu yok). next-themes'in satır içi betiği mevcut CSP ile uyumlu (`script-src 'unsafe-inline'`, ADR-025).
+- Doğrulama: E2E'de 9 sayfada koyu temada axe-core WCAG 2.1 AA (kontrast dahil) taraması ve düğmenin geçiş/kalıcılık testi.

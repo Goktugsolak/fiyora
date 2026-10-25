@@ -7,6 +7,7 @@ import { SearchBar } from "@/components/shop/search-bar";
 import { CartNav, UserNav, UserNavSkeleton } from "@/components/shop/user-nav";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { listTopLevelCategories, type CategorySummary } from "@/server/services/catalog";
 
 export function SiteHeader() {
@@ -32,6 +33,7 @@ export function SiteHeader() {
           </Suspense>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
           <Suspense fallback={<Skeleton className="h-7 w-10 rounded-md sm:w-24" />}>
             <CartNav />
           </Suspense>

@@ -29,8 +29,13 @@ async function scan(page: Page, path: string) {
   };
 }
 
-async function scanAll(browser: Browser, role: "admin" | "customer" | null, paths: string[]) {
-  const ctx = await browser.newContext(role ? { storageState: storage(role) } : {});
+async function scanAll(
+  browser: Browser,
+  role: "admin" | "customer" | null,
+  paths: string[],
+  colorScheme: "light" | "dark" = "light",
+) {
+  const ctx = await browser.newContext({ colorScheme, ...(role ? { storageState: storage(role) } : {}) });
   const page = await ctx.newPage();
   const report: Record<string, Awaited<ReturnType<typeof scan>>> = {};
   for (const path of paths) report[path] = await scan(page, path);
@@ -76,6 +81,38 @@ test("erişilebilirlik: yönetim sayfaları", async ({ browser }) => {
       "/admin/audit-logs",
     ]),
   );
+});
+
+// Dark theme follows the OS setting (next-themes defaultTheme "system"); same axe rules, incl. contrast.
+test("erişilebilirlik: koyu tema", async ({ browser }) => {
+  const offer = await findOffer(5, 5);
+  const visitor = await scanAll(
+    browser,
+    null,
+    ["/", `/products/${offer.slug}`, "/login", "/assistant"],
+    "dark",
+  );
+  const customer = await scanAll(browser, "customer", ["/cart", "/orders"], "dark");
+  const admin = await scanAll(browser, "admin", ["/admin", "/admin/reports", "/admin/users"], "dark");
+  expectClean({ ...visitor, ...customer, ...admin });
+});
+
+test("tema düğmesi: açık ↔ koyu geçiş yapar ve seçim yenilemede korunur", async ({ browser }) => {
+  const ctx = await browser.newContext({ colorScheme: "light" });
+  const page = await ctx.newPage();
+  await page.goto("/", { waitUntil: "networkidle" });
+  const html = page.locator("html");
+  await expect(html).not.toHaveClass(/\bdark\b/);
+  const toggle = page.getByRole("button", { name: "Açık / koyu tema" });
+  await toggle.click();
+  await expect(html).toHaveClass(/\bdark\b/);
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(html).toHaveClass(/\bdark\b/);
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(bg);
+  await page.getByRole("button", { name: "Açık / koyu tema" }).click();
+  await expect(html).not.toHaveClass(/\bdark\b/);
+  await ctx.close();
 });
 
 test("klavye: içeriğe geç bağlantısı, arama ve giriş formu klavyeyle kullanılabilir", async ({ page }) => {

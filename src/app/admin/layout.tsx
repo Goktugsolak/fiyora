@@ -7,6 +7,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import { AdminSidebar, AdminSidebarFallback } from "@/components/admin/admin-sidebar";
 import { Logo } from "@/components/brand/logo";
 import { UserNav, UserNavSkeleton } from "@/components/shop/user-nav";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin");
@@ -56,9 +57,12 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
               <ArrowLeftIcon className="size-4" aria-hidden="true" />
               {t("backToStore")}
             </Link>
-            <Suspense fallback={<UserNavSkeleton />}>
-              <UserNav />
-            </Suspense>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <Suspense fallback={<UserNavSkeleton />}>
+                <UserNav />
+              </Suspense>
+            </div>
           </header>
           <main id="main" className="flex-1 px-4 py-8 sm:px-6">
             {/* Each page owns its <Suspense> boundary and admin check (see components/admin/admin-view). */}

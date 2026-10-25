@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import { SkipLink } from "@/components/ui/skip-link";
 import { Toaster } from "@/components/ui/sonner";
 import { defaultLocale } from "@/i18n/config";
@@ -49,13 +50,20 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const clientMessages = Object.fromEntries(CLIENT_NAMESPACES.map((ns) => [ns, all[ns]]));
 
   return (
-    <html lang={defaultLocale} className={`${sans.variable} ${mono.variable} h-full antialiased`}>
+    // next-themes sets the theme class on <html> before hydration (suppressHydrationWarning).
+    <html
+      lang={defaultLocale}
+      className={`${sans.variable} ${mono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-full flex-col">
-        <SkipLink />
-        <NextIntlClientProvider messages={clientMessages}>
-          {children}
-          <Toaster />
-        </NextIntlClientProvider>
+        <ThemeProvider>
+          <SkipLink />
+          <NextIntlClientProvider messages={clientMessages}>
+            {children}
+            <Toaster />
+          </NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
