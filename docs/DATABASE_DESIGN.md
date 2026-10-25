@@ -65,7 +65,7 @@ Faz 2'de uygulanan ek kısıtlar: `email = lower(email)` CHECK'i ve varsayılan 
 
 **Category**: `name`, `slug` unique, `parentId?` (self FK, Restrict), `sortOrder`, `isActive`.
 **Brand**: `name` unique, `slug` unique, `isActive`.
-**Product**: `name`, `slug` unique, `description` (text), `categoryId` FK, `brandId` FK, `status` enum `DRAFT | PUBLISHED | ARCHIVED`, `warrantyMonths Int?`, `searchVector` (tsvector, `Unsupported`, trigger ile güncellenir). İndeks: `(categoryId, status)`, `(brandId)`, GIN(`searchVector`), GIN trigram(`name`).
+**Product**: `name`, `slug` unique, `description` (text), `categoryId` FK, `brandId` FK, `status` enum `DRAFT | PUBLISHED | ARCHIVED`, `warrantyMonths Int?`, `searchText` (katlanmış metin) ve `searchVector` (tsvector, `Unsupported`); ikisi de trigger ile güncellenir (ADR-020). İndeks: `(categoryId, status)`, `(brandId)`, GIN(`search_vector`), GIN trigram(`search_text`).
 **ProductVariant**: `productId` FK (Cascade yalnızca DRAFT ürünler için, servis kuralı. Teklifi olan varyant silinemez, Restrict), `sku` unique, `name` (ör. "16 GB / 512 GB · Gri"), `isDefault`, `isActive`.
 **ProductImage**: `productId`, `url`, `alt`, `sortOrder`, `isPlaceholder Boolean`.
 
@@ -123,7 +123,9 @@ Faz 2'de uygulanan ek kısıtlar: `email = lower(email)` CHECK'i ve varsayılan 
 | changedById | User FK? |
 | changedAt | timestamptz default now(), indeks `(listingId, changedAt)` |
 
-Ürün düzeyinde grafik için o ürünün tüm tekliflerinin kayıtları birleştirilir veya gün bazında en düşük aktif fiyat sorgulanır. Bu sorgu Faz 4'te tasarlanacak.
+**Ürün grafiği (Faz 4, `priceHistoryService.getProductPriceHistory` + `src/lib/price-series.ts`):** Her aktif varyant için, o varyantın şu an `ACTIVE` olan tekliflerinin `PriceHistory` kayıtları okunur. Son 365 günün kayıtlarına, pencere açıldığında yürürlükte olan fiyatı vermek için her teklifin pencere öncesindeki son kaydı eklenir. Bu kayıtlardan "en düşük teklif fiyatı" basamak serisi üretilir: her teklifin fiyatı bir sonraki kaydına kadar geçerli sayılır ve yalnızca minimum değiştiğinde nokta eklenir. Ara değer üretilmez (interpolasyon yok). Fiyatlar Decimal metin olarak taşınır.
+
+**Bilinen basitleştirme:** Teklif durum değişiklikleri (ACTIVE → PAUSED/ARCHIVED) tarihlenmiyor. Bu yüzden duraklatılan bir teklif geçmiş seriden de tamamen çıkar ve grafik "bugün aktif olan tekliflerin geçmişini" gösterir. Tam doğruluk gerekirse durum geçmişi tablosu eklenmelidir.
 
 ## 5. Sepet, sipariş, ödeme
 

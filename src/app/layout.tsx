@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
+import { SkipLink } from "@/components/ui/skip-link";
 import { Toaster } from "@/components/ui/sonner";
 import { defaultLocale } from "@/i18n/config";
 import "./globals.css";
@@ -28,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // Namespaces used by client components serialized to the browser;
 // everything else stays in server components.
 const CLIENT_NAMESPACES = [
-  "home",
+  "shop",
   "brand",
   "demo",
   "nav",
@@ -40,6 +41,7 @@ const CLIENT_NAMESPACES = [
   "priceHistory",
   "listing",
   "sellerPanel",
+  "assistant",
 ] as const;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -49,6 +51,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={defaultLocale} className={`${sans.variable} ${mono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <SkipLink />
         <NextIntlClientProvider messages={clientMessages}>
           {children}
           <Toaster />

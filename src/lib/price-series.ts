@@ -41,7 +41,11 @@ export function buildLowestPriceSeries(rows: readonly PriceRow[]): PricePoint[] 
  * Restricts a series to [now - days, now]. The price in force at the window start (the last point
  * before it) is carried to the start so the line begins with the real value at that moment.
  */
-export function sliceSeries(points: readonly PricePoint[], days: number, now: Date = new Date()): PricePoint[] {
+export function sliceSeries(
+  points: readonly PricePoint[],
+  days: number,
+  now: Date = new Date(),
+): PricePoint[] {
   const start = now.getTime() - days * 86_400_000;
   const before = points.filter((p) => ms(p.at) < start).at(-1);
   const inside = points.filter((p) => ms(p.at) >= start);

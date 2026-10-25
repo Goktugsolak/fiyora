@@ -205,3 +205,89 @@ Birim sistemi: Depolama ve RAM için kanonik birim GB'tır. Dönüşüm kurallar
 **Karar:** Her admin sayfası senkron bir kabuk (başlık, statik metin) ve kendi `<Suspense>` sınırı içinde async bir içerik bileşeni şeklinde yazılıyor. İçerik bileşeni önce `getAdminViewer(path)` çağırıyor. Bu fonksiyon oturumsuz kullanıcıyı `/login`'e yönlendiriyor, admin olmayan kullanıcı için tek bir `access.denied` audit kaydı yazıp `null` dönüyor. `null` dönünce sayfa hiçbir servis çağırmadan `<AdminAccessDenied />` gösteriyor. `searchParams`/`params` promise olarak içerik bileşenine geçiriliyor ve Suspense içinde çözülüyor. Servislerdeki `requireAdmin` asıl güvenlik sınırı olarak kalıyor.
 
 **Sonuç:** Canlı testte log'da uyarı kalmadı. Reddedilen istek başına tek audit kaydı yazılıyor. **Sınırlama:** Yanıt akışla gönderildiği için sayfa içindeki "bulunamadı" durumları HTTP 200 ile dönüyor (gövdede açık "Ürün bulunamadı" mesajı var). Gerçek 404 gerektiren herkese açık sayfalarda (Faz 5) kayıt varlığı Suspense'ten önce kontrol edilecek.
+
+---
+
+## ADR-020 — Arama ayrıntıları ve herkese açık sayfalarda "bulunamadı" davranışı
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi · ADR-013'ü ayrıntılandırır, ADR-019'daki bir beklentiyi değiştirir.
+
+**1. FTS yapılandırması: `turkish` yerine `simple` + katlama.** PostgreSQL 18.6 / `tr-TR` üzerinde denendi:
+- `to_tsvector('turkish', 'İPHONE Kılıfı')` → `'İphone'`: kök bulucu Türkçe büyük/küçük harf dönüşümü yapmıyor.
+- Aksanı kaldırılmış metinde kök bulucu tutarsız: `iphone` → `ipho`, `kulakligi` köklenmiyor.
+- Kullanıcı aksansız yazdığında (`sarj`) `turkish` sözlüğü aksanlı belgeyle (`şarj`) eşleşmiyor.
+
+Karar: Arama anahtarı her iki tarafta `lower(unaccent(x))` (SQL `search_fold()`, uygulamada `normalizeSearchText()`). Belge `to_tsvector('simple', …)` ile ağırlıklandırılıyor (ad A, marka/kategori B, varyant adı + özellik değerleri C, açıklama D). Sorgu her kelime için önek eşleşmesi (`16:* & gb:*`). Çoğul/ek ve yazım hatası toleransı `pg_trgm` `word_similarity ≥ 0.5` ile (4 karakterden kısa sorgularda kapalı, çünkü fazla eşleşiyor). Kök bulma yok, bu bilinçli bir takas: öngörülebilir ve testle sabitlenebilir sonuç.
+
+`product.search_text` ve `product.search_vector` uygulama tarafından yazılmaz, trigger'larla güncellenir (ürün, varyant, özellik değeri, marka adı, kategori adı değişimleri). `unaccent()` STABLE olduğu için generated column kullanılamadı.
+
+**2. Herkese açık detay sayfalarında HTTP durum kodu.** ADR-019, gerçek 404 için kayıt varlığının Suspense'ten önce kontrol edileceğini öngörüyordu. Next.js 16 + Cache Components'ta dinamik bir segmentte `params`'a Suspense dışında erişmek, build sırasında en az bir değer döndüren `generateStaticParams` gerektiriyor. Bu da build'in veritabanına bağlanması demek ve "`next build` `.env` olmadan çalışır" kuralını bozuyor.
+
+Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound()` çağırıyor. Akış başlamış olduğu için yanıt HTTP 200 kalıyor, Next.js sayfaya `<meta name="robots" content="noindex">` ekliyor ve `(site)/not-found.tsx` arayüzünü gösteriyor (canlı testte doğrulandı). Gerçek 404 gerekirse seçenekler: build'de DB erişimini kabul edip `generateStaticParams` eklemek ya da `proxy.ts`'te varlık kontrolü yapmak.
+
+**3. Arama sayfaları JavaScript gerektirir.** Filtreler GET formu (durum URL'de, her değer sunucuda Zod ile doğrulanıyor), ancak sayfa içeriği akışla geldiği için JS kapalıyken Suspense içeriği görünmüyor. "JS'siz çalışır" hedeflenmedi.
+
+---
+
+## ADR-021 — Sipariş ayrıntıları: durum makinesi, sipariş numarası, kargo ve ödeme kayıtları
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi · ADR-007 ve ADR-010'u ayrıntılandırır.
+
+- **Durum makinesi:** `PAID → PREPARING → SHIPPED → DELIVERED`. `PAID` ve `PREPARING` iptal edilebilir (`CANCELLED`). `PAYMENT_FAILED`, `DELIVERED` ve `CANCELLED` son durumlardır. Kargodaki sipariş iptal edilemez (iade akışı kapsam dışı). Geçişler `ORDER_TRANSITIONS` tablosunda (`src/validators/order.ts`), servis satırı `FOR UPDATE` ile kilitleyip yeniden kontrol eder. `PENDING_PAYMENT` yalnızca checkout transaction'ı içinde ara durumdur, dışarıdan görünmez.
+- **İptal stoğu geri ekler:** Aynı transaction'da her kalem için `ORDER_CANCELLED` stok hareketi yazılır ve hareket `order_id` ile siparişe bağlanır. Satış (`SALE`) hareketleri de siparişe bağlıdır, böylece stok defteri siparişten izlenebilir.
+- **Sipariş numarası:** `SM-YYYYMMDD-000123`. Tarih İstanbul saatine göre, numara bir PostgreSQL sequence'inden gelir. Sequence değerleri geri alınan transaction'larda da tüketildiği için numaralarda boşluk olabilir, numara asla tekrar kullanılmaz.
+- **Kargo:** Taşıyıcı entegrasyonu olmadığı için `shipping_total = 0.00` ve arayüzde "Demo: hesaplanmıyor" yazar. `total = subtotal + shipping_total` DB CHECK'i ile korunur, ileride kargo ücreti eklemek şema değişikliği gerektirmez.
+- **Ödeme kayıtları append-only:** `payment` tablosunda `price_history` ile aynı `forbid_row_mutation()` trigger'ı var. `provider = 'SIMULATED'` CHECK'i ile sabit, kart alanı yok (SECURITY.md S19).
+- **Sepet ve oturum (ADR-010 sapması):** Oturumsuz kullanıcının "Sepete ekle" düğmesi `/login?next=<ürün sayfası>` bağlantısıdır. Girişten sonra kullanıcı ürün sayfasına döner ama ekleme otomatik yapılmaz, tekrar tıklaması gerekir. Gerekçe: bekleyen bir eylemi URL'de taşımak, girişten sonra kullanıcının görmediği bir yazma işlemi yapmak demek.
+- **Sepet satırı fiyat tutmaz:** Her okuma güncel teklif fiyatını birleştirir. Satın alınamayan satırlar (`UNAVAILABLE`, `OUT_OF_STOCK`, `INSUFFICIENT_STOCK`) işaretlenir ve ara toplama girmez. Checkout bu satırlardan biri varsa reddedilir.
+
+---
+
+## ADR-022 — Normalizasyon motorunun ayrıntıları
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi · ADR-011'i ayrıntılandırır.
+
+- **Saf modül:** `src/server/normalization/` G/Ç yapmaz ve `server-only` içermez. Sözlüğü parametre olarak alır. Böylece aynı kod servis katmanında (sözlük veritabanından), seed'de ve `npm run eval:normalization` betiğinde (sözlük seed tanımlarından) çalışır.
+- **Üç sonuç türü:** `accepted` (güven ≥ 0,90 ve gerekçe yok → `AUTO_ACCEPTED`, ürüne yazılır), `review` (önerilen bir değer var ama yönetici onayı gerekir → `NEEDS_REVIEW`), `rejected` (güvenli bir yorum yok, **hiçbir değer önerilmez** → yine `NEEDS_REVIEW`, yönetici düzeltir veya reddeder). Böylece "bilinmeyen girdide sessiz yanlış dönüşüm yok" hedefi yapısal olarak korunur.
+- **Belirsizlikler tahmin edilmez:** `1.000` / `1,000` (binlik mi ondalık mı), birden fazla sayı (`8 GB + 8 GB`, `16-32 GB`), birimsiz depolama değeri (`1` → 1 GB mı 1 TB mı), yalnızca birimden çıkarılan özellik (`15,6 inç` → ekran boyutu) incelemeye gider ya da reddedilir. RAM için birimsiz değer GB kabul edilir (olası aralık 1–512).
+- **Birim sistemleri açık tablolarla:** RAM ikili (1024), depolama ondalık (1000), uzunluk inç (cm/2,54), kütle kg, frekans Hz, güç W, hacim ml. Başka sistemin birimi (`16 kg` RAM için) reddedilir. Her özellik için olası aralık ve hassasiyet tanımlıdır (`NUMBER_RULES`); aralık dışı değerler incelemeye gider.
+- **Kategori bağlamı:** Özellik, kategorinin `CategoryAttribute` sözlüğünde yoksa reddedilir. Eş anlamlılar kategoriye özel olabilir (`attribute_alias.category_id`): "Bellek" dizüstünde RAM'dir, telefonda depolama için de kullanıldığından orada tanımsızdır ve incelemeye gider.
+- **Kayıtlar:** Ham girdi (`raw_attribute_input`) trigger ile korunur, yalnızca varyant/kategori bağlantısı silme sırasında NULL olabilir. Her deneme ayrı bir `normalization_result` satırıdır. Düzeltme, orijinal sonucu `REJECTED` yapıp aynı ham girdiye yeni bir `MANUAL` / `APPROVED` sonuç ekler. `product_attribute_value.normalization_result_id` değerin hangi sonuçtan geldiğini gösterir; değer elle değiştirilirse bağlantı kalkar.
+- **Ölçüm:** `tests/fixtures/normalization-dataset.json` (150 örnek: 101 kabul, 12 inceleme, 37 ret). Birim testi ve `npm run eval:normalization` %95 hedefini ve sıfır sessiz yanlış kabulü kontrol eder. **Sınırlama:** Veri kümesini motoru yazan kişi hazırladı; motorun kurallarıyla aynı varsayımları paylaşır. Gerçek satıcı verisiyle başarı oranı daha düşük olabilir.
+- **LLM (Faz 8):** Kuralların `rejected` / `review` bıraktığı girdiler için yalnızca sözlükteki anahtarları önerebilen, Zod ile doğrulanan bir AI adımı eklenecek. AI sonucu da hiçbir zaman otomatik kabul edilmez.
+
+---
+
+## ADR-023 — AI katmanı: sağlayıcı seçilene kadar kapalı, kural tabanlı yedek
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi · ADR-012'yi ayrıntılandırır.
+
+- **Sağlayıcı henüz seçilmedi.** `AI_PROVIDER` yalnızca `disabled` değerini kabul ediyor (varsayılan). Adaptörü yazılmamış bir sağlayıcı adı ortam doğrulamasında reddedilir. Sağlayıcı, model ve anahtar kullanıcı tarafından seçilince `src/server/ai/` altına bir adaptör eklenecek ve `AI_PROVIDERS` listesine yazılacak. Kodda hiçbir sağlayıcı, model kimliği veya anahtar varsayılmadı.
+- **Arayüz:** `AIProvider.generateStructured` (yapılandırılmış çıktı, JSON şeması ile) ve `AIProvider.chat` (araç çağrılı tur, isteğe bağlı metin akışı geri çağrısı). `callAI` zaman aşımı (`AI_TIMEOUT_MS`, varsayılan 20 sn), geçici hatalarda bir yeniden deneme ve tüm hataları `AIUnavailableError`'a eşleme yapar; loglara istek içeriği yazılmaz.
+- **Çıktı her zaman doğrulanır:** Doğal dil araması için Zod şeması + kategori/marka varlığı + kategori sözlüğündeki özellik anahtarları + değerlerin normalizasyon motorundan geçmesi. Sözlük dışı anahtarlar düşürülür ve raporlanır. Normalizasyon önerisinde model yalnızca sözlükteki bir anahtarı önerebilir, değer kural motorundan geçmek zorundadır, güven 0,89 ile sınırlanır (asla otomatik kabul edilmez) ve ham yanıt denetim için saklanır.
+- **AI kapalıyken:** `parseShoppingQuery` kural tabanlı okuyucu, sorgudaki kategori, marka, fiyat aralığı, sıralama ve teknik özellikleri (normalizasyon motoruyla) filtrelere çevirir. Asistan bu modda serbest sohbet yapmaz; tanıdığı filtreleri ve eşleşen ürünleri gösterir, arayüz modu açıkça belirtir. Arama sayfası serbest metin sorgularında "şu filtrelere çevirebiliriz" önerisi gösterir ama sonuçları sessizce değiştirmez.
+- **Asistan:** `/api/assistant` NDJSON akışı (mod, metin parçaları, anlaşılan filtreler, ürün kartları, bilgilendirme anahtarları). En fazla 4 araç turu; araçlar salt okunur ve yalnızca yayındaki katalog (`search_products`, `get_product_details`, `compare_products`, `get_price_history`, `get_stock_status`). Ürün kartları araç sonuçlarından çizilir. Konuşma saklanmaz. Hata veya zaman aşımında kural tabanlı yanıta düşülür.
+- **Oran sınırı:** Bellek içi token bucket, dakikada 10 istek (oturum açmış kullanıcı başına, değilse istemci adresi başına). Tek süreçli yerel MVP için yeterli; birden fazla süreçte paylaşılan bir depo gerekir.
+- **Anahtar sızıntısı kontrolü:** `npm run check:secrets` build çıktısında (`.next/static`, `.next/server`) gizli değişkenlerin değerlerini ve yaygın anahtar biçimlerini arar, değerleri hiçbir zaman yazdırmaz.
+
+## ADR-024 — Rapor tanımları, zaman dilimi ve CSV dışa aktarma
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi
+
+- **Ciro:** Durumu `PAID`, `PREPARING`, `SHIPPED` veya `DELIVERED` olan siparişlerin `total` toplamı. İptal edilen ve ödemesi başarısız olan siparişler ciroya girmez, durum tablosunda ayrı gösterilir. Ortalama sepet = ciro / ödenmiş sipariş sayısı. Tüm para değerleri `numeric` → metin / `Decimal` olarak taşınır, `number` ile toplanmaz.
+- **Gün sınırları:** Tarih aralığı İstanbul takvim günleridir (`Europe/Istanbul`), iki uç dahil. SQL'de `(gün::timestamp AT TIME ZONE 'Europe/Istanbul')` ile `[başlangıç, bitiş+1)` aralığı kullanılır. Varsayılan son 30 gün, en fazla 366 gün. Geçersiz, ters veya imkânsız tarihler (ör. 2026-02-31) sayfayı bozmaz, varsayılana döner.
+- **Sorgular:** Toplamalar `$queryRaw` tagged template ile veritabanında yapılır. Tarih değerleri parametre olarak geçer, `…Unsafe` kullanılmaz.
+- **CSV:** Yalnızca toplulaştırılmış veri (gün, kategori, durum, stok hareketi nedeni) ve en büyük 5 fiyat düşüşü (ürün/satıcı adı). Müşteri adı, e-posta, adres veya telefon yoktur. RFC 4180 kaçışlama, CRLF, UTF-8 BOM. `= + - @`, sekme veya satır başıyla başlayan metin hücreleri formül enjeksiyonuna karşı `'` ile öne eklenir. Ondalık sayı metinleri (ör. `-10.0`) istisnadır. Her dışa aktarma `report.export` olarak audit log'a yazılır. Yetki kontrolü servis katmanındadır (`requireAdmin`), Route Handler yalnızca girdiyi doğrular ve hatayı eşler.
+- **Kullanıcı engelleme:** Admin kendini engelleyemez. Son aktif admin engellenemez (aktif adminler `FOR UPDATE` ile kilitlenerek sayılır). Engelleme kullanıcının tüm oturumlarını siler. `user.ban` / `user.unban` audit log'a yazılır. SELLER rolü bu ekrandan değiştirilmez (ADR-018).
+
+## ADR-025 — E2E ortamı, güvenlik başlıkları ve erişilebilirlik denetimi
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi
+
+- **E2E üretim derlemesine karşı çalışır** (`next start`), geliştirme sunucusuna karşı değil. Böylece Cache Components/PPR davranışı ve güvenlik başlıkları teslim edilen hâliyle test edilir. `npm run test:e2e` önce `next build` çalıştırır.
+- **Veritabanı:** E2E yalnızca `TEST_DATABASE_URL` (adı `_test` ile bitmeli, `DATABASE_URL`'den farklı olmalı) üzerinde çalışır. `scripts/e2e-server.mjs` her çalıştırmada tabloları boşaltır ve demo seed'ini yükler. Testler fikstür hazırlamak ve sonucu doğrulamak için bu veritabanına parametreli SQL ile erişir. Stok değişikliği fikstürleri de bir `CORRECTION` stok hareketi yazar, defter tutarlı kalır.
+- **Origin:** E2E sunucusu ayrı bir portta (varsayılan 3100) ve bu porta göre ayarlanmış `BETTER_AUTH_URL` ile başlar. Better Auth origin kontrolü testte de açık kalır.
+- **Oturumlar:** Giriş oran sınırı (5/dk) nedeniyle her demo rol bir kez giriş yapar, oturum `storageState` ile yeniden kullanılır. Testler tek worker ile sırayla çalışır, her senaryo farklı bir teklif kullanır.
+- **İstemci doğrulamasını atlama testleri:** Server Action istek gövdesi Playwright `route` ile değiştirilir. Böylece sunucu tarafı doğrulaması tarayıcı üzerinden de kanıtlanır.
+- **Güvenlik başlıkları** (`next.config.ts`): nonce'suz CSP (Next.js kılavuzundaki "Without Nonces" yaklaşımı). Nonce, her sayfayı dinamik render etmeye zorlar ve statik kabuğu (PPR) kaybettirir; bu proje için gerekçesiz bir maliyet. Bu yüzden `script-src`/`style-src` içinde `'unsafe-inline'` var. Next.js ve Recharts satır içi script/stil kullanır. `img-src https:` (admin `https://` görsel adresi girebilir), `upgrade-insecure-requests` yok (yerel demo HTTP). Ek olarak `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `poweredByHeader: false`.
+- **Erişilebilirlik:** `@axe-core/playwright` ile WCAG 2.1 A/AA otomatik denetim (renk kontrastı dahil) ve elle yazılmış klavye senaryoları. Otomatik denetim her sorunu yakalamaz; ekran okuyucuyla elle test yapılmadı.

@@ -23,14 +23,25 @@ export type VariantPriceHistory = {
  * Known simplification: listing status changes are not historized, so a paused offer drops out of
  * the past series too (documented in docs/DATABASE_DESIGN.md).
  */
-export async function getProductPriceHistory(actor: Actor | null, productId: string): Promise<VariantPriceHistory[]> {
+export async function getProductPriceHistory(
+  actor: Actor | null,
+  productId: string,
+): Promise<VariantPriceHistory[]> {
   const db = getDb();
   const product = await db.product.findUnique({
     where: { id: productId },
-    select: { status: true, variants: { where: { isActive: true }, select: { id: true, name: true }, orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }] } },
+    select: {
+      status: true,
+      variants: {
+        where: { isActive: true },
+        select: { id: true, name: true },
+        orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
+      },
+    },
   });
   if (!product) throw new NotFoundError();
-  if (product.status !== "PUBLISHED") await requireAdmin(actor, "price.history.unpublished", { type: "product", id: productId });
+  if (product.status !== "PUBLISHED")
+    await requireAdmin(actor, "price.history.unpublished", { type: "product", id: productId });
 
   const since = new Date(Date.now() - HISTORY_WINDOW_DAYS * 86_400_000);
   const result: VariantPriceHistory[] = [];
@@ -42,7 +53,13 @@ export async function getProductPriceHistory(actor: Actor | null, productId: str
     });
     const ids = listings.map((l) => l.id);
     if (ids.length === 0) {
-      result.push({ variantId: variant.id, variantName: variant.name, currency: "TRY", points: [], activeOffers: 0 });
+      result.push({
+        variantId: variant.id,
+        variantName: variant.name,
+        currency: "TRY",
+        points: [],
+        activeOffers: 0,
+      });
       continue;
     }
     const [inWindow, before] = await Promise.all([

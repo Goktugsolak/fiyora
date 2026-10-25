@@ -46,10 +46,12 @@ describe("pricing & inventory (test DB)", () => {
       const listing = await db.sellerListing.findUniqueOrThrow({ where: { id: listingId } });
       expect(listing.price.toFixed(2)).toBe("89.90");
       const history = await db.priceHistory.findMany({ where: { listingId }, orderBy: { changedAt: "asc" } });
-      expect(history.map((h) => [h.source, h.previousPrice?.toFixed(2) ?? null, h.price.toFixed(2)])).toEqual([
-        ["INITIAL", null, "100.00"],
-        ["MANUAL", "100.00", "89.90"],
-      ]);
+      expect(history.map((h) => [h.source, h.previousPrice?.toFixed(2) ?? null, h.price.toFixed(2)])).toEqual(
+        [
+          ["INITIAL", null, "100.00"],
+          ["MANUAL", "100.00", "89.90"],
+        ],
+      );
       expect(await db.auditLog.count({ where: { action: "price.change", entityId: listingId } })).toBe(1);
     });
 
@@ -67,15 +69,23 @@ describe("pricing & inventory (test DB)", () => {
 
       await expect(changePrice(owner, listingId, { price: "0" })).rejects.toBeInstanceOf(ValidationError);
       expect((await changePrice(owner, listingId, { price: "95.00" })).changed).toBe(true);
-      await expect(changePrice(otherSeller, listingId, { price: "1.00" })).rejects.toBeInstanceOf(ForbiddenError);
-      await expect(changePrice(customer, listingId, { price: "1.00" })).rejects.toBeInstanceOf(ForbiddenError);
-      expect((await db.sellerListing.findUniqueOrThrow({ where: { id: listingId } })).price.toFixed(2)).toBe("95.00");
+      await expect(changePrice(otherSeller, listingId, { price: "1.00" })).rejects.toBeInstanceOf(
+        ForbiddenError,
+      );
+      await expect(changePrice(customer, listingId, { price: "1.00" })).rejects.toBeInstanceOf(
+        ForbiddenError,
+      );
+      expect((await db.sellerListing.findUniqueOrThrow({ where: { id: listingId } })).price.toFixed(2)).toBe(
+        "95.00",
+      );
     });
 
     it("concurrent changes serialize: the history forms one unbroken previous→price chain", async () => {
       const { admin, listingId } = await setup();
       const prices = Array.from({ length: 10 }, (_, i) => `${110 + i}.00`);
-      const results = await Promise.allSettled(prices.map((price) => changePrice(admin, listingId, { price })));
+      const results = await Promise.allSettled(
+        prices.map((price) => changePrice(admin, listingId, { price })),
+      );
       expect(results.every((r) => r.status === "fulfilled")).toBe(true);
 
       const history = await db.priceHistory.findMany({
@@ -97,7 +107,10 @@ describe("pricing & inventory (test DB)", () => {
       await adjustStock(admin, listingId, { delta: 10, reason: "RESTOCK", note: "Yeni sevkiyat" });
       await adjustStock(admin, listingId, { delta: -3, reason: "CORRECTION" });
 
-      const inv = await db.inventory.findUniqueOrThrow({ where: { listingId }, include: { movements: true } });
+      const inv = await db.inventory.findUniqueOrThrow({
+        where: { listingId },
+        include: { movements: true },
+      });
       expect(inv.quantity).toBe(12);
       expect(inv.movements.reduce((s, m) => s + m.delta, 0)).toBe(12);
       expect(inv.movements.find((m) => m.reason === "RESTOCK")).toMatchObject({
@@ -110,10 +123,13 @@ describe("pricing & inventory (test DB)", () => {
 
     it("never goes negative and records nothing on failure", async () => {
       const { admin, listingId } = await setup(2);
-      await expect(adjustStock(admin, listingId, { delta: -3, reason: "MANUAL_ADJUSTMENT" })).rejects.toBeInstanceOf(
-        InsufficientStockError,
-      );
-      const inv = await db.inventory.findUniqueOrThrow({ where: { listingId }, include: { movements: true } });
+      await expect(
+        adjustStock(admin, listingId, { delta: -3, reason: "MANUAL_ADJUSTMENT" }),
+      ).rejects.toBeInstanceOf(InsufficientStockError);
+      const inv = await db.inventory.findUniqueOrThrow({
+        where: { listingId },
+        include: { movements: true },
+      });
       expect(inv.quantity).toBe(2);
       expect(inv.movements).toHaveLength(1);
     });
@@ -121,7 +137,9 @@ describe("pricing & inventory (test DB)", () => {
     it("10 concurrent −1 adjustments on stock 5: exactly 5 succeed, quantity ends at 0", async () => {
       const { admin, listingId } = await setup(5);
       const results = await Promise.allSettled(
-        Array.from({ length: 10 }, () => adjustStock(admin, listingId, { delta: -1, reason: "MANUAL_ADJUSTMENT" })),
+        Array.from({ length: 10 }, () =>
+          adjustStock(admin, listingId, { delta: -1, reason: "MANUAL_ADJUSTMENT" }),
+        ),
       );
       const ok = results.filter((r) => r.status === "fulfilled").length;
       const insufficient = results.filter(
@@ -130,7 +148,10 @@ describe("pricing & inventory (test DB)", () => {
       expect(ok).toBe(5);
       expect(insufficient).toBe(5);
 
-      const inv = await db.inventory.findUniqueOrThrow({ where: { listingId }, include: { movements: true } });
+      const inv = await db.inventory.findUniqueOrThrow({
+        where: { listingId },
+        include: { movements: true },
+      });
       expect(inv.quantity).toBe(0);
       expect(inv.movements.reduce((s, m) => s + m.delta, 0)).toBe(0);
       expect(inv.movements.every((m) => m.quantityAfter >= 0)).toBe(true);
@@ -139,12 +160,16 @@ describe("pricing & inventory (test DB)", () => {
     it("sellers can adjust only their own stock", async () => {
       const { listingId } = await setup(5);
       const other = await createTestUser(db, { role: "SELLER" });
-      await expect(adjustStock(other, listingId, { delta: 1, reason: "RESTOCK" })).rejects.toBeInstanceOf(ForbiddenError);
+      await expect(adjustStock(other, listingId, { delta: 1, reason: "RESTOCK" })).rejects.toBeInstanceOf(
+        ForbiddenError,
+      );
     });
 
     it("low-stock list reflects thresholds (admin only)", async () => {
       const { admin, listingId } = await setup(3);
-      expect((await listLowStock(admin)).map((r) => r.listingId)).toEqual([listingId]); // 3 <= default 5
+      const low = await listLowStock(admin);
+      expect(low.map((r) => r.listingId)).toEqual([listingId]); // 3 <= default 5
+      expect(low[0]).toMatchObject({ price: "100.00", currency: "TRY", quantity: 3 });
       await setLowStockThreshold(admin, listingId, { threshold: 2 });
       expect(await listLowStock(admin)).toHaveLength(0);
       const customer = await createTestUser(db);

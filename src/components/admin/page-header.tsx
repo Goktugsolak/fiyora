@@ -31,8 +31,9 @@ export function AdminSection({
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  // min-w-0: as a grid item the section must be able to shrink so wide tables scroll inside it.
   return (
-    <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6">
+    <section className="min-w-0 rounded-xl border bg-card p-4 shadow-card sm:p-6">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">{title}</h2>

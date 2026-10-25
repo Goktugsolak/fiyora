@@ -46,7 +46,10 @@ export function PriceHistoryChart({
   const [now] = useState(() => new Date());
 
   const current = series.find((s) => s.variantId === variantId) ?? series[0];
-  const windowed = useMemo(() => (current ? sliceSeries(current.points, range, now) : []), [current, range, now]);
+  const windowed = useMemo(
+    () => (current ? sliceSeries(current.points, range, now) : []),
+    [current, range, now],
+  );
   const stats = seriesStats(windowed);
   const enough = hasEnoughHistory(windowed);
 
@@ -71,7 +74,11 @@ export function PriceHistoryChart({
         {series.length > 1 ? (
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium">{t("variant")}</span>
-            <NativeSelect value={current.variantId} onChange={(e) => setVariantId(e.target.value)} className="min-w-56">
+            <NativeSelect
+              value={current.variantId}
+              onChange={(e) => setVariantId(e.target.value)}
+              className="min-w-56"
+            >
               {series.map((s) => (
                 <option key={s.variantId} value={s.variantId}>
                   {s.variantName}
@@ -82,7 +89,11 @@ export function PriceHistoryChart({
         ) : (
           <span />
         )}
-        <div role="radiogroup" aria-label={t("range")} className="inline-flex rounded-lg border bg-surface p-0.5">
+        <div
+          role="radiogroup"
+          aria-label={t("range")}
+          className="inline-flex rounded-lg border bg-surface p-0.5"
+        >
           {PRICE_RANGES.map((r) => (
             <button
               key={r}
@@ -92,7 +103,9 @@ export function PriceHistoryChart({
               onClick={() => setRange(r)}
               className={cn(
                 "rounded-md px-3 py-1 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                range === r ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground",
+                range === r
+                  ? "bg-card text-foreground shadow-card"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {t(`ranges.${r}`)}
@@ -114,7 +127,11 @@ export function PriceHistoryChart({
             <StatTile
               label={t("change")}
               hint={t("changeHint")}
-              value={stats.changePct === null ? "—" : `${Number(stats.changePct) > 0 ? "+" : ""}${stats.changePct.replace(".", ",")}%`}
+              value={
+                stats.changePct === null
+                  ? "—"
+                  : `${Number(stats.changePct) > 0 ? "+" : ""}${stats.changePct.replace(".", ",")}%`
+              }
               trend={stats.changePct === null ? 0 : Math.sign(Number(stats.changePct))}
             />
           </dl>
@@ -159,7 +176,10 @@ export function PriceHistoryChart({
                         return (
                           <div className="rounded-lg border bg-popover px-3 py-2 text-sm shadow-raised">
                             <p className="flex items-center gap-2 font-semibold tabular-nums">
-                              <span aria-hidden="true" className="inline-block h-0.5 w-3 rounded bg-chart-1" />
+                              <span
+                                aria-hidden="true"
+                                className="inline-block h-0.5 w-3 rounded bg-chart-1"
+                              />
                               {formatMoney(d.raw, currency)}
                             </p>
                             <p className="text-muted-foreground">{dateLong(d.t)}</p>
@@ -192,7 +212,9 @@ export function PriceHistoryChart({
 
           {/* Table view: every value reachable without the chart (accessibility, print). */}
           <details className="text-sm">
-            <summary className="cursor-pointer text-muted-foreground hover:text-foreground">{t("tableToggle")}</summary>
+            <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
+              {t("tableToggle")}
+            </summary>
             <div className="mt-2 max-h-64 overflow-auto rounded-lg border">
               <table className="w-full text-left">
                 <thead className="sticky top-0 bg-surface">
@@ -209,7 +231,9 @@ export function PriceHistoryChart({
                   {windowed.map((p) => (
                     <tr key={p.at} className="border-t">
                       <td className="px-3 py-1.5">{dateLong(Date.parse(p.at))}</td>
-                      <td className="px-3 py-1.5 text-right tabular-nums">{formatMoney(p.price, currency)}</td>
+                      <td className="px-3 py-1.5 text-right tabular-nums">
+                        {formatMoney(p.price, currency)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -222,26 +246,47 @@ export function PriceHistoryChart({
   );
 }
 
-function StatTile({ label, value, hint, trend }: { label: string; value: string; hint?: string; trend?: number }) {
-  const Icon = trend === undefined ? null : trend < 0 ? ArrowDownRightIcon : trend > 0 ? ArrowUpRightIcon : MinusIcon;
+function StatTile({
+  label,
+  value,
+  hint,
+  trend,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  trend?: number;
+}) {
+  const Icon =
+    trend === undefined ? null : trend < 0 ? ArrowDownRightIcon : trend > 0 ? ArrowUpRightIcon : MinusIcon;
   return (
     <div className="rounded-lg border bg-surface px-3 py-2">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 flex items-center gap-1 text-lg font-semibold tabular-nums">
-        {Icon ? (
-          // Icon carries the direction (with color as a secondary cue); the text stays in text ink.
-          <Icon
-            aria-hidden="true"
-            className={cn("size-4", trend! < 0 ? "text-price-down" : trend! > 0 ? "text-price-up" : "text-muted-foreground")}
-          />
-        ) : null}
-        {value}
+      {/* A <dl> group may only hold <dt>/<dd>, so the hint lives inside the <dd>. */}
+      <dd className="mt-0.5">
+        <span className="flex items-center gap-1 text-lg font-semibold tabular-nums">
+          {Icon ? (
+            // Icon carries the direction (with color as a secondary cue); the text stays in text ink.
+            <Icon
+              aria-hidden="true"
+              className={cn(
+                "size-4",
+                trend! < 0 ? "text-price-down" : trend! > 0 ? "text-price-up" : "text-muted-foreground",
+              )}
+            />
+          ) : null}
+          {value}
+        </span>
+        {hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
       </dd>
-      {hint ? <p className="text-[11px] text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
 
 function Notice({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-lg border border-dashed bg-surface px-4 py-6 text-center text-sm text-muted-foreground">{children}</p>;
+  return (
+    <p className="rounded-lg border border-dashed bg-surface px-4 py-6 text-center text-sm text-muted-foreground">
+      {children}
+    </p>
+  );
 }

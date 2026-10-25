@@ -94,7 +94,9 @@ async function SellerPanelContent() {
                         ) : null}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={l.status === "ACTIVE" ? "success" : "outline"}>{t(`statuses.${l.status}`)}</Badge>
+                        <Badge variant={l.status === "ACTIVE" ? "success" : "outline"}>
+                          {t(`statuses.${l.status}`)}
+                        </Badge>
                       </TableCell>
                       <TableCell>
                         <ListingActions

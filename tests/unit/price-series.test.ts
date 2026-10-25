@@ -70,8 +70,18 @@ describe("seriesStats / hasEnoughHistory", () => {
 
   it("needs two distinct prices to be meaningful", () => {
     expect(hasEnoughHistory([{ at: "a", price: "10.00" }])).toBe(false);
-    expect(hasEnoughHistory([{ at: "a", price: "10.00" }, { at: "b", price: "10" }])).toBe(false);
-    expect(hasEnoughHistory([{ at: "a", price: "10.00" }, { at: "b", price: "11.00" }])).toBe(true);
+    expect(
+      hasEnoughHistory([
+        { at: "a", price: "10.00" },
+        { at: "b", price: "10" },
+      ]),
+    ).toBe(false);
+    expect(
+      hasEnoughHistory([
+        { at: "a", price: "10.00" },
+        { at: "b", price: "11.00" },
+      ]),
+    ).toBe(true);
     expect(seriesStats([])).toBeNull();
   });
 });

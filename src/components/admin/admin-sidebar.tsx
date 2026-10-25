@@ -48,11 +48,11 @@ const items: Item[] = [
   { key: "sellers", href: "/admin/sellers", Icon: StoreIcon },
   { key: "inventory", href: "/admin/inventory", Icon: BoxesIcon },
   { key: "prices", href: "/admin/prices", Icon: TrendingUpIcon },
-  { key: "orders", href: "/admin/orders", Icon: ClipboardListIcon, phase: 6 },
-  { key: "normalization", href: "/admin/normalization", Icon: RulerIcon, phase: 7 },
-  { key: "users", href: "/admin/users", Icon: UsersIcon, phase: 9 },
-  { key: "reports", href: "/admin/reports", Icon: BarChart3Icon, phase: 9 },
-  { key: "auditLogs", href: "/admin/audit-logs", Icon: ScrollTextIcon, phase: 9 },
+  { key: "orders", href: "/admin/orders", Icon: ClipboardListIcon },
+  { key: "normalization", href: "/admin/normalization", Icon: RulerIcon },
+  { key: "users", href: "/admin/users", Icon: UsersIcon },
+  { key: "reports", href: "/admin/reports", Icon: BarChart3Icon },
+  { key: "auditLogs", href: "/admin/audit-logs", Icon: ScrollTextIcon },
 ];
 
 /** Highlights the current section. Reads the URL, so it must render inside <Suspense>. */

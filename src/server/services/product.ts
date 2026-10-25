@@ -381,11 +381,22 @@ export async function setVariantAttributes(actor: Actor | null, variantId: strin
     if (removals.length) {
       await tx.productAttributeValue.deleteMany({ where: { variantId, attributeId: { in: removals } } });
     }
+    const current = new Map(
+      (
+        await tx.productAttributeValue.findMany({
+          where: { variantId },
+          select: { attributeId: true, displayValue: true },
+        })
+      ).map((v) => [v.attributeId, v.displayValue]),
+    );
     for (const { attributeId, data } of upserts) {
+      // Unchanged values keep their link to the normalization result they came from; a changed
+      // value is a direct edit and loses it.
+      if (current.get(attributeId) === data.value.displayValue) continue;
       await tx.productAttributeValue.upsert({
         where: { variantId_attributeId: { variantId, attributeId } },
         create: { variantId, attributeId, ...data.value },
-        update: data.value,
+        update: { ...data.value, normalizationResultId: null },
       });
     }
   });

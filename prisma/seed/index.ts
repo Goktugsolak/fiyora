@@ -4,6 +4,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../src/generated/prisma/client";
 import { seedCatalog } from "./catalog";
+import { seedNormalization } from "./normalization";
 import { seedDemoUser, type SeededUser } from "./users";
 
 function report(role: string, result: SeededUser) {
@@ -29,6 +30,11 @@ async function main() {
       `Katalog: ${catalog.categories} kategori, ${catalog.brands} marka, ${catalog.attributes} özellik, ` +
         `${catalog.sellers} satıcı, ${catalog.products} ürün, ${catalog.variants} varyant, ` +
         `${catalog.listingsCreated} yeni teklif.`,
+    );
+
+    const norm = await seedNormalization(prisma, { actorId: "id" in admin ? admin.id : null });
+    console.log(
+      `Normalizasyon: ${norm.aliasesCreated} yeni eş anlamlı, ${norm.demoInputs} demo inceleme kaydı.`,
     );
 
     report("SELLER", await seedDemoUser(prisma, "SELLER", { sellerId: catalog.firstSellerId }));

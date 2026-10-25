@@ -2,7 +2,7 @@ import { z } from "zod";
 import { priceText } from "./catalog";
 import { optionalTrimmed } from "./common";
 
-// Reasons a person may choose. SALE is written only by checkout (Phase 6), INITIAL only on creation.
+// Reasons a person may choose. SALE / ORDER_CANCELLED are written only by orders, INITIAL only on creation.
 export const MANUAL_STOCK_REASONS = ["RESTOCK", "MANUAL_ADJUSTMENT", "CORRECTION", "RETURN"] as const;
 export type ManualStockReason = (typeof MANUAL_STOCK_REASONS)[number];
 
@@ -25,7 +25,11 @@ export const stockAdjustSchema = z
   });
 
 export const lowStockThresholdSchema = z.object({
-  threshold: z.coerce.number({ error: "validation.number" }).int("validation.integer").min(0, "validation.min").max(10_000, "validation.max"),
+  threshold: z.coerce
+    .number({ error: "validation.number" })
+    .int("validation.integer")
+    .min(0, "validation.min")
+    .max(10_000, "validation.max"),
 });
 
 export const priceChangeSchema = z.object({ price: priceText });

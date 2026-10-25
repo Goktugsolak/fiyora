@@ -9,7 +9,15 @@ import { toast } from "sonner";
 import { FormField, fieldAria } from "@/components/forms/form-field";
 import { useServerAction } from "@/components/forms/use-server-action";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { formatMoney } from "@/lib/money";
@@ -39,7 +47,11 @@ export function ListingActions({ listing }: { listing: ListingActionTarget }) {
   const t = useTranslations("listing");
   const [open, setOpen] = useState<"price" | "stock" | null>(null);
   return (
-    <div className="flex flex-wrap justify-end gap-1" aria-label={t("actionsFor", { name: listing.label })} role="group">
+    <div
+      className="flex flex-wrap justify-end gap-1"
+      aria-label={t("actionsFor", { name: listing.label })}
+      role="group"
+    >
       <Button variant="ghost" size="sm" onClick={() => setOpen("price")}>
         <TagIcon aria-hidden="true" />
         {t("changePrice")}
@@ -68,7 +80,10 @@ function PriceDialog({ listing, onClose }: { listing: ListingActionTarget; onClo
   });
 
   async function onSubmit(values: PriceChangeInput) {
-    const result = await runAction(() => changePriceAction(listing.id, values), { setError, onSuccess: onClose });
+    const result = await runAction(() => changePriceAction(listing.id, values), {
+      setError,
+      onSuccess: onClose,
+    });
     if (result) {
       toast.success(result.changed ? t("priceChanged") : t("priceUnchanged"));
     }
@@ -85,7 +100,12 @@ function PriceDialog({ listing, onClose }: { listing: ListingActionTarget; onClo
         </DialogHeader>
         <form id="price-form" onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4">
           <FormField id="new-price" label={t("newPrice")} error={errors.price?.message}>
-            <Input inputMode="decimal" autoFocus {...fieldAria("new-price", errors.price?.message)} {...register("price")} />
+            <Input
+              inputMode="decimal"
+              autoFocus
+              {...fieldAria("new-price", errors.price?.message)}
+              {...register("price")}
+            />
           </FormField>
         </form>
         <DialogFooter>
@@ -117,7 +137,10 @@ function StockDialog({ listing, onClose }: { listing: ListingActionTarget; onClo
   });
 
   async function onSubmit(values: StockAdjustInput) {
-    const result = await runAction(() => adjustStockAction(listing.id, values), { setError, onSuccess: onClose });
+    const result = await runAction(() => adjustStockAction(listing.id, values), {
+      setError,
+      onSuccess: onClose,
+    });
     if (result) {
       toast.success(t("stockAdjusted", { quantity: result.quantity }));
     }
@@ -130,7 +153,9 @@ function StockDialog({ listing, onClose }: { listing: ListingActionTarget; onClo
       return;
     }
     setThresholdError(undefined);
-    await runAction(() => setLowStockThresholdAction(listing.id, parsed.data), { success: t("thresholdSaved") });
+    await runAction(() => setLowStockThresholdAction(listing.id, parsed.data), {
+      success: t("thresholdSaved"),
+    });
   }
 
   return (
@@ -144,7 +169,12 @@ function StockDialog({ listing, onClose }: { listing: ListingActionTarget; onClo
         </DialogHeader>
         <form id="stock-form" onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="stock-delta" label={t("delta")} error={errors.delta?.message} hint={t("deltaHint")}>
+            <FormField
+              id="stock-delta"
+              label={t("delta")}
+              error={errors.delta?.message}
+              hint={t("deltaHint")}
+            >
               <Input
                 type="number"
                 inputMode="numeric"

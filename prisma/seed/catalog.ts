@@ -58,21 +58,59 @@ const COLORS = ["Siyah", "Gri", "Gümüş", "Beyaz", "Mavi", "Yeşil", "Bej", "L
 
 export const attributes: AttrSeed[] = [
   { key: "ram", label: "RAM", dataType: "NUMBER", unitFamily: "DATA_SIZE", canonicalUnit: "GB" },
-  { key: "storage_capacity", label: "Depolama", dataType: "NUMBER", unitFamily: "DATA_SIZE", canonicalUnit: "GB" },
+  {
+    key: "storage_capacity",
+    label: "Depolama",
+    dataType: "NUMBER",
+    unitFamily: "DATA_SIZE",
+    canonicalUnit: "GB",
+  },
   { key: "cpu_model", label: "İşlemci", dataType: "TEXT" },
   { key: "gpu_model", label: "Ekran kartı", dataType: "TEXT" },
-  { key: "screen_size", label: "Ekran boyutu", dataType: "NUMBER", unitFamily: "LENGTH", canonicalUnit: "inç" },
-  { key: "refresh_rate", label: "Yenileme hızı", dataType: "NUMBER", unitFamily: "FREQUENCY", canonicalUnit: "Hz" },
+  {
+    key: "screen_size",
+    label: "Ekran boyutu",
+    dataType: "NUMBER",
+    unitFamily: "LENGTH",
+    canonicalUnit: "inç",
+  },
+  {
+    key: "refresh_rate",
+    label: "Yenileme hızı",
+    dataType: "NUMBER",
+    unitFamily: "FREQUENCY",
+    canonicalUnit: "Hz",
+  },
   { key: "panel_type", label: "Panel tipi", dataType: "ENUM", allowedValues: ["IPS", "VA", "OLED", "TN"] },
   { key: "weight", label: "Ağırlık", dataType: "NUMBER", unitFamily: "MASS", canonicalUnit: "kg" },
   { key: "color", label: "Renk", dataType: "ENUM", allowedValues: COLORS },
-  { key: "energy_class", label: "Enerji sınıfı", dataType: "ENUM", allowedValues: ["A", "B", "C", "D", "E", "F", "G"] },
+  {
+    key: "energy_class",
+    label: "Enerji sınıfı",
+    dataType: "ENUM",
+    allowedValues: ["A", "B", "C", "D", "E", "F", "G"],
+  },
   { key: "has_5g", label: "5G desteği", dataType: "BOOLEAN" },
   // Yeni Alanlar
-  { key: "size", label: "Beden", dataType: "ENUM", allowedValues: ["XS", "S", "M", "L", "XL", "XXL", "Standart"] },
-  { key: "fabric_type", label: "Kumaş", dataType: "ENUM", allowedValues: ["%100 Pamuk", "Keten", "Denim", "Yün Karışımlı", "Polyester", "Triko"] },
+  {
+    key: "size",
+    label: "Beden",
+    dataType: "ENUM",
+    allowedValues: ["XS", "S", "M", "L", "XL", "XXL", "Standart"],
+  },
+  {
+    key: "fabric_type",
+    label: "Kumaş",
+    dataType: "ENUM",
+    allowedValues: ["%100 Pamuk", "Keten", "Denim", "Yün Karışımlı", "Polyester", "Triko"],
+  },
   { key: "volume_ml", label: "Hacim", dataType: "NUMBER", unitFamily: "NONE", canonicalUnit: "ml" },
-  { key: "skin_type", label: "Cilt Tipi", dataType: "ENUM", allowedValues: ["Tüm Ciltler", "Kuru", "Yağlı", "Karma", "Hassas"] },
+  {
+    key: "skin_type",
+    label: "Cilt Tipi",
+    dataType: "ENUM",
+    allowedValues: ["Tüm Ciltler", "Kuru", "Yağlı", "Karma", "Hassas"],
+  },
   { key: "power_watt", label: "Güç", dataType: "NUMBER", unitFamily: "POWER", canonicalUnit: "W" },
   { key: "is_rechargeable", label: "Şarjlı", dataType: "BOOLEAN" },
   { key: "eco_friendly", label: "Çevre Dostu", dataType: "BOOLEAN" },
@@ -133,8 +171,16 @@ export const categoryAttributes: Record<(typeof categories)[number]["slug"], [st
 };
 
 export const sellers = [
-  { slug: "anadolu-teknoloji", name: "Anadolu Teknoloji Mağazası", contactEmail: "iletisim@anadolu-teknoloji.test" },
-  { slug: "bogazici-elektronik", name: "Boğaziçi Elektronik", contactEmail: "destek@bogazici-elektronik.test" },
+  {
+    slug: "anadolu-teknoloji",
+    name: "Anadolu Teknoloji Mağazası",
+    contactEmail: "iletisim@anadolu-teknoloji.test",
+  },
+  {
+    slug: "bogazici-elektronik",
+    name: "Boğaziçi Elektronik",
+    contactEmail: "destek@bogazici-elektronik.test",
+  },
   { slug: "kapadokya-dijital", name: "Kapadokya Dijital", contactEmail: "info@kapadokya-dijital.test" },
   { slug: "ege-bilisim", name: "Ege Bilişim", contactEmail: "satis@ege-bilisim.test" },
   { slug: "marmara-market", name: "Marmara Market", contactEmail: "merhaba@marmara-market.test" },
@@ -235,13 +281,25 @@ function laptops(): ProductSeed[] {
           suffix: "8-256",
           name: "8 GB / 256 GB SSD",
           basePrice: m.base,
-          values: { ram: 8, storage_capacity: 256, cpu_model: m.cpu, screen_size: Number(m.screen), color: COLORS[i % 4]! },
+          values: {
+            ram: 8,
+            storage_capacity: 256,
+            cpu_model: m.cpu,
+            screen_size: Number(m.screen),
+            color: COLORS[i % 4]!,
+          },
         },
         {
           suffix: "16-512",
           name: "16 GB / 512 GB SSD",
           basePrice: m.base + 5500,
-          values: { ram: 16, storage_capacity: 512, cpu_model: m.cpu, screen_size: Number(m.screen), color: COLORS[(i + 1) % 4]! },
+          values: {
+            ram: 16,
+            storage_capacity: 512,
+            cpu_model: m.cpu,
+            screen_size: Number(m.screen),
+            color: COLORS[(i + 1) % 4]!,
+          },
         },
       ],
     };
@@ -306,13 +364,25 @@ function phones(): ProductSeed[] {
           suffix: "128gb",
           name: "128 GB Depolama",
           basePrice: m.base,
-          values: { ram: 8, storage_capacity: 128, screen_size: Number(m.screen), has_5g: true, color: COLORS[i % 5]! },
+          values: {
+            ram: 8,
+            storage_capacity: 128,
+            screen_size: Number(m.screen),
+            has_5g: true,
+            color: COLORS[i % 5]!,
+          },
         },
         {
           suffix: "256gb",
           name: "256 GB Depolama",
           basePrice: m.base + 3500,
-          values: { ram: 8, storage_capacity: 256, screen_size: Number(m.screen), has_5g: true, color: COLORS[(i + 1) % 5]! },
+          values: {
+            ram: 8,
+            storage_capacity: 256,
+            screen_size: Number(m.screen),
+            has_5g: true,
+            color: COLORS[(i + 1) % 5]!,
+          },
         },
       ],
     };
@@ -373,7 +443,12 @@ function tablets(): ProductSeed[] {
           suffix: "pro",
           name: "128 GB Genişletilmiş",
           basePrice: m.base + 2200,
-          values: { ram: 6, storage_capacity: 128, screen_size: Number(m.screen), color: COLORS[(i + 1) % 3]! },
+          values: {
+            ram: 6,
+            storage_capacity: 128,
+            screen_size: Number(m.screen),
+            color: COLORS[(i + 1) % 3]!,
+          },
         },
       ],
     };
@@ -428,7 +503,12 @@ function monitors(): ProductSeed[] {
           suffix: "std",
           name: "Standart",
           basePrice: m.base,
-          values: { screen_size: Number(m.screen), refresh_rate: Number(m.hz), panel_type: m.panel, energy_class: "A" },
+          values: {
+            screen_size: Number(m.screen),
+            refresh_rate: Number(m.hz),
+            panel_type: m.panel,
+            energy_class: "A",
+          },
         },
       ],
     };
@@ -692,7 +772,13 @@ function homeCare(): ProductSeed[] {
     { name: "Yüksek Basınçlı El Tipi Buharlı Temizleyici", base: 1650, power: 1200, rec: false, eco: true },
     { name: "Kompakt Şarjlı Araç ve Koltuk El Süpürgesi", base: 980, power: 120, rec: true, eco: false },
     { name: "Otomatik Boşaltma İstasyonlu Robot Süpürge", base: 21500, power: 65, rec: true, eco: true },
-    { name: "Taşınabilir Leke Çıkarıcı Halı ve Koltuk Yıkama", base: 4900, power: 650, rec: false, eco: false },
+    {
+      name: "Taşınabilir Leke Çıkarıcı Halı ve Koltuk Yıkama",
+      base: 4900,
+      power: 650,
+      rec: false,
+      eco: false,
+    },
     { name: "Bitkisel Konsantre Sıvı Çamaşır Deterjanı 3 L", base: 280, power: 0, rec: false, eco: true },
     { name: "Doğal Ferahlatıcı Çamaşır Yumuşatıcısı 1.5 L", base: 160, power: 0, rec: false, eco: true },
     { name: "Organik Bulaşık Makinesi Tableti 60 Adet", base: 310, power: 0, rec: false, eco: true },
@@ -700,21 +786,57 @@ function homeCare(): ProductSeed[] {
     { name: "Çok Amaçlı Doğal Yüzey Temizleme Spreyi 750 ml", base: 140, power: 0, rec: false, eco: true },
     { name: "Bitkisel Banyo Fayans ve Kireç Sökücü 750 ml", base: 150, power: 0, rec: false, eco: true },
     { name: "Doğal Portakal Yağlı Güçlü Mutfak Yağ Çözücü", base: 160, power: 0, rec: false, eco: true },
-    { name: "Hassas Ciltler İçin Kokusuz Bebek Çamaşır Deterjanı", base: 320, power: 0, rec: false, eco: true },
+    {
+      name: "Hassas Ciltler İçin Kokusuz Bebek Çamaşır Deterjanı",
+      base: 320,
+      power: 0,
+      rec: false,
+      eco: true,
+    },
     { name: "Oksijenli Leke Çıkarıcı Toz Formül 1 kg", base: 190, power: 0, rec: false, eco: true },
     { name: "Probiyotik Zemin ve Parke Temizleyici 1 L", base: 170, power: 0, rec: false, eco: true },
     { name: "Mikrofiber Döner Başlıklı Tablet Paspas Mop Seti", base: 590, power: 0, rec: false, eco: false },
     { name: "Çift Bölmeli Temiz Su Ayıran Sıkmalı Mop Seti", base: 790, power: 0, rec: false, eco: false },
-    { name: "Çizilmez Mikrofiber Temizlik Bezi 8'li Avantaj Paketi", base: 190, power: 0, rec: false, eco: false },
+    {
+      name: "Çizilmez Mikrofiber Temizlik Bezi 8'li Avantaj Paketi",
+      base: 190,
+      power: 0,
+      rec: false,
+      eco: false,
+    },
     { name: "Teleskopik Uzayan Saplı Statik Toz Alma Püskülü", base: 240, power: 0, rec: false, eco: false },
-    { name: "Silikon Başlıklı Hijyenik Duvara Monte Tuvalet Fırçası", base: 180, power: 0, rec: false, eco: false },
+    {
+      name: "Silikon Başlıklı Hijyenik Duvara Monte Tuvalet Fırçası",
+      base: 180,
+      power: 0,
+      rec: false,
+      eco: false,
+    },
     { name: "Çift Taraflı Güçlü Mıknatıslı Cam Temizleyici", base: 390, power: 0, rec: false, eco: false },
-    { name: "Kıyafet ve Koltuk İçin Tiftik Tüy Toplayıcı 3'lü Rulo", base: 140, power: 0, rec: false, eco: false },
+    {
+      name: "Kıyafet ve Koltuk İçin Tiftik Tüy Toplayıcı 3'lü Rulo",
+      base: 140,
+      power: 0,
+      rec: false,
+      eco: false,
+    },
     { name: "Boraks ve Sirkeli Lavabo Gider Açıcı Jel 1 L", base: 150, power: 0, rec: false, eco: true },
     { name: "Fayans ve Derz Arası Temizleme Fırçası", base: 95, power: 0, rec: false, eco: false },
     { name: "Paslanmaz Çelik ve Ankastre Parlatıcı Sprey", base: 170, power: 0, rec: false, eco: false },
-    { name: "Bambu Çubuklu Lavanta ve Vanilya Oda Kokusu 120 ml", base: 210, power: 0, rec: false, eco: true },
-    { name: "Narenciye Bahçesi Doğal Oda ve Kumaş Spreyi 500 ml", base: 180, power: 0, rec: false, eco: true },
+    {
+      name: "Bambu Çubuklu Lavanta ve Vanilya Oda Kokusu 120 ml",
+      base: 210,
+      power: 0,
+      rec: false,
+      eco: true,
+    },
+    {
+      name: "Narenciye Bahçesi Doğal Oda ve Kumaş Spreyi 500 ml",
+      base: 180,
+      power: 0,
+      rec: false,
+      eco: true,
+    },
     { name: "Dolap İçi Güve Kovucu Doğal Sedir Ağacı Blokları", base: 160, power: 0, rec: false, eco: true },
     { name: "Doğal Soya Mumu Amber ve Sandal Ağacı Kokulu", base: 240, power: 0, rec: false, eco: true },
     { name: "Aktif Karbonlu Buzdolabı Kötü Koku Önleyici Küp", base: 130, power: 0, rec: false, eco: true },
@@ -932,7 +1054,8 @@ export async function seedCatalog(prisma: PrismaClient, opts: { actorId: string 
 
         await prisma.productAttributeValue.upsert({
           where: { variantId_attributeId: { variantId: variant.id, attributeId } },
-          update: typed,
+          // Seed values replace whatever was there, including values from the normalization queue.
+          update: { ...typed, normalizationResultId: null },
           create: { variantId: variant.id, attributeId, ...typed },
         });
       }
@@ -945,14 +1068,15 @@ export async function seedCatalog(prisma: PrismaClient, opts: { actorId: string 
         const factor = 0.95 + rnd() * 0.12;
         const price = shelfPrice(v.basePrice * factor, rnd);
         const stock = rnd() < 0.1 ? 0 : 1 + Math.floor(rnd() * 50);
+        // Draw the history before the existence check: skipping it would shift the random stream
+        // and pick different sellers for later variants on every re-run (non-idempotent seed).
+        const history = demoPriceHistory(price, rnd);
 
         const existing = await prisma.sellerListing.findUnique({
           where: { sellerId_variantId: { sellerId, variantId: variant.id } },
           select: { id: true },
         });
         if (existing) continue;
-
-        const history = demoPriceHistory(price, rnd);
         await prisma.$transaction(async (tx) => {
           const listing = await tx.sellerListing.create({
             data: {

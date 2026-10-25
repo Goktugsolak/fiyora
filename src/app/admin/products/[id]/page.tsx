@@ -10,6 +10,7 @@ import { ImageManager } from "@/components/admin/image-manager";
 import { OffersTable } from "@/components/admin/offers-table";
 import { AdminPageHeader, AdminSection } from "@/components/admin/page-header";
 import { ProductEditForm } from "@/components/admin/product-forms";
+import { RawAttributeImporter } from "@/components/admin/raw-attribute-importer";
 import { ProductStatusBadge } from "@/components/admin/status-badge";
 import { VariantManager } from "@/components/admin/variant-manager";
 import { PriceHistoryChart } from "@/components/charts/price-history-chart";
@@ -141,6 +142,10 @@ async function EditProductContent({ params }: { params: Params }) {
 
         <AdminSection title={t("attributes.title")} description={t("attributes.lead")}>
           <AttributeEditor attributes={attributeDefs} variants={variants} />
+        </AdminSection>
+
+        <AdminSection title={t("rawAttributes.title")} description={t("rawAttributes.lead")}>
+          <RawAttributeImporter variants={variants} />
         </AdminSection>
 
         <AdminSection title={t("images.title")} description={t("images.lead")}>

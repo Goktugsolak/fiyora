@@ -23,28 +23,33 @@ enum Role {
 }
 
 model User {
-  id            String     @id @default(cuid())
+  id            String   @id @default(cuid())
   name          String
-  email         String     @unique
-  emailVerified Boolean    @default(false) @map("email_verified")
+  email         String   @unique
+  emailVerified Boolean  @default(false) @map("email_verified")
   image         String?
   // Never accepted from sign-up input (Better Auth `input: false`); changed only by userService.
-  role          Role       @default(CUSTOMER)
+  role          Role     @default(CUSTOMER)
   phone         String?
-  banned        Boolean    @default(false)
+  banned        Boolean  @default(false)
   // Required iff role = SELLER (CHECK in migration). Set only by sellerService.
-  sellerId      String?    @map("seller_id")
-  seller        Seller?    @relation("SellerMembers", fields: [sellerId], references: [id], onDelete: Restrict)
-  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sellerId      String?  @map("seller_id")
+  seller        Seller?  @relation("SellerMembers", fields: [sellerId], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   sessions           Session[]
   accounts           Account[]
   addresses          Address[]
   auditLogs          AuditLog[]
-  sellersCreated     Seller[]            @relation("SellerCreatedBy")
+  sellersCreated     Seller[]              @relation("SellerCreatedBy")
   priceChanges       PriceHistory[]
   inventoryMovements InventoryMovement[]
+  favorites          Favorite[]
+  cart               Cart?
+  orders             Order[]
+  rawAttributeInputs RawAttributeInput[]
+  reviewedResults    NormalizationResult[]
 
   @@index([role])
   @@index([sellerId])
@@ -156,8 +161,10 @@ model Category {
   createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  products   Product[]
-  attributes CategoryAttribute[]
+  products           Product[]
+  attributes         CategoryAttribute[]
+  attributeAliases   AttributeAlias[]
+  rawAttributeInputs RawAttributeInput[]
 
   @@index([parentId])
   @@map("category")
@@ -184,21 +191,26 @@ enum ProductStatus {
 
 // Catalog record shared by all sellers. Seller-specific price/stock live in SellerListing.
 model Product {
-  id             String        @id @default(cuid())
+  id             String                   @id @default(cuid())
   name           String
-  slug           String        @unique
-  description    String        @default("")
-  categoryId     String        @map("category_id")
-  category       Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  brandId        String        @map("brand_id")
-  brand          Brand         @relation(fields: [brandId], references: [id], onDelete: Restrict)
-  status         ProductStatus @default(DRAFT)
-  warrantyMonths Int?          @map("warranty_months")
-  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  slug           String                   @unique
+  description    String                   @default("")
+  categoryId     String                   @map("category_id")
+  category       Category                 @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brandId        String                   @map("brand_id")
+  brand          Brand                    @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  status         ProductStatus            @default(DRAFT)
+  warrantyMonths Int?                     @map("warranty_months")
+  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+  // Maintained only by DB triggers (ADR-020): folded text lower(unaccent(…)) of name, brand,
+  // category, variant names and attribute values; never written by the app.
+  searchText     String                   @default("") @map("search_text")
+  searchVector   Unsupported("tsvector")? @map("search_vector")
 
-  variants ProductVariant[]
-  images   ProductImage[]
+  variants  ProductVariant[]
+  images    ProductImage[]
+  favorites Favorite[]
 
   @@index([categoryId, status])
   @@index([brandId])
@@ -218,8 +230,9 @@ model ProductVariant {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  attributeValues ProductAttributeValue[]
-  listings        SellerListing[]
+  attributeValues    ProductAttributeValue[]
+  listings           SellerListing[]
+  rawAttributeInputs RawAttributeInput[]
 
   @@index([productId])
   @@map("product_variant")
@@ -270,8 +283,10 @@ model Attribute {
   createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  categories CategoryAttribute[]
-  values     ProductAttributeValue[]
+  categories           CategoryAttribute[]
+  values               ProductAttributeValue[]
+  aliases              AttributeAlias[]
+  normalizationResults NormalizationResult[]
 
   @@map("attribute")
 }
@@ -292,18 +307,21 @@ model CategoryAttribute {
 }
 
 model ProductAttributeValue {
-  id           String         @id @default(cuid())
-  variantId    String         @map("variant_id")
-  variant      ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  attributeId  String         @map("attribute_id")
-  attribute    Attribute      @relation(fields: [attributeId], references: [id], onDelete: Restrict)
+  id                    String               @id @default(cuid())
+  variantId             String               @map("variant_id")
+  variant               ProductVariant       @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  attributeId           String               @map("attribute_id")
+  attribute             Attribute            @relation(fields: [attributeId], references: [id], onDelete: Restrict)
   // Exactly one of the value columns is set (CHECK in migration). Numbers are in canonicalUnit.
-  valueNumber  Decimal?       @map("value_number") @db.Decimal(14, 4)
-  valueText    String?        @map("value_text")
-  valueBool    Boolean?       @map("value_bool")
-  displayValue String         @map("display_value")
-  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  valueNumber           Decimal?             @map("value_number") @db.Decimal(14, 4)
+  valueText             String?              @map("value_text")
+  valueBool             Boolean?             @map("value_bool")
+  displayValue          String               @map("display_value")
+  // Set when the value came from the normalization engine (or its review queue); null for direct edits.
+  normalizationResultId String?              @map("normalization_result_id")
+  normalizationResult   NormalizationResult? @relation(fields: [normalizationResultId], references: [id], onDelete: SetNull)
+  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@unique([variantId, attributeId])
   @@index([attributeId, valueNumber])
@@ -360,6 +378,8 @@ model SellerListing {
 
   inventory    Inventory?
   priceHistory PriceHistory[]
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
 
   @@unique([sellerId, variantId])
   @@unique([sellerId, sellerSku])
@@ -388,6 +408,7 @@ enum InventoryMovementReason {
   SALE
   RETURN
   CORRECTION
+  ORDER_CANCELLED
 }
 
 // Append-only stock ledger.
@@ -401,9 +422,13 @@ model InventoryMovement {
   actorId       String?                 @map("actor_id")
   actor         User?                   @relation(fields: [actorId], references: [id], onDelete: Restrict)
   note          String?
+  // Set for SALE / ORDER_CANCELLED rows written by checkout and order cancellation.
+  orderId       String?                 @map("order_id")
+  order         Order?                  @relation(fields: [orderId], references: [id], onDelete: Restrict)
   createdAt     DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([inventoryId, createdAt])
+  @@index([orderId])
   @@map("inventory_movement")
 }
 
@@ -429,4 +454,228 @@ model PriceHistory {
 
   @@index([listingId, changedAt])
   @@map("price_history")
+}
+
+// Phase 5: a customer's saved products. Comparison lists stay client-side (ADR-009).
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String   @map("product_id")
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([userId, productId])
+  @@index([productId])
+  @@map("favorite")
+}
+
+// Phase 6: cart (ADR-010) and orders (ADR-007). Prices are never stored in the cart; orders keep
+// snapshots so later price or name changes do not alter past orders.
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique @map("user_id")
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  items     CartItem[]
+
+  @@map("cart")
+}
+
+model CartItem {
+  id        String        @id @default(cuid())
+  cartId    String        @map("cart_id")
+  cart      Cart          @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  listingId String        @map("listing_id")
+  listing   SellerListing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  // 1..99 (CHECK in migration).
+  quantity  Int
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([cartId, listingId])
+  @@index([listingId])
+  @@map("cart_item")
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PAYMENT_FAILED
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  orderNumber     String      @unique @map("order_number")
+  userId          String      @map("user_id")
+  user            User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status          OrderStatus @default(PENDING_PAYMENT)
+  idempotencyKey  String      @map("idempotency_key")
+  // Totals: CHECK >= 0 and total = subtotal + shipping_total (migration).
+  subtotal        Decimal     @db.Decimal(12, 2)
+  shippingTotal   Decimal     @map("shipping_total") @db.Decimal(12, 2)
+  total           Decimal     @db.Decimal(12, 2)
+  currency        String      @default("TRY") @db.Char(3)
+  // Address snapshot taken at checkout.
+  shippingAddress Json        @map("shipping_address")
+  placedAt        DateTime    @default(now()) @map("placed_at") @db.Timestamptz(3)
+  paidAt          DateTime?   @map("paid_at") @db.Timestamptz(3)
+  cancelledAt     DateTime?   @map("cancelled_at") @db.Timestamptz(3)
+  updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  items     OrderItem[]
+  payments  Payment[]
+  movements InventoryMovement[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, placedAt])
+  @@index([status, placedAt])
+  @@map("customer_order")
+}
+
+model OrderItem {
+  id          String         @id @default(cuid())
+  orderId     String         @map("order_id")
+  order       Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  listingId   String?        @map("listing_id")
+  listing     SellerListing? @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  // Snapshots at purchase time.
+  productName String         @map("product_name")
+  productSlug String         @map("product_slug")
+  variantName String         @map("variant_name")
+  brandName   String         @map("brand_name")
+  sellerName  String         @map("seller_name")
+  sku         String
+  unitPrice   Decimal        @map("unit_price") @db.Decimal(12, 2)
+  quantity    Int
+  // CHECK line_total = unit_price * quantity (migration).
+  lineTotal   Decimal        @map("line_total") @db.Decimal(12, 2)
+
+  @@index([orderId])
+  @@index([listingId])
+  @@map("order_item")
+}
+
+enum PaymentStatus {
+  SUCCESS
+  FAILED
+}
+
+// Simulated payment only; there are no card fields (SECURITY.md S19).
+model Payment {
+  id            String        @id @default(cuid())
+  orderId       String        @map("order_id")
+  order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status        PaymentStatus
+  amount        Decimal       @db.Decimal(12, 2)
+  currency      String        @default("TRY") @db.Char(3)
+  provider      String        @default("SIMULATED")
+  failureReason String?       @map("failure_reason")
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([orderId])
+  @@index([status, createdAt])
+  @@map("payment")
+}
+
+// Phase 7: normalization engine (ADR-011, ADR-022).
+
+// Folded alias → canonical attribute. categoryId null = valid in every category (a partial unique
+// index in the migration keeps global aliases unique, since NULLs never collide in @@unique).
+model AttributeAlias {
+  id          String    @id @default(cuid())
+  alias       String
+  attributeId String    @map("attribute_id")
+  attribute   Attribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  categoryId  String?   @map("category_id")
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([alias, categoryId])
+  @@index([attributeId])
+  @@map("attribute_alias")
+}
+
+enum RawInputSource {
+  ADMIN_FORM
+  IMPORT
+  SEED
+}
+
+// Raw input exactly as entered. Never edited (trigger in the migration); only the variant/category
+// links may become NULL when those rows are deleted.
+model RawAttributeInput {
+  id          String          @id @default(cuid())
+  variantId   String?         @map("variant_id")
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  categoryId  String?         @map("category_id")
+  category    Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  rawName     String          @map("raw_name")
+  rawValue    String          @map("raw_value")
+  source      RawInputSource
+  createdById String?         @map("created_by_id")
+  createdBy   User?           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  results NormalizationResult[]
+
+  @@index([variantId])
+  @@index([createdAt])
+  @@map("raw_attribute_input")
+}
+
+enum NormalizationMethod {
+  RULE
+  AI
+  MANUAL
+}
+
+enum NormalizationStatus {
+  AUTO_ACCEPTED
+  NEEDS_REVIEW
+  APPROVED
+  REJECTED
+}
+
+// One row per normalization attempt of a raw input (rule run, AI suggestion, manual correction).
+model NormalizationResult {
+  id            String              @id @default(cuid())
+  rawInputId    String              @map("raw_input_id")
+  rawInput      RawAttributeInput   @relation(fields: [rawInputId], references: [id], onDelete: Restrict)
+  // null = no attribute recognised.
+  attributeId   String?             @map("attribute_id")
+  attribute     Attribute?          @relation(fields: [attributeId], references: [id], onDelete: Restrict)
+  // Suggested/accepted value in the attribute's canonical unit; at most one column set (CHECK).
+  valueNumber   Decimal?            @map("value_number") @db.Decimal(14, 4)
+  valueText     String?             @map("value_text")
+  valueBool     Boolean?            @map("value_bool")
+  unit          String?
+  displayValue  String?             @map("display_value")
+  method        NormalizationMethod
+  // e.g. "ram.unit.mb_to_gb", "reject.unknown_attribute".
+  ruleId        String?             @map("rule_id")
+  // 0.00–1.00 (CHECK).
+  confidence    Decimal             @db.Decimal(3, 2)
+  status        NormalizationStatus
+  // Why it was not auto-accepted (REASON_CODES in src/server/normalization/types.ts).
+  reasonCode    String?             @map("reason_code")
+  reviewedById  String?             @map("reviewed_by_id")
+  reviewedBy    User?               @relation(fields: [reviewedById], references: [id], onDelete: Restrict)
+  reviewedAt    DateTime?           @map("reviewed_at") @db.Timestamptz(3)
+  reviewNote    String?             @map("review_note")
+  // AI method only: raw model output before validation, kept for auditing (Phase 8).
+  aiRawResponse Json?               @map("ai_raw_response")
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  appliedValues ProductAttributeValue[]
+
+  @@index([rawInputId])
+  @@index([status, createdAt])
+  @@index([attributeId])
+  @@map("normalization_result")
 }
