@@ -324,3 +324,14 @@ Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound
 - Paletlerin renkleri yazı/zemin çiftlerinde WCAG AA'ya göre ayarlandı (koyu modda palet rengi açılarak kullanılır). E2E: her palet açık ve koyu modda 5 sayfada axe taraması.
 - Not: CSS küçültücü `oklch()` değerlerini `@supports` bloğuna taşıyıp özgüllük sırasını bozabildiği için palet blokları hex kullanır.
 - Başlıktaki "Demo ortamı" şeridi proje kararıyla kaldırıldı. Demo olduğu bilgisi altbilgide, ödeme ekranında ("Demo / simüle edilmiş ödeme") ve görsellerdeki "Temsilî görsel" etiketinde korunur.
+
+## ADR-029 — Yüzen asistan (sağ alt) ve ürün bağlamı
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi
+
+- Mağaza sayfalarında (`/assistant` hariç) sağ altta asistan düğmesi; panel aynı `/api/assistant` uç noktasını ve aynı sohbet mantığını (`use-assistant-chat`) kullanır. Sohbet yalnızca tarayıcı belleğinde tutulur.
+- Ürün sayfasında açılınca "Bu ürün hakkında bilgi verir misin?" sorusu ürün kimliğiyle (`productSlug`) otomatik gönderilir. Sunucu ürünü yalnızca yayındaysa bağlam olarak kullanır (Zod + slug doğrulaması; bulunamazsa bağlam eklenmez).
+  - AI modu: sistem talimatına ürün adı/slug'ı eklenir, model güncel bilgiyi `get_product_details` aracıyla alır.
+  - Kural modu: arama ölçütü içermeyen sorular o ürünün katalog özetiyle (en düşük teklif, satıcı/teklif sayısı, öne çıkan özellikler) yanıtlanır; metinler `messages/tr.json` anahtarlarıdır.
+- Başka bir ürüne geçilip panel açılınca yeni sohbet başlar. Asistan talimatına site bilgisi bölümü eklendi (karşılaştırma, favoriler, demo ödeme, kargo, iade).
+- `usePathname()` istek verisi olduğu için widget `<Suspense>` içinde (cacheComponents).

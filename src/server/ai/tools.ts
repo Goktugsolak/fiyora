@@ -25,7 +25,7 @@ type Tool<S extends z.ZodType> = ToolDefinition & {
 
 const slug = z.string().max(120).refine(isValidSlug, "invalid slug");
 
-function cardFromDetail(p: ProductDetail): SearchResultCard {
+export function cardFromDetail(p: ProductDetail): SearchResultCard {
   const offers = p.variants.flatMap((v) => v.offers);
   const lowest = offers.reduce<(typeof offers)[number] | undefined>(
     (min, o) => (!min || toMoney(o.price).lessThan(min.price) ? o : min),

@@ -1116,6 +1116,29 @@
       "max": "En fazla {price}",
       "text": "Metin: “{text}”"
     },
+    "widget": {
+      "open": "AI asistanı aç",
+      "openProduct": "Bu ürün hakkında AI asistana sor",
+      "close": "Asistanı kapat",
+      "title": "SmartMarket Asistan",
+      "subtitle": "Ürünler ve site hakkında sorularınızı yanıtlar",
+      "productContext": "Bu ürün hakkında konuşuyorsunuz",
+      "fullPage": "Tam sayfada aç",
+      "welcome": "Merhaba! Ürün bulmanıza, karşılaştırmanıza ve site hakkındaki sorularınıza yardımcı olabilirim.",
+      "siteExample1": "Bu site nasıl çalışıyor?",
+      "siteExample2": "Ödeme ve kargo nasıl işliyor?",
+      "siteExample3": "30 bin TL altı telefon önerir misin?",
+      "productQuestion": "Bu ürün hakkında bilgi verir misin?",
+      "placeholder": "Sorunuzu yazın…",
+      "productPlaceholder": "Bu ürünle ilgili sorun…",
+      "from": "{price} başlayan fiyatlarla",
+      "noOffer": "Aktif teklif yok"
+    },
+    "product": {
+      "summary": "{name} ({brand}, {category}): en düşük fiyat {price}, {seller} satıcısında. {sellers, plural, one {# satıcıdan} other {# satıcıdan}} toplam {offers, plural, one {# teklif} other {# teklif}} var{variants, plural, =1 {} other {; # seçenek mevcut}}.",
+      "noOffers": "{name} ({brand}, {category}) için şu an aktif satıcı teklifi yok.",
+      "specs": "Öne çıkan özellikler: {specs}"
+    },
     "rules": {
       "summary": "Kriterlere uyan {count, plural, one {# ürün} other {# ürün}} bulundu{shown, plural, =0 {} other {, ilk # tanesi gösteriliyor}}.",
       "none": "Bu kriterlere uyan ürün bulunamadı. Fiyat aralığını genişletmeyi ya da bir özelliği çıkarmayı deneyin.",

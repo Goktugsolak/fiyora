@@ -85,6 +85,54 @@ describe("AI layer with the database (test DB)", () => {
     });
   });
 
+  describe("product page context (floating widget)", () => {
+    const ask = async (question: string, productSlug: string) => {
+      const events: AssistantEvent[] = [];
+      await runAssistant({ messages: [{ role: "user", content: question }], productSlug }, (e) =>
+        events.push(e),
+      );
+      return events;
+    };
+
+    it("rules mode: a question without criteria is answered with that product's catalog data", async () => {
+      const c = await catalog();
+      const events = await ask("Bu ürün hakkında bilgi verir misin?", c.product.slug);
+      expect(events).toContainEqual({
+        type: "notice",
+        messageKey: "assistant.product.summary",
+        values: expect.objectContaining({ name: c.product.name, price: "21999.90", offers: 1, sellers: 1 }),
+      });
+      expect(events).toContainEqual(
+        expect.objectContaining({ type: "notice", messageKey: "assistant.product.specs" }),
+      );
+      expect(productSlugs(events)).toEqual([c.product.slug]);
+      expect(events.some((e) => e.type === "notice" && e.messageKey === "assistant.rules.none")).toBe(false);
+    });
+
+    it("rules mode: a question with criteria still searches the catalog", async () => {
+      const c = await catalog();
+      const events = await ask(`${c.category.name} 16 GB RAM`, c.product.slug);
+      expect(events.find((e) => e.type === "understood")).toBeDefined();
+      expect(productSlugs(events)).toEqual([c.product.slug]);
+    });
+
+    it("AI mode: the system prompt names the product; unknown or draft slugs add no context", async () => {
+      const c = await catalog();
+      const fake = new FakeAIProvider().queueTurns(
+        { text: "Bilgi", stopReason: "end", toolCalls: [] },
+        { text: "Bilgi", stopReason: "end", toolCalls: [] },
+      );
+      setAIProviderForTests(fake);
+      await ask("Bu ürün nasıl?", c.product.slug);
+      expect(fake.chatRequests[0]!.system).toContain(`slug: ${c.product.slug}`);
+      expect(fake.chatRequests[0]!.system).toContain("SİTE BİLGİSİ");
+
+      await db.product.update({ where: { id: c.product.id }, data: { status: "DRAFT" } });
+      await ask("Bu ürün nasıl?", c.product.slug);
+      expect(fake.chatRequests[1]!.system).not.toContain("BAĞLAM:");
+    });
+  });
+
   describe("assistant with a (fake) AI provider", () => {
     it("runs the tool loop; product cards come from tool results, not from the model's text", async () => {
       const c = await catalog();

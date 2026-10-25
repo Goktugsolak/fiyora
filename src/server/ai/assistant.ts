@@ -1,5 +1,7 @@
 import "server-only";
 import { z } from "zod";
+import { toMoney } from "@/lib/money";
+import { isValidSlug } from "@/lib/slug";
 import { AIUnavailableError } from "@/server/errors";
 import type { ParsedQuery, Understood } from "@/server/normalization/query";
 import {
@@ -8,11 +10,12 @@ import {
   understandQuery,
   type QueryVocabulary,
 } from "@/server/services/query-understanding";
+import { getPublishedProduct, type ProductDetail } from "@/server/services/catalog";
 import { searchProducts, type SearchResultCard } from "@/server/services/search";
 import { toSearchParams } from "@/validators/search";
 import { callAI, getAIProvider } from "./index";
 import type { AIMessage } from "./provider";
-import { runTool, toolDefinitions } from "./tools";
+import { cardFromDetail, runTool, toolDefinitions } from "./tools";
 
 // Shopping assistant (ARCHITECTURE §4.6). With a configured provider the model answers using the
 // read-only tools; without one (or when it fails) the last question is answered by the rule-based
@@ -34,6 +37,8 @@ export const assistantRequestSchema = z.object({
     .min(1)
     .max(MAX_MESSAGES)
     .refine((m) => m.at(-1)?.role === "user", "last message must be from the user"),
+  /** Product page the widget was opened on: "bu ürün" refers to it. */
+  productSlug: z.string().max(120).refine(isValidSlug).optional(),
 });
 export type AssistantRequest = z.infer<typeof assistantRequestSchema>;
 
@@ -71,6 +76,14 @@ YANIT BİÇİMİ
 - Düz metin yaz: Markdown, başlık, kalın yazı, tablo veya kod bloğu kullanma. Liste gerekiyorsa satır başında "- " kullan.
 - Önerdiğin ürünleri tam adlarıyla an ve neden uygun olduklarını bir cümleyle açıkla (ör. "16 GB RAM ve 512 GB SSD, bütçenin altında"). Arayüz ürün kartlarını ayrıca gösterir, bağlantı veya görsel yazma.
 - Karşılaştırmada yalnızca farklı olan önemli özellikleri ve fiyat farkını öne çıkar.
+
+SİTE BİLGİSİ (siteyle ilgili sorularda kullan)
+- Ürün arama ve filtreleme: kategori, marka, fiyat aralığı, teknik özellikler (RAM, depolama, ekran vb.), stokta olanlar, birden fazla satıcısı olanlar.
+- Her ürün sayfasında satıcıların teklifleri en ucuzdan pahalıya listelenir; fiyat geçmişi grafiği ve teknik özellikler bulunur.
+- Karşılaştırma (/compare): en fazla 4 ürün yan yana, farklı özellikler işaretlenir.
+- Favoriler (/favorites) ve siparişler (/orders) için üye girişi gerekir; kayıt ücretsizdir (/register).
+- Ödeme demo/simüle edilmiştir: kart bilgisi istenmez, gerçek ödeme alınmaz. Kargo ücreti hesaplanmaz. Kargodaki sipariş iptal edilemez, iade akışı yoktur.
+- Satıcılar kendi panellerinden teklif, fiyat ve stok yönetir.
 
 SINIRLAR
 - Sipariş veremez, sepete ekleyemez, ödeme alamaz, kullanıcının hesabına, siparişlerine veya adreslerine erişemezsin. Bunlar sorulursa ilgili sayfayı söyle: Sepet (/cart), Siparişlerim (/orders), Favoriler (/favorites), Karşılaştır (/compare).
@@ -119,15 +132,55 @@ function dedupe(cards: SearchResultCard[]): SearchResultCard[] {
   return cards.filter((c) => (seen.has(c.slug) ? false : (seen.add(c.slug), true))).slice(0, MAX_CARDS);
 }
 
+/** Rule-mode answer about the product page the user is on: data straight from the catalog. */
+function emitProductSummary(p: ProductDetail, emit: (e: AssistantEvent) => void) {
+  const offers = p.variants.flatMap((v) => v.offers);
+  const lowest = offers.reduce<(typeof offers)[number] | undefined>(
+    (min, o) => (!min || toMoney(o.price).lessThan(min.price) ? o : min),
+    undefined,
+  );
+  emit({
+    type: "notice",
+    messageKey: lowest ? "assistant.product.summary" : "assistant.product.noOffers",
+    values: {
+      name: p.name,
+      brand: p.brand.name,
+      category: p.category.name,
+      price: lowest?.price ?? "",
+      seller: lowest?.seller.name ?? "",
+      offers: offers.length,
+      sellers: new Set(offers.map((o) => o.seller.slug)).size,
+      variants: p.variants.length,
+    },
+  });
+  const specs = (p.variants[0]?.attributes ?? []).slice(0, 6).map((a) => `${a.label}: ${a.value}`);
+  if (specs.length)
+    emit({ type: "notice", messageKey: "assistant.product.specs", values: { specs: specs.join(" · ") } });
+  emit({ type: "products", items: [cardFromDetail(p)] });
+}
+
 /** Rule-based answer to the last user message: understood filters + matching products. */
 async function answerWithRules(
   question: string,
   vocabulary: QueryVocabulary,
   emit: (e: AssistantEvent) => void,
+  product: ProductDetail | null = null,
 ): Promise<void> {
   const { parsed } = await understandQuery(question, vocabulary).catch(() => ({ parsed: null }));
   if (!parsed) {
     emit({ type: "notice", messageKey: "assistant.rules.failed" });
+    return;
+  }
+  // On a product page a question without search criteria ("bu ürün nasıl?") is about that product.
+  const hasCriteria = Boolean(
+    parsed.category ||
+    parsed.brands?.length ||
+    parsed.attributes.length ||
+    parsed.minPrice ||
+    parsed.maxPrice,
+  );
+  if (product && !hasCriteria) {
+    emitProductSummary(product, emit);
     return;
   }
   emit({ type: "understood", items: parsed.understood, searchHref: searchHref(parsed) });
@@ -153,10 +206,11 @@ export async function runAssistant(
   const provider = getAIProvider();
   const vocabulary = await loadQueryVocabulary();
   const question = request.messages.at(-1)!.content;
+  const product = request.productSlug ? await getPublishedProduct(request.productSlug) : null;
 
   if (!provider.enabled) {
     emit({ type: "mode", mode: "rules" });
-    await answerWithRules(question, vocabulary, emit);
+    await answerWithRules(question, vocabulary, emit, product);
     emit({ type: "done" });
     return;
   }
@@ -164,7 +218,10 @@ export async function runAssistant(
   emit({ type: "mode", mode: "ai" });
   const messages: AIMessage[] = request.messages.map((m) => ({ role: m.role, content: m.content }));
   const cards: SearchResultCard[] = [];
-  const system = `${SYSTEM_PROMPT}\n\n${catalogPrompt(vocabulary)}`;
+  const context = product
+    ? `BAĞLAM: Kullanıcı şu an "${product.name}" ürününün sayfasında (slug: ${product.slug}). "Bu ürün" bu üründür; bilgi vermeden önce get_product_details ile güncel teklifleri ve özellikleri al. Benzer ürün sorulursa aynı kategoride (${product.category.slug}) ara.`
+    : null;
+  const system = [SYSTEM_PROMPT, catalogPrompt(vocabulary), context].filter(Boolean).join("\n\n");
   let answer = "";
   try {
     for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
@@ -200,7 +257,7 @@ export async function runAssistant(
     if (!(error instanceof AIUnavailableError)) throw error;
     emit({ type: "notice", messageKey: `assistant.errors.${error.messageKey}` });
     emit({ type: "mode", mode: "rules" });
-    await answerWithRules(question, vocabulary, emit);
+    await answerWithRules(question, vocabulary, emit, product);
   }
   emit({ type: "done" });
 }
