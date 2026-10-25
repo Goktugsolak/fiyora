@@ -20,6 +20,7 @@
     "test:e2e": "npm run build && playwright test",
     "test:e2e:only": "playwright test",
     "test:ai": "vitest run tests/smoke",
+    "images:fetch": "tsx scripts/fetch-product-images.mts",
     "test:watch": "vitest tests/unit",
     "eval:normalization": "tsx scripts/eval-normalization.ts",
     "check:secrets": "node scripts/check-build-secrets.mjs",
