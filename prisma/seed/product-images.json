@@ -1,62 +1,6 @@
 {
   "gaming-laptop": [
     {
-      "file": "gaming-laptop-1.webp",
-      "title": "Gaming Laptop Low Price",
-      "creator": "gamerszone9414",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/198813963@N07/53071062378"
-    },
-    {
-      "file": "gaming-laptop-2.webp",
-      "title": "Republic of Gamers",
-      "creator": "chooyutshing",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/25802865@N08/54875159037"
-    },
-    {
-      "file": "gaming-laptop-3.webp",
-      "title": "Pygame-CE",
-      "creator": "Schockwellenreiter",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/14539247@N00/54568999761"
-    },
-    {
-      "file": "gaming-laptop-4.webp",
-      "title": "Pygame-CE",
-      "creator": "Schockwellenreiter",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/14539247@N00/54568999701"
-    },
-    {
-      "file": "gaming-laptop-5.webp",
-      "title": "Pygame-CE",
-      "creator": "Schockwellenreiter",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/14539247@N00/54569224488"
-    },
-    {
-      "file": "gaming-laptop-6.webp",
-      "title": "Pygame-CE",
-      "creator": "Schockwellenreiter",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/14539247@N00/54569184319"
-    },
-    {
-      "file": "gaming-laptop-7.webp",
-      "title": "Pygame-CE",
-      "creator": "Schockwellenreiter",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/14539247@N00/54568130047"
-    },
-    {
       "file": "gaming-laptop-8.webp",
       "title": "Laptop Keyboard",
       "creator": "One Idea LLC",
@@ -71,14 +15,6 @@
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/laptop-keyboard-DLVKWMG6O2"
-    },
-    {
-      "file": "gaming-laptop-10.webp",
-      "title": "Laptop Keyboard",
-      "creator": "Jeffrey Betts",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/laptop-keyboard-8DNUWZ2MEN"
     }
   ],
   "laptop": [
@@ -91,30 +27,6 @@
       "landingUrl": "https://stocksnap.io/photo/laptop-computer-4O4FZUVSIU"
     },
     {
-      "file": "laptop-2.webp",
-      "title": "Smartphone Mobile",
-      "creator": "Negative Space",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/smartphone-mobile-IU6HNPC2NT"
-    },
-    {
-      "file": "laptop-3.webp",
-      "title": "Computer Office",
-      "creator": "Lukas",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/computer-office-XGXORJWZIX"
-    },
-    {
-      "file": "laptop-4.webp",
-      "title": "Business Office",
-      "creator": "Wilfred Iven",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/business-office-FY58O0P400"
-    },
-    {
       "file": "laptop-5.webp",
       "title": "Laptop Mac",
       "creator": "Matthew Henry",
@@ -123,39 +35,15 @@
       "landingUrl": "https://stocksnap.io/photo/laptop-mac-OR7D4PANCK"
     },
     {
-      "file": "laptop-6.webp",
-      "title": "Office Work",
-      "creator": "Monoar Rahman",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/office-work-ET13T3T5A9"
-    },
-    {
       "file": "laptop-7.webp",
       "title": "Macbookair Laptop",
       "creator": "Startup Stock Photos",
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/macbookair-laptop-6DIRQYGLXT"
-    },
-    {
-      "file": "laptop-8.webp",
-      "title": "Office Work",
-      "creator": "Jeffrey Betts",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/office-work-91WZ32J28K"
     }
   ],
   "phone": [
-    {
-      "file": "phone-1.webp",
-      "title": "Focus on the Smartphone",
-      "creator": "Skinny Guy Lover",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/154082794@N08/25959991057"
-    },
     {
       "file": "phone-2.webp",
       "title": "Smartphone Mobile",
@@ -165,28 +53,12 @@
       "landingUrl": "https://stocksnap.io/photo/smartphone-mobile-IU6HNPC2NT"
     },
     {
-      "file": "phone-3.webp",
-      "title": "Mobile Smartphone",
-      "creator": "JESHOOTS.com",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/mobile-smartphone-DLITZEAVJJ"
-    },
-    {
       "file": "phone-4.webp",
       "title": "Smartphone Mobile",
       "creator": "Negative Space",
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/smartphone-mobile-O4V3KXZI1T"
-    },
-    {
-      "file": "phone-5.webp",
-      "title": "Woman Smartphone",
-      "creator": "Icons8 team",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/woman-smartphone-MLEPUKHYUU"
     },
     {
       "file": "phone-6.webp",
@@ -205,14 +77,6 @@
       "landingUrl": "https://stocksnap.io/photo/smartphone-cellphone-J58JT39MOI"
     },
     {
-      "file": "phone-8.webp",
-      "title": "Smartphone Mobile",
-      "creator": "JESHOOTS.com",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/smartphone-mobile-2ZHFKWXCTQ"
-    },
-    {
       "file": "phone-9.webp",
       "title": "Mobile Smartphone",
       "creator": "Shotstash.com",
@@ -229,33 +93,8 @@
       "landingUrl": "https://stocksnap.io/photo/mobile-smartphone-QFEXEVWKFD"
     }
   ],
-  "tablet": [
-    {
-      "file": "tablet-1.webp",
-      "title": "Office Work",
-      "creator": "Monoar Rahman",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/office-work-ET13T3T5A9"
-    },
-    {
-      "file": "tablet-2.webp",
-      "title": "Business Working",
-      "creator": "Direct Media",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/business-working-RRJH1KMRMW"
-    }
-  ],
+  "tablet": [],
   "monitor": [
-    {
-      "file": "monitor-1.webp",
-      "title": "Computer Monitors",
-      "creator": "Tran Mau Tri Tam",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/computer-monitors-SLZRDLFT96"
-    },
     {
       "file": "monitor-2.webp",
       "title": "Coding Programming",
@@ -263,30 +102,6 @@
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/coding-programming-SCC00WCQ3I"
-    },
-    {
-      "file": "monitor-3.webp",
-      "title": "DART — Earth's first planetary defense mission",
-      "creator": "jurvetson",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/44124348109@N01/51708994661"
-    },
-    {
-      "file": "monitor-4.webp",
-      "title": "Mac Desktop",
-      "creator": "Andrew Pons",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/mac-desktop-UCEBZORVVB"
-    },
-    {
-      "file": "monitor-5.webp",
-      "title": "Deindividuation",
-      "creator": "₡ґǘșϯγ Ɗᶏ Ⱪᶅṏⱳդ",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/148598741@N02/52654854957"
     },
     {
       "file": "monitor-6.webp",
@@ -297,36 +112,12 @@
       "landingUrl": "https://stocksnap.io/photo/home-office-QUU0AQABSN"
     },
     {
-      "file": "monitor-7.webp",
-      "title": "Photoshop Graphicdesign",
-      "creator": "Startup Stock Photos",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/photoshop-graphicdesign-JA1HKXSB6M"
-    },
-    {
-      "file": "monitor-8.webp",
-      "title": "Mac Computer",
-      "creator": "Ilya Pavlov",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/mac-computer-0R3YHO1GCM"
-    },
-    {
       "file": "monitor-9.webp",
       "title": "Office Desk",
       "creator": "Startup Stock Photos",
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/office-desk-MWVZ2HPTP0"
-    },
-    {
-      "file": "monitor-10.webp",
-      "title": "Typing Working",
-      "creator": "Startup Stock Photos",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/typing-working-ARCKFUOEWN"
     }
   ],
   "jeans": [
@@ -347,14 +138,6 @@
       "landingUrl": "https://stocksnap.io/photo/jeans-denim-B60BX1Z63M"
     },
     {
-      "file": "jeans-3.webp",
-      "title": "Denim",
-      "creator": "marcostetter",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/149556095@N03/51784301470"
-    },
-    {
       "file": "jeans-4.webp",
       "title": "Trees Branches",
       "creator": "Redd Angelo",
@@ -363,52 +146,12 @@
       "landingUrl": "https://stocksnap.io/photo/trees-branches-IF5KLYRPJT"
     },
     {
-      "file": "jeans-5.webp",
-      "title": "Waiting Taxi",
-      "creator": "JESHOOTS.com",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/waiting-taxi-VROPE3A39O"
-    },
-    {
       "file": "jeans-6.webp",
       "title": "Legs Nature",
       "creator": "Kaboompics.com",
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/legs-nature-ZQM09AVQOA"
-    },
-    {
-      "file": "jeans-7.webp",
-      "title": "Asian Amateur Tiffany - Sexy Bent Over Bra and Jeans Tease",
-      "creator": "tiffanyartistmodel",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/194724223@N02/55232598791"
-    },
-    {
-      "file": "jeans-8.webp",
-      "title": "Asian Amateur Tiffany - Sexy Backless Bodysuit Sunset Coastline",
-      "creator": "tiffanyartistmodel",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/194724223@N02/55231885022"
-    },
-    {
-      "file": "jeans-9.webp",
-      "title": "Asian Amateur Tiffany - Sexy Backless Bodysuit Sunset Coastline",
-      "creator": "tiffanyartistmodel",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/194724223@N02/55233041139"
-    },
-    {
-      "file": "jeans-10.webp",
-      "title": "Boy Child",
-      "creator": "Ryan McGuire",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/boy-child-37816BB9BB"
     }
   ],
   "denim-jacket": [
@@ -421,36 +164,12 @@
       "landingUrl": "https://www.rawpixel.com/image/8849885/denim-jacket-designed-arthur-mcgee"
     },
     {
-      "file": "denim-jacket-2.webp",
-      "title": "Man denim jacket holds guitar",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/3283472/free-photo-image-guitar-musician-rock-festival"
-    },
-    {
-      "file": "denim-jacket-3.webp",
-      "title": "Boy Child",
-      "creator": "Leeroy",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/boy-child-R0C7A5M4WB"
-    },
-    {
       "file": "denim-jacket-4.webp",
       "title": "Blue Denim",
       "creator": "Benjamin Voros",
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/blue-denim-BWPRK5DEF0"
-    },
-    {
-      "file": "denim-jacket-5.webp",
-      "title": "Asian Amateur Tiffany - Sexy Patterned Dress Outdoor Sculpture Park Storm King",
-      "creator": "tiffanyartistmodel",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/194724223@N02/55233297885"
     },
     {
       "file": "denim-jacket-6.webp",
@@ -461,30 +180,6 @@
       "landingUrl": "https://stocksnap.io/photo/guy-man-32ZVN7GBO4"
     },
     {
-      "file": "denim-jacket-7.webp",
-      "title": "Asian Amateur Tiffany - Boat Trip and Waterfront Sunset Portrait",
-      "creator": "tiffanyartistmodel",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/194724223@N02/55233298000"
-    },
-    {
-      "file": "denim-jacket-8.webp",
-      "title": "Asian Amateur Tiffany - Boat Trip and Waterfront Sunset Portrait",
-      "creator": "tiffanyartistmodel",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/194724223@N02/55232891726"
-    },
-    {
-      "file": "denim-jacket-9.webp",
-      "title": "Young Woman",
-      "creator": "Caleb George",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/young-woman-4AA84B1A5E"
-    },
-    {
       "file": "denim-jacket-10.webp",
       "title": "Guy Man",
       "creator": "Lucas Sankey",
@@ -493,227 +188,9 @@
       "landingUrl": "https://stocksnap.io/photo/guy-man-ZD0H1JN5LR"
     }
   ],
-  "shorts": [
-    {
-      "file": "shorts-1.webp",
-      "title": "Texas Foot Model Alicia | Pink Shorts 1",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51566665337"
-    },
-    {
-      "file": "shorts-2.webp",
-      "title": "Texas Foot Model Alicia | Pink Shorts 2",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51567705088"
-    },
-    {
-      "file": "shorts-3.webp",
-      "title": "Unwrap Mrs. Claus - Feet & Soles Christmas 7",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51771949889"
-    },
-    {
-      "file": "shorts-4.webp",
-      "title": "Texas Foot Model Alicia Dwyer - Legs Up & Spread Eagle",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51850337522"
-    },
-    {
-      "file": "shorts-5.webp",
-      "title": "Alicia as Mrs. Claus - Merry Soles 1",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51768387461"
-    },
-    {
-      "file": "shorts-6.webp",
-      "title": "Party Like It's 2022 - Happy New Year!",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51791503473"
-    },
-    {
-      "file": "shorts-7.webp",
-      "title": "Feet, Soles, Toe Rings - Alicia Barefoot",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51930376917"
-    },
-    {
-      "file": "shorts-8.webp",
-      "title": "Unwrap Mrs. Claus - Feet & Soles Christmas 10",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51770485177"
-    },
-    {
-      "file": "shorts-9.webp",
-      "title": "Alicia Dwyer Fasionable In Boots",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51891030625"
-    },
-    {
-      "file": "shorts-10.webp",
-      "title": "Autumn Color - Modeling Legs & Feet 3",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51696919456"
-    }
-  ],
-  "skirt": [
-    {
-      "file": "skirt-1.webp",
-      "title": "Wrinkledgal. Barefoot soles in denim skirt 4",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/52667727846"
-    },
-    {
-      "file": "skirt-2.webp",
-      "title": "Wrinkledgal. Barefoot soles in denim skirt 1",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/52668230703"
-    },
-    {
-      "file": "skirt-3.webp",
-      "title": "Wrinkledgal. Barefoot soles in denim skirt 2",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/52667727881"
-    },
-    {
-      "file": "skirt-4.webp",
-      "title": "Sunset Sunshine",
-      "creator": "Julia Caesar",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/sunset-sunshine-XN9JPVP0XE"
-    },
-    {
-      "file": "skirt-5.webp",
-      "title": "Suits Shoes",
-      "creator": "Gili Benita",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/suits-shoes-YK0P22J6D7"
-    },
-    {
-      "file": "skirt-6.webp",
-      "title": "March1977no146",
-      "creator": "mat78au",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/151193136@N06/51753377135"
-    },
-    {
-      "file": "skirt-7.webp",
-      "title": "Woman Girl",
-      "creator": "Brooke Cagle",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/woman-girl-BR8CY39YZY"
-    },
-    {
-      "file": "skirt-8.webp",
-      "title": "April1977no104",
-      "creator": "mat78au",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/151193136@N06/51881407464"
-    },
-    {
-      "file": "skirt-9.webp",
-      "title": "Get Ready with Me vol. 0024 - Leaving 2023 behind",
-      "creator": "slbeatricevandervoort",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/194115620@N05/53433874548"
-    },
-    {
-      "file": "skirt-10.webp",
-      "title": "March1977no138",
-      "creator": "mat78au",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/151193136@N06/51753127064"
-    }
-  ],
+  "shorts": [],
+  "skirt": [],
   "dress": [
-    {
-      "file": "dress-1.webp",
-      "title": "Little Black Dress & Pantyhose",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51318152086"
-    },
-    {
-      "file": "dress-2.webp",
-      "title": "WILD FASHION & JUMO",
-      "creator": "Rachel McDonnell - MISS V♛ PORTUGAL 2017",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/94960413@N07/48017193981"
-    },
-    {
-      "file": "dress-3.webp",
-      "title": "Girls Friends",
-      "creator": "Julia Caesar",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/girls-friends-YSWBX4I5PP"
-    },
-    {
-      "file": "dress-4.webp",
-      "title": "The Blue Coat Children Maidstone Museum",
-      "creator": "JOHN K THORNE",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/89918055@N05/51898867922"
-    },
-    {
-      "file": "dress-5.webp",
-      "title": "The 7th Annual Gala Awards 2022 09891478183",
-      "creator": "videek",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/193845755@N03/51933295693"
-    },
-    {
-      "file": "dress-6.webp",
-      "title": "Wedding Marriage",
-      "creator": "Nathan Walker",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/wedding-marriage-T5ZR7KSJZQ"
-    },
-    {
-      "file": "dress-7.webp",
-      "title": "Thoro'fare, Woodbridge (postcard printed c.1919; used 1929)",
-      "creator": "David Gobbitt",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/13396689@N02/51315996210"
-    },
     {
       "file": "dress-8.webp",
       "title": "Woman Dress",
@@ -741,76 +218,12 @@
   ],
   "tshirt": [
     {
-      "file": "tshirt-1.webp",
-      "title": "Cccp - Lake Placid - New York - Golden Arrow Lakeside Resort - Entrance - Red T-Shirt",
-      "creator": "Onasill - Bill Badzo - 149 Million Views - Thank Y",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/7156765@N05/51540792955"
-    },
-    {
       "file": "tshirt-2.webp",
       "title": "Horizontal shot of happy young Asian woman points away on copy space, demonstrates something good, wears white t shirt, helps pick best choice, recommends product, models over pink background",
       "creator": "skeyndor.oficial",
       "source": "flickr",
       "license": "cc0",
       "landingUrl": "https://www.flickr.com/photos/57794015@N05/51974969566"
-    },
-    {
-      "file": "tshirt-3.webp",
-      "title": "Karl Krogstad fusing with his painting, in black Support Our (Storm Trooper) Troops T-shirt, fashion, fine artist, paintings, Ballard, Seattle, Washington, USA",
-      "creator": "Wonderlane",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/71401718@N00/49168253972"
-    },
-    {
-      "file": "tshirt-4.webp",
-      "title": "Karl Krogstad, expressive, in black Support Our Troops (Storm Troopers) T-shirt, fashion, fine artist, director, paintings, Ballard, Seattle, Washington, USA",
-      "creator": "Wonderlane",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/71401718@N00/49168025101"
-    },
-    {
-      "file": "tshirt-5.webp",
-      "title": "Put This on Your T-Shirt",
-      "creator": "Glen Bledsoe",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/22501424@N00/53145095577"
-    },
-    {
-      "file": "tshirt-6.webp",
-      "title": "Asian Amateur Tiffany - Black T-Shirt and Baseball Cap Tongue Out Portrait",
-      "creator": "tiffanyartistmodel",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/194724223@N02/55231884897"
-    },
-    {
-      "file": "tshirt-7.webp",
-      "title": "I got my new t-shirt! Click on the link in my bio if you want one.",
-      "creator": "Kim Siever",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/57873306@N00/51370979125"
-    },
-    {
-      "file": "tshirt-8.webp",
-      "title": "T-Shirts",
-      "creator": "chooyutshing",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/25802865@N08/55095164057"
-    },
-    {
-      "file": "tshirt-9.webp",
-      "title": "American Football T-Shirt Mockup",
-      "creator": "teesxpert",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/196678395@N03/52434189703"
     }
   ],
   "hoodie": [
@@ -829,33 +242,9 @@
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/man-casual-XYQ5LBSIPZ"
-    },
-    {
-      "file": "hoodie-3.webp",
-      "title": "Empty man hoodie",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/6042652/photo-image-face-public-domain-person"
-    },
-    {
-      "file": "hoodie-4.webp",
-      "title": "Jacket Pants (c. 1938) Hal",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/10080344/jacket-and-pants-c-1938-hal-blakeley"
     }
   ],
   "knitwear": [
-    {
-      "file": "knitwear-1.webp",
-      "title": "Woman knitting sweater",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/6035507/photo-image-public-domain-hand-person"
-    },
     {
       "file": "knitwear-2.webp",
       "title": "Free gray knit sweater closeup",
@@ -889,14 +278,6 @@
       "landingUrl": "https://stocksnap.io/photo/people-woman-VAJQVU6TXL"
     },
     {
-      "file": "knitwear-6.webp",
-      "title": "State Child Abuse Prevention Symbol - Blue Ribbon",
-      "creator": "MissouriStateArchives",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/62812729@N06/55225899373"
-    },
-    {
       "file": "knitwear-7.webp",
       "title": "Sweater table",
       "creator": null,
@@ -911,49 +292,9 @@
       "source": "rawpixel",
       "license": "cc0",
       "landingUrl": "https://www.rawpixel.com/image/6042659/photo-image-public-domain-free"
-    },
-    {
-      "file": "knitwear-9.webp",
-      "title": "Coloful fabric",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/6030197/coloful-fabric-free-public-domain-cc0-image"
-    },
-    {
-      "file": "knitwear-10.webp",
-      "title": "Skirt Bodice Beaded Decoration (c",
-      "creator": "rijksmuseum",
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/13746294/photo-image-person-clothing-public-domain"
     }
   ],
   "coat": [
-    {
-      "file": "coat-1.webp",
-      "title": "Girl Woman",
-      "creator": "Ben Waardenburg",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/girl-woman-1L3MEIRBTX"
-    },
-    {
-      "file": "coat-2.webp",
-      "title": "Girl Woman",
-      "creator": "Paul Green",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/girl-woman-F9JIZ1ZPOT"
-    },
-    {
-      "file": "coat-3.webp",
-      "title": "Couple Holdinghands",
-      "creator": "Pavel Badrtdinov",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/couple-holdinghands-UIM4X385QF"
-    },
     {
       "file": "coat-4.webp",
       "title": "Girl Woman",
@@ -963,79 +304,15 @@
       "landingUrl": "https://stocksnap.io/photo/girl-woman-1L5F5R0M42"
     },
     {
-      "file": "coat-5.webp",
-      "title": "June1977no164",
-      "creator": "mat78au",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/151193136@N06/52094107125"
-    },
-    {
-      "file": "coat-6.webp",
-      "title": "April1977no114",
-      "creator": "mat78au",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/151193136@N06/51880151552"
-    },
-    {
-      "file": "coat-7.webp",
-      "title": "May1977no162",
-      "creator": "mat78au",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/151193136@N06/52000909182"
-    },
-    {
       "file": "coat-8.webp",
       "title": "Model Pose",
       "creator": "Daria Shevtsova",
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/model-pose-Q8FQMQWYKB"
-    },
-    {
-      "file": "coat-9.webp",
-      "title": "March1977no160",
-      "creator": "mat78au",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/151193136@N06/51753192449"
-    },
-    {
-      "file": "coat-10.webp",
-      "title": "June1977no115",
-      "creator": "mat78au",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/151193136@N06/52093368108"
     }
   ],
   "shirt": [
-    {
-      "file": "shirt-1.webp",
-      "title": "Teenager with blank white shirt",
-      "creator": "Josh Matthew",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/195587980@N04/52064464165"
-    },
-    {
-      "file": "shirt-2.webp",
-      "title": "Shirt Tshirt",
-      "creator": "Pawel Kadysz",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/shirt-tshirt-PLFB4I53U4"
-    },
-    {
-      "file": "shirt-3.webp",
-      "title": "Clothes Sweaters",
-      "creator": "Michal Kulesza",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/clothes-sweaters-OA0AFM3HYZ"
-    },
     {
       "file": "shirt-4.webp",
       "title": "Clothes Shirts",
@@ -1045,28 +322,12 @@
       "landingUrl": "https://stocksnap.io/photo/clothes-shirts-DDAA823B04"
     },
     {
-      "file": "shirt-5.webp",
-      "title": "Horizontal shot of happy young Asian woman points away on copy space, demonstrates something good, wears white t shirt, helps pick best choice, recommends product, models over pink background",
-      "creator": "skeyndor.oficial",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/57794015@N05/51974969566"
-    },
-    {
       "file": "shirt-6.webp",
       "title": "Clothes Shirts",
       "creator": "Jay Mantri",
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/clothes-shirts-BD2F94946C"
-    },
-    {
-      "file": "shirt-7.webp",
-      "title": "Asian Amateur Tiffany - Sexy Grey Linen Shirt Indoor Portrait",
-      "creator": "tiffanyartistmodel",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/194724223@N02/55233377565"
     },
     {
       "file": "shirt-8.webp",
@@ -1083,14 +344,6 @@
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/clothes-fashion-XKWNU0JJ9U"
-    },
-    {
-      "file": "shirt-10.webp",
-      "title": "Asian Amateur Tiffany - Sexy Grey Linen Shirt Indoor Portrait",
-      "creator": "tiffanyartistmodel",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/194724223@N02/55232972876"
     }
   ],
   "trousers": [
@@ -1132,14 +385,6 @@
   ],
   "hair-dryer": [
     {
-      "file": "hair-dryer-1.webp",
-      "title": "Princess Castle",
-      "creator": "Mirror Macabre",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/56937323@N04/52326798915"
-    },
-    {
       "file": "hair-dryer-2.webp",
       "title": "Woman Hair",
       "creator": "Healthy Living",
@@ -1154,60 +399,10 @@
       "source": "rawpixel",
       "license": "cc0",
       "landingUrl": "https://www.rawpixel.com/image/5907502/image-public-domain-woman-beauty"
-    },
-    {
-      "file": "hair-dryer-4.webp",
-      "title": "Diffraction electrons microcrystallitic crystals powders;",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/14006055/photo-image-background-art-pattern"
     }
   ],
-  "hair-straightener": [
-    {
-      "file": "hair-straightener-1.webp",
-      "title": "Girl straightening her hair, 1902",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/8864035/image-art-public-domain-woman"
-    },
-    {
-      "file": "hair-straightener-2.webp",
-      "title": "Girl straightening her hair, 1909",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/9819352/girl-straightening-her-hair-1909"
-    },
-    {
-      "file": "hair-straightener-3.webp",
-      "title": "'Carrefour de St Jean et",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/7666845/image-art-vintage-public-domain"
-    }
-  ],
-  "shampoo": [
-    {
-      "file": "shampoo-1.webp",
-      "title": "Bottles shampoo lotions manufactured C.L",
-      "creator": "libraryofcongress",
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/7005551/photo-image-vintage-design-public-domain"
-    },
-    {
-      "file": "shampoo-2.webp",
-      "title": "Cincinnati CBP Finds Liquid Heroin",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/8726303/photo-image-border-public-domain"
-    }
-  ],
+  "hair-straightener": [],
+  "shampoo": [],
   "serum": [
     {
       "file": "serum-1.webp",
@@ -1219,67 +414,10 @@
     }
   ],
   "cream": [],
-  "deodorant": [
-    {
-      "file": "deodorant-1.webp",
-      "title": "Aroma-matic",
-      "creator": "CBestopher",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/70925741@N05/54441984465"
-    },
-    {
-      "file": "deodorant-2.webp",
-      "title": "Leaflet advertising Bromo paper toilet",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/14021843/image-paper-book-water"
-    }
-  ],
+  "deodorant": [],
   "beauty-device": [],
   "scale": [],
   "mirror": [
-    {
-      "file": "mirror-1.webp",
-      "title": "Makeup Mirror",
-      "creator": "Candace McDaniel",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/makeup-mirror-BHJJXSKVTD"
-    },
-    {
-      "file": "mirror-2.webp",
-      "title": "Beauty Salon",
-      "creator": "Leeroy",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/beauty-salon-0AA03E91E8"
-    },
-    {
-      "file": "mirror-3.webp",
-      "title": "Makeup Brush",
-      "creator": "Freestocks.org",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/makeup-brush-EXKVSL1OHJ"
-    },
-    {
-      "file": "mirror-4.webp",
-      "title": "People Women",
-      "creator": "Flaunter .com",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/people-women-F08ZV0M412"
-    },
-    {
-      "file": "mirror-5.webp",
-      "title": "Dragqueen Makeup",
-      "creator": "Travel Coffee Book",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/dragqueen-makeup-1BB02FC660"
-    },
     {
       "file": "mirror-6.webp",
       "title": "Makeup Beauty",
@@ -1289,36 +427,12 @@
       "landingUrl": "https://stocksnap.io/photo/makeup-beauty-SSSLXNZ1RQ"
     },
     {
-      "file": "mirror-7.webp",
-      "title": "Earring Pierce",
-      "creator": "Terje Sollie",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/earring-pierce-FEUMZDZO2A"
-    },
-    {
       "file": "mirror-8.webp",
       "title": "Woman Mirror",
       "creator": "Candace McDaniel",
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/woman-mirror-6ZANDTLIFX"
-    },
-    {
-      "file": "mirror-9.webp",
-      "title": "Makeup Woman",
-      "creator": "Matt Moloney",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/makeup-woman-89XBUQFTSG"
-    },
-    {
-      "file": "mirror-10.webp",
-      "title": "Makeup Brush",
-      "creator": "Matt Moloney",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/makeup-brush-DLWMP0HB4Y"
     }
   ],
   "grooming-kit": [],
@@ -1330,46 +444,6 @@
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/perfume-bottle-0BZ1W3NNQK"
-    },
-    {
-      "file": "perfume-2.webp",
-      "title": "Perfume Bottle | 1830–70",
-      "creator": "museado",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/200781279@N05/53903359860"
-    },
-    {
-      "file": "perfume-3.webp",
-      "title": "Perfume bottles",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/6027555/perfume-bottles-free-public-domain-cc0-photo"
-    },
-    {
-      "file": "perfume-4.webp",
-      "title": "Perfume bottle. Original Minneapolis Institute",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/7656646/photo-image-vintage-art-public-domain"
-    },
-    {
-      "file": "perfume-5.webp",
-      "title": "Perfume Bottle (ca. 1938) Ralph",
-      "creator": "nationalgalleryofart",
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/8231712/perfume-bottle-ca-1938-ralph-atkinson"
-    },
-    {
-      "file": "perfume-6.webp",
-      "title": "Perfume bottle",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/7475778/perfume-bottle"
     },
     {
       "file": "perfume-7.webp",
@@ -1386,22 +460,6 @@
       "source": "rawpixel",
       "license": "cc0",
       "landingUrl": "https://www.rawpixel.com/image/6113206/photo-image-public-domain-pink-beauty"
-    },
-    {
-      "file": "perfume-9.webp",
-      "title": "Perfume Bottle (c. 1936) William",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/10067581/perfume-bottle-c-1936-william-shearwood"
-    },
-    {
-      "file": "perfume-10.webp",
-      "title": "Glass perfume bottle",
-      "creator": "themet",
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/8364733/glass-perfume-bottle"
     }
   ],
   "lipstick": [
@@ -1414,68 +472,12 @@
       "landingUrl": "https://stocksnap.io/photo/woman-lipstick-UUW7JAWUU1"
     },
     {
-      "file": "lipstick-2.webp",
-      "title": "Lipstick Beauty",
-      "creator": "Valeria Boltneva",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/lipstick-beauty-7BQYY7CGAE"
-    },
-    {
-      "file": "lipstick-3.webp",
-      "title": "Lipstick Beauty",
-      "creator": "Valeria Boltneva",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/lipstick-beauty-WHDW45WQ8D"
-    },
-    {
-      "file": "lipstick-4.webp",
-      "title": "Lipstick Beauty",
-      "creator": "Freestocks.org",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/lipstick-beauty-LIDZNETFVF"
-    },
-    {
-      "file": "lipstick-5.webp",
-      "title": "Lipstick Beauty",
-      "creator": "Cristian Loayza",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/lipstick-beauty-6EKDFTJ84Y"
-    },
-    {
-      "file": "lipstick-6.webp",
-      "title": "Lipstick Beauty",
-      "creator": "Valeria Boltneva",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/lipstick-beauty-NSV6AQHTLP"
-    },
-    {
-      "file": "lipstick-7.webp",
-      "title": "Lipstick on the wall",
-      "creator": "4ry4n-g",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/186385391@N03/52047830042"
-    },
-    {
       "file": "lipstick-8.webp",
       "title": "Free lipsticks swatch photo",
       "creator": null,
       "source": "rawpixel",
       "license": "cc0",
       "landingUrl": "https://www.rawpixel.com/image/5904904/photo-image-face-white-background-public-domain"
-    },
-    {
-      "file": "lipstick-9.webp",
-      "title": "Woman wearing red lipstick close",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/5927030/photo-image-public-domain-people-red"
     },
     {
       "file": "lipstick-10.webp",
@@ -1540,54 +542,6 @@
   ],
   "nail-polish": [
     {
-      "file": "nail-polish-1.webp",
-      "title": "If you’re going to wear nail polish as a guy, it might as well be pink and contain sparkles.",
-      "creator": "Kim Siever",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/57873306@N00/51358867716"
-    },
-    {
-      "file": "nail-polish-2.webp",
-      "title": "Female foot black nail polish",
-      "creator": "aifootmodels",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/203934837@N07/54980525578"
-    },
-    {
-      "file": "nail-polish-3.webp",
-      "title": "Wrinkled Soles & Feet In Baby Blue Polish",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51834099145"
-    },
-    {
-      "file": "nail-polish-4.webp",
-      "title": "Wrinkled Soles & Feet In Baby Blue Polish 1",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51833717794"
-    },
-    {
-      "file": "nail-polish-5.webp",
-      "title": "Olympics Of Feet",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51359520362"
-    },
-    {
-      "file": "nail-polish-6.webp",
-      "title": "Feet & Toe Rings In Baby Blue Polish",
-      "creator": "wrinkledgal",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/184513163@N07/51833363946"
-    },
-    {
       "file": "nail-polish-7.webp",
       "title": "Background Fashion",
       "creator": "Sarah Pflug",
@@ -1596,28 +550,12 @@
       "landingUrl": "https://stocksnap.io/photo/background-fashion-S6RLOBPAOZ"
     },
     {
-      "file": "nail-polish-8.webp",
-      "title": "Barefoot in Public",
-      "creator": "Timi's Feet",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/155010664@N03/55082979759"
-    },
-    {
       "file": "nail-polish-9.webp",
       "title": "Hands Chest",
       "creator": "Giulia Bertelli",
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/hands-chest-6NKXF0MA7N"
-    },
-    {
-      "file": "nail-polish-10.webp",
-      "title": "Hand Nail",
-      "creator": "Lisa Fotios",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/hand-nail-U16271C9ZS"
     }
   ],
   "makeup-brush": [
@@ -1628,14 +566,6 @@
       "source": "stocksnap",
       "license": "cc0",
       "landingUrl": "https://stocksnap.io/photo/makeup-brush-IJSBS0EFPO"
-    },
-    {
-      "file": "makeup-brush-2.webp",
-      "title": "Makeup Brush",
-      "creator": "Freestocks.org",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/makeup-brush-EXKVSL1OHJ"
     },
     {
       "file": "makeup-brush-3.webp",
@@ -1670,30 +600,6 @@
       "landingUrl": "https://stocksnap.io/photo/makeup-brush-K00RNBNJGC"
     },
     {
-      "file": "makeup-brush-7.webp",
-      "title": "Makeup Brush",
-      "creator": "Matt Moloney",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/makeup-brush-KOGR7JW66X"
-    },
-    {
-      "file": "makeup-brush-8.webp",
-      "title": "Makeup Brush",
-      "creator": "Studio 7042",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/makeup-brush-2TI5VODVVW"
-    },
-    {
-      "file": "makeup-brush-9.webp",
-      "title": "Makeup Brush",
-      "creator": "Matt Moloney",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/makeup-brush-DLWMP0HB4Y"
-    },
-    {
       "file": "makeup-brush-10.webp",
       "title": "Close makeup brush beauty image",
       "creator": null,
@@ -1715,36 +621,12 @@
   "foundation": [],
   "cosmetic-bottle": [
     {
-      "file": "cosmetic-bottle-1.webp",
-      "title": "THE BODY SHOP MAIDSTONE (New look after a store refurbishment)",
-      "creator": "JOHN K THORNE",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/89918055@N05/52834475369"
-    },
-    {
       "file": "cosmetic-bottle-2.webp",
       "title": "Water Bottle Mockup",
       "creator": "kmrzzmaan",
       "source": "flickr",
       "license": "cc0",
       "landingUrl": "https://www.flickr.com/photos/192934727@N03/51330901495"
-    },
-    {
-      "file": "cosmetic-bottle-3.webp",
-      "title": "Water pot | late 17th–early 18th century",
-      "creator": "museado",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/200781279@N05/53911513949"
-    },
-    {
-      "file": "cosmetic-bottle-4.webp",
-      "title": "Perfume bottles white flower",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/6033727/photo-image-flower-public-domain-plant"
     },
     {
       "file": "cosmetic-bottle-5.webp",
@@ -1763,65 +645,16 @@
       "landingUrl": "https://wordpress.org/photos/photo/50062b1927/"
     },
     {
-      "file": "cosmetic-bottle-7.webp",
-      "title": "Snuff bottle. Clear crystal. Rose",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/7475024/snuff-bottle-clear-crystal-rose-quartz-top"
-    },
-    {
-      "file": "cosmetic-bottle-8.webp",
-      "title": "Cologne Bottle Cruet Stopper Maker",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/9798461/cologne-bottle-cruet-and-stopper-maker-unknown"
-    },
-    {
       "file": "cosmetic-bottle-9.webp",
       "title": "Close bottle homemade beard oil",
       "creator": null,
       "source": "rawpixel",
       "license": "cc0",
       "landingUrl": "https://www.rawpixel.com/image/11524375/photo-image-hand-person-public-domain"
-    },
-    {
-      "file": "cosmetic-bottle-10.webp",
-      "title": "Pair of Sidelights",
-      "creator": "lacma",
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/9311407/pair-sidelights"
     }
   ],
-  "robot-vacuum": [
-    {
-      "file": "robot-vacuum-1.webp",
-      "title": "Robot Vacuum",
-      "creator": "Jens Mahnke",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/robot-vacuum-VJCXHQGRVO"
-    },
-    {
-      "file": "robot-vacuum-2.webp",
-      "title": "cat sleeping on vacuum cleaner robot",
-      "creator": "o.tacke",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/89882948@N05/52309095375"
-    }
-  ],
+  "robot-vacuum": [],
   "vacuum": [
-    {
-      "file": "vacuum-1.webp",
-      "title": "cat sleeping on vacuum cleaner robot",
-      "creator": "o.tacke",
-      "source": "flickr",
-      "license": "cc0",
-      "landingUrl": "https://www.flickr.com/photos/89882948@N05/52309095375"
-    },
     {
       "file": "vacuum-2.webp",
       "title": "Free vacuum cleaner image",
@@ -1837,62 +670,6 @@
       "source": "rawpixel",
       "license": "cc0",
       "landingUrl": "https://www.rawpixel.com/image/5920309/photo-image-public-domain-house-home"
-    },
-    {
-      "file": "vacuum-4.webp",
-      "title": "Vintage vacuum cleaners",
-      "creator": "vatoyiit",
-      "source": "wordpress",
-      "license": "cc0",
-      "landingUrl": "https://wordpress.org/photos/photo/48462ebd3f/"
-    },
-    {
-      "file": "vacuum-5.webp",
-      "title": "Electrolux vacuum cleaner attachments (1932-1933)",
-      "creator": "museumofnewzealand",
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/9925965/image-public-domain-silver-photo"
-    },
-    {
-      "file": "vacuum-6.webp",
-      "title": "Vacuum cleaners display J.C. Harding",
-      "creator": "libraryofcongress",
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/7006374/photo-image-vintage-furniture-public-domain"
-    },
-    {
-      "file": "vacuum-7.webp",
-      "title": "Electrolux vacuum cleaner parts (1932-1933)",
-      "creator": "museumofnewzealand",
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/9916339/image-public-domain-silver-photo"
-    },
-    {
-      "file": "vacuum-8.webp",
-      "title": "Robot Vacuum",
-      "creator": "Jens Mahnke",
-      "source": "stocksnap",
-      "license": "cc0",
-      "landingUrl": "https://stocksnap.io/photo/robot-vacuum-VJCXHQGRVO"
-    },
-    {
-      "file": "vacuum-9.webp",
-      "title": "Deco",
-      "creator": "saudekjan",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/156515782@N02/52804083200"
-    },
-    {
-      "file": "vacuum-10.webp",
-      "title": "HDB Car Washing System",
-      "creator": "chooyutshing",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/25802865@N08/55061269629"
     }
   ],
   "mop": [],
@@ -1917,86 +694,5 @@
       "landingUrl": "https://www.rawpixel.com/image/5913850/free-cleaning-tools-public-domain-cc0-photo"
     }
   ],
-  "cleaning-supplies": [
-    {
-      "file": "cleaning-supplies-1.webp",
-      "title": "bookshelf tools, cleaning supplies, labeled",
-      "creator": null,
-      "source": "rawpixel",
-      "license": "cc0",
-      "landingUrl": "https://www.rawpixel.com/image/3295498/free-photo-image-garage-storage-mug-collection"
-    },
-    {
-      "file": "cleaning-supplies-2.webp",
-      "title": "Apis mellifera, f, abdomen and sting, Phil Frank_2021-10-07-18.45.46 ZS PMax UDR copy",
-      "creator": "Sam Droege",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/54563451@N08/51593996318"
-    },
-    {
-      "file": "cleaning-supplies-3.webp",
-      "title": "Apis mellifera, f, underside legs, Phil Frank_2021-10-07-18.05.11 ZS PMax UDR-Recovered copy",
-      "creator": "Sam Droege",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/54563451@N08/51592955447"
-    },
-    {
-      "file": "cleaning-supplies-4.webp",
-      "title": "Apis mellifera, f, tucked tongue, Phil Frank_2021-10-07-18.01.26 ZS PMax UDR copy",
-      "creator": "Sam Droege",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/54563451@N08/51593994318"
-    },
-    {
-      "file": "cleaning-supplies-5.webp",
-      "title": "Apis mellifera, f, close up sting and sack, Phil Frank_2021-10-07-18.32.41 ZS PMax UDR copy",
-      "creator": "Sam Droege",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/54563451@N08/51594672010"
-    },
-    {
-      "file": "cleaning-supplies-6.webp",
-      "title": "Returns Warehouse at NIFC",
-      "creator": "National Interagency Fire Center",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/165415395@N07/51829486909"
-    },
-    {
-      "file": "cleaning-supplies-7.webp",
-      "title": "Oil Springs Fire",
-      "creator": "National Interagency Fire Center",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/165415395@N07/51283374071"
-    },
-    {
-      "file": "cleaning-supplies-8.webp",
-      "title": "Returns Warehouse at NIFC",
-      "creator": "National Interagency Fire Center",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/165415395@N07/51829866435"
-    },
-    {
-      "file": "cleaning-supplies-9.webp",
-      "title": "Returns Warehouse at NIFC",
-      "creator": "National Interagency Fire Center",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/165415395@N07/51829145686"
-    },
-    {
-      "file": "cleaning-supplies-10.webp",
-      "title": "Returns Warehouse at NIFC",
-      "creator": "National Interagency Fire Center",
-      "source": "flickr",
-      "license": "pdm",
-      "landingUrl": "https://www.flickr.com/photos/165415395@N07/51829485889"
-    }
-  ]
+  "cleaning-supplies": []
 }

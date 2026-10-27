@@ -4,6 +4,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../src/generated/prisma/client";
 import { seedCatalog } from "./catalog";
+import { seedProductImages } from "./images";
 import { seedNormalization } from "./normalization";
 import { seedTechCatalog } from "./tech-catalog";
 import { seedDemoUser, type SeededUser } from "./users";
@@ -39,6 +40,11 @@ async function main() {
     console.log(
       `Teknoloji kataloğu: ${tech.groups} ana grup, ${tech.categories} yeni/güncel kategori, ` +
         `${tech.products} ürün, ${tech.variants} varyant, ${tech.listingsCreated} yeni teklif.`,
+    );
+
+    const images = await seedProductImages(prisma);
+    console.log(
+      `Görseller: ${images.photos} ürüne temsilî fotoğraf, ${images.placeholders} ürün temsilî çizimde.`,
     );
 
     const norm = await seedNormalization(prisma, { actorId: "id" in admin ? admin.id : null });

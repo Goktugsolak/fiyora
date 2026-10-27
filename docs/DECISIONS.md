@@ -364,6 +364,15 @@ Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound
 - Logo: yuvarlatılmış kare içinde kesişen iki fiyat çizgisi (yükselen soluk, düşen belirgin) ve kesişimde parıltı (en iyi teklif anı). Kelime işareti "Fiy" + "ora" (vurgu rengi). Sayfa içindeki logo tema token'larını kullanır (koyu tema ve paletlerle değişir); sekme simgesi `src/app/icon.svg` varsayılan petrol renklerindedir.
 - İç tanımlayıcılar değişmedi: veritabanı adları (`smartmarket_*`), seed e-postaları (`@smartmarket.test`), karşılaştırma listesinin `localStorage` anahtarı (değişirse kullanıcıların kayıtlı listesi kaybolur), depo adı.
 
+## ADR-033 — Temsilî ürün fotoğrafları
+
+**Tarih:** 2026-10-27 · **Durum:** Kabul edildi
+
+- **Kaynak:** Openverse, yalnızca CC0 ve Kamu Malı (PDM) lisansları (ticari kullanım serbest, atıf zorunlu değil). İndirme: `npm run images:fetch` (`scripts/fetch-product-images.mts`), dosyalar `public/products/<tür>-<n>.webp`, kaynak bilgileri `prisma/seed/product-images.json`.
+- **Elle inceleme zorunlu:** İndirilen 240 adaydan 78'i tutuldu (`prisma/seed/image-selection.ts`). Elenenler: müstehcen veya ayak odaklı fotoğraflar (şort, etek, oje sonuçlarının çoğu), görünür gerçek marka logoları (bilgisayar/telefon üreticileri, kozmetik markaları, hafıza kartı, robot süpürge), siyasi karikatür, çizgi karakterler, gazete ilanları ve ürünle ilgisiz görseller. Elenen dosyalar depodan silindi. Uygun fotoğrafı olmayan türler (tablet, saç düzleştirici, krem, deodorant, temizlik malzemeleri…) ve teknoloji kataloğunun yeni grupları SVG temsilî çizimde kalır.
+- **Atama:** `seedProductImages` ürün adından türü bulur (`image-types.ts`), aynı ürüne her zaman aynı fotoğrafı verir. Fotoğraf ürünün kendisi değil türünün örneğidir, bu yüzden `isPlaceholder = true` kalır ve "Temsilî görsel" etiketi görünür. Yalnızca seed'e ait görseller (`/placeholders/`, `/products/`) değişir; uygun havuzu kalmayan ürün kategori çizimine döner; admin panelinden yüklenen görsellere dokunulmaz.
+- **Kaynak sayfası:** `/gorsel-kaynaklari` (alt bilgiden bağlantı) kullanılan her fotoğrafın başlığını, yazarını, lisansını ve kaynağını listeler.
+
 ## ADR-034 — Teknoloji kataloğu ve kategori ağacı
 
 **Tarih:** 2026-10-27 · **Durum:** Kabul edildi

@@ -55,7 +55,18 @@
   },
   "footer": {
     "rights": "© 2026 Fiyora · Doğru fiyat, akıllı seçim.",
-    "health": "Sistem durumu"
+    "health": "Sistem durumu",
+    "imageCredits": "Görsel kaynakları"
+  },
+  "imageCredits": {
+    "title": "Görsel kaynakları",
+    "intro": "Ürün kartlarındaki fotoğraflar ürün türünü temsil eder, satılan ürünün kendisini göstermez; bu yüzden “Temsilî görsel” etiketini taşır. Fotoğraflar Openverse üzerinden, ticari kullanıma açık CC0 ve Kamu Malı (PDM) lisanslarıyla alınmıştır.",
+    "empty": "Henüz temsilî fotoğraf kullanılmıyor.",
+    "by": "{creator} · {source}",
+    "unknownCreator": "Bilinmeyen yazar",
+    "licenseCc0": "CC0 1.0",
+    "licensePdm": "Kamu Malı (PDM)",
+    "source": "Kaynak"
   },
   "states": {
     "loading": "Yükleniyor…",
