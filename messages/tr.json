@@ -1036,6 +1036,11 @@
       "min": "En az {price}",
       "max": "En fazla {price}",
       "text": "Metin: “{text}”"
+    },
+    "searchCorrection": {
+      "spelling": "“{from}” için sonuç bulunamadı. Bunu mu demek istediniz: “{to}”? Sonuçlar aşağıda.",
+      "interpretedAi": "“{from}” için birebir eşleşme yok. Yapay zekâ aramanızı yorumladı, uygun ürünler aşağıda.",
+      "interpretedRules": "“{from}” için birebir eşleşme yok. Aramanız filtrelere çevrildi, uygun ürünler aşağıda."
     }
   },
   "orderStatuses": {
