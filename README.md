@@ -44,6 +44,16 @@ Yapay zekâ destekli e-ticaret ve ürün karşılaştırma platformu (bitirme pr
 | Vitest       | 5                                                |
 | Playwright   | 1.64 (+ axe-core)                                |
 
+## Tek tıkla çalıştırma (sunum)
+
+Kurulum bir kez yapıldıysa (PostgreSQL ve `.env` hazır) siteyi tek adımda açmak için:
+
+- **Windows:** proje klasöründeki `SITEYI-BASLAT.bat` dosyasına çift tıklayın.
+- **PowerShell:** `.\SITEYI-BASLAT.bat`
+- **macOS / Linux / bash:** `./siteyi-baslat.sh`
+
+Betik (`scripts/start-presentation.mjs`) sırasıyla Node.js ve `.env` dosyasını kontrol eder, eksikse bağımlılıkları yükler, PostgreSQL'e bağlanır (Windows'ta hizmet kapalıysa başlatmayı dener), bekleyen migration'ları uygular, veritabanı boşsa örnek verileri yükler, kaynak kod değiştiyse üretim derlemesi alır (ilk seferde 1–3 dakika, sonrasında birkaç saniye) ve siteyi 3000'den başlayarak ilk boş portta açıp tarayıcıyı başlatır. Durdurmak için pencerede `Ctrl+C`. Derlemeyi zorlamak için `--rebuild` ekleyin. Parolalar ekrana yazılmaz, `.env` dosyasındadır.
+
 ## Kurulum (Windows / PowerShell)
 
 ### 1. Ön koşullar
