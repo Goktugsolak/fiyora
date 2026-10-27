@@ -107,6 +107,14 @@ export const imageSchema = z.object({
   isPlaceholder: z.boolean().default(true),
 });
 
+/** Seller photo upload: the file itself is validated by decoding it (server/images/process.ts). */
+export const sellerImageSchema = z.object({
+  alt: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    trimmed(2, 160).optional(),
+  ),
+});
+
 export const SELLER_STATUSES = ["ACTIVE", "SUSPENDED"] as const;
 
 export const sellerSchema = z.object({
@@ -161,6 +169,7 @@ export type ProductCreateInput = z.output<typeof productCreateSchema>;
 export type VariantFormValues = z.input<typeof variantSchema>;
 export type VariantInput = z.output<typeof variantSchema>;
 export type ImageFormValues = z.input<typeof imageSchema>;
+export type SellerImageFormValues = { alt?: string };
 export type SellerFormValues = z.input<typeof sellerSchema>;
 export type SellerInput = z.output<typeof sellerSchema>;
 export type ListingCreateFormValues = z.input<typeof listingCreateSchema>;

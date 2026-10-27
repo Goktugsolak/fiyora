@@ -37,6 +37,10 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Seller photo uploads: 5 MB file (server/images/process.ts) + multipart overhead (ADR-035).
+    serverActions: { bodySizeLimit: "6mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -2,8 +2,10 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { ShieldAlertIcon, StoreIcon } from "lucide-react";
+import Link from "next/link";
+import { ImageIcon, ShieldAlertIcon, StoreIcon } from "lucide-react";
 import { ListingActions } from "@/components/listing/listing-actions";
+import { ProductImage } from "@/components/shop/product-image";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatMoney } from "@/lib/money";
 import { getActor, requireUserOrRedirect } from "@/server/auth/session";
 import { ForbiddenError } from "@/server/errors";
+import { listMyProductsForImages } from "@/server/services/seller-images";
 import { listMyListings } from "@/server/services/seller-panel";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -118,6 +121,52 @@ async function SellerPanelContent() {
           </div>
         )}
       </div>
+      <Suspense fallback={<Skeleton className="mt-10 h-40 w-full rounded-xl" />}>
+        <ProductImagesSection />
+      </Suspense>
     </>
+  );
+}
+
+/** Products the seller offers, each linking to its photo manager (ADR-035). */
+async function ProductImagesSection() {
+  const [products, t, tProduct] = await Promise.all([
+    listMyProductsForImages(await getActor()),
+    getTranslations("sellerPanel.images"),
+    getTranslations("shop.product"),
+  ]);
+  return (
+    <section aria-labelledby="seller-images" className="mt-10">
+      <h2 id="seller-images" className="text-lg font-semibold">
+        {t("sectionTitle")}
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">{t("sectionLead")}</p>
+      {products.length === 0 ? (
+        <EmptyState className="mt-4" icon={<ImageIcon />} description={t("sectionEmpty")} />
+      ) : (
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map((p) => (
+            <li key={p.id}>
+              <Link
+                href={`/seller/products/${p.id}`}
+                className="flex items-center gap-3 rounded-xl border bg-card p-3 shadow-card transition-colors hover:border-primary"
+              >
+                <ProductImage
+                  src={p.image?.url ?? "/placeholders/product.svg"}
+                  alt=""
+                  isPlaceholder={false}
+                  placeholderLabel={tProduct("placeholder")}
+                  className="size-16 shrink-0 rounded-lg"
+                />
+                <span className="min-w-0">
+                  <span className="line-clamp-2 text-sm font-medium">{p.name}</span>
+                  <span className="text-xs text-muted-foreground">{t("myCount", { count: p.myImages })}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

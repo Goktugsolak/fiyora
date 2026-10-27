@@ -239,18 +239,38 @@ model ProductVariant {
 }
 
 model ProductImage {
-  id            String   @id @default(cuid())
-  productId     String   @map("product_id")
-  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  url           String
-  alt           String
-  sortOrder     Int      @default(0) @map("sort_order")
+  id                 String            @id @default(cuid())
+  productId          String            @map("product_id")
+  product            Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url                String
+  alt                String
+  sortOrder          Int               @default(0) @map("sort_order")
   // Placeholder images must never be presented as real product photos.
-  isPlaceholder Boolean  @default(true) @map("is_placeholder")
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  isPlaceholder      Boolean           @default(true) @map("is_placeholder")
+  // Set when a seller uploaded the image (ADR-035); that seller may remove it, admins any image.
+  uploadedBySellerId String?           @map("uploaded_by_seller_id")
+  uploadedBySeller   Seller?           @relation(fields: [uploadedBySellerId], references: [id], onDelete: Restrict)
+  file               ProductImageFile?
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([productId, sortOrder])
+  @@index([uploadedBySellerId])
   @@map("product_image")
+}
+
+// Bytes of an uploaded image, re-encoded to WebP on upload (ADR-035). Kept in PostgreSQL so the app
+// still depends on DATABASE_URL only; served by /api/images/[id]. Deleted with its ProductImage.
+model ProductImageFile {
+  imageId     String       @id @map("image_id")
+  image       ProductImage @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  contentType String       @map("content_type")
+  width       Int
+  height      Int
+  byteSize    Int          @map("byte_size")
+  data        Bytes
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("product_image_file")
 }
 
 enum AttributeDataType {
@@ -352,6 +372,7 @@ model Seller {
 
   members  User[]          @relation("SellerMembers")
   listings SellerListing[]
+  images   ProductImage[]
 
   @@map("seller")
 }
