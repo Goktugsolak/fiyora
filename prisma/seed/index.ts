@@ -39,7 +39,8 @@ async function main() {
     const tech = await seedTechCatalog(prisma, { actorId: "id" in admin ? admin.id : null });
     console.log(
       `Teknoloji kataloğu: ${tech.groups} ana grup, ${tech.categories} yeni/güncel kategori, ` +
-        `${tech.products} ürün, ${tech.variants} varyant, ${tech.listingsCreated} yeni teklif.`,
+        `${tech.products} ürün, ${tech.variants} varyant, ${tech.listingsCreated} yeni teklif, ` +
+        `${tech.moved} ürün alt kategoriye taşındı.`,
     );
 
     const images = await seedProductImages(prisma);

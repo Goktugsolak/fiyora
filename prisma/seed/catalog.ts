@@ -200,6 +200,11 @@ function productName(brandSlug: string, model: string, suffix = ""): string {
   return suffix ? `${base} ${suffix}` : base;
 }
 
+/** Power and charging values only for electric items; a 0 W product simply has neither. */
+function electricSpecs(item: { power: number; rec: boolean }): VariantSeed["values"] {
+  return item.power > 0 ? { power_watt: item.power, is_rechargeable: item.rec } : {};
+}
+
 export function prng(seed: number) {
   let a = seed >>> 0;
   return () => {
@@ -593,7 +598,8 @@ function personalCare(): ProductSeed[] {
           suffix: "std",
           name: "Standart Boy",
           basePrice: item.base,
-          values: { power_watt: item.power, is_rechargeable: item.rec, skin_type: "Tüm Ciltler" },
+          // Non-electric items have no power or charging spec (no "0 W", no "Şarjlı: Yok").
+          values: { ...electricSpecs(item), skin_type: "Tüm Ciltler" },
         },
       ],
     };
@@ -755,7 +761,11 @@ function cosmetics(): ProductSeed[] {
           suffix: "std",
           name: "Orijinal Boy",
           basePrice: item.base,
-          values: { volume_ml: item.volume, skin_type: "Tüm Ciltler", color: COLORS[i % 5]! },
+          values: {
+            ...(item.volume > 0 ? { volume_ml: item.volume } : {}),
+            skin_type: "Tüm Ciltler",
+            color: COLORS[i % 5]!,
+          },
         },
       ],
     };
@@ -867,7 +877,7 @@ function homeCare(): ProductSeed[] {
           suffix: "std",
           name: "Standart",
           basePrice: item.base,
-          values: { power_watt: item.power, is_rechargeable: item.rec, eco_friendly: item.eco },
+          values: { ...electricSpecs(item), eco_friendly: item.eco },
         },
       ],
     };

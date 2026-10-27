@@ -2634,6 +2634,68 @@ const TECH_SELLERS = [
   "marmara-market",
 ];
 
+/** Laptop subcategory from the product name (base catalog naming). */
+export function laptopSubcategory(name: string): string {
+  const n = name.toLocaleLowerCase("tr");
+  if (/gamer|gaming|forge/.test(n)) return "gaming-laptop";
+  if (/flex|2in1/.test(n)) return "2si-1-arada-laptop";
+  if (/studio/.test(n)) return "is-istasyonu-laptop";
+  if (/\bair\b|slim/.test(n)) return "ultrabook";
+  if (/galata 13|neo 14|zirve 14|book 13/.test(n)) return "ogrenci-laptop";
+  return "ofis-laptop";
+}
+
+/** Monitor subcategory from panel, size and refresh rate (name hints for 4K / ultrawide). */
+export function monitorSubcategory(
+  name: string,
+  specs: { panel?: string; size?: number; hz?: number },
+): string {
+  const n = name.toLocaleLowerCase("tr");
+  if (specs.panel === "OLED" || specs.panel === "QD-OLED") return "oled-monitor";
+  if ((specs.size ?? 0) >= 34 || /ultrawide/.test(n)) return "ultrawide-monitor";
+  if (/\b[48]k\b/.test(n)) return "4k-8k-monitor";
+  if ((specs.hz ?? 0) >= 144) return "gaming-monitor";
+  if ((specs.hz ?? 0) <= 75) return "ofis-monitoru";
+  return "ips-va-monitor";
+}
+
+async function placeRootProducts(prisma: PrismaClient, categoryIds: Map<string, string>): Promise<number> {
+  const roots = ["dizustu-bilgisayar", "monitor"];
+  const products = await prisma.product.findMany({
+    where: { categoryId: { in: roots.map((r) => categoryIds.get(r)!) } },
+    select: {
+      id: true,
+      name: true,
+      categoryId: true,
+      variants: {
+        where: { isDefault: true },
+        select: {
+          attributeValues: {
+            where: { attribute: { key: { in: ["panel_type", "screen_size", "refresh_rate"] } } },
+            select: { valueText: true, valueNumber: true, attribute: { select: { key: true } } },
+          },
+        },
+      },
+    },
+  });
+  let moved = 0;
+  for (const p of products) {
+    const values = p.variants[0]?.attributeValues ?? [];
+    const get = (key: string) => values.find((v) => v.attribute.key === key);
+    const target =
+      p.categoryId === categoryIds.get("dizustu-bilgisayar")
+        ? laptopSubcategory(p.name)
+        : monitorSubcategory(p.name, {
+            panel: get("panel_type")?.valueText ?? undefined,
+            size: get("screen_size")?.valueNumber?.toNumber(),
+            hz: get("refresh_rate")?.valueNumber?.toNumber(),
+          });
+    await prisma.product.update({ where: { id: p.id }, data: { categoryId: categoryIds.get(target)! } });
+    moved++;
+  }
+  return moved;
+}
+
 export async function seedTechCatalog(prisma: PrismaClient, opts: { actorId: string | null }) {
   const { categories, products, imageFor } = techCatalog();
 
@@ -2743,6 +2805,10 @@ export async function seedTechCatalog(prisma: PrismaClient, opts: { actorId: str
     }
   }
 
+  // 3b. Base-catalog laptops and monitors still sitting in the root move to a subcategory, so the
+  // subcategory pages list them too. Products moved by an admin are no longer in the root: untouched.
+  const moved = await placeRootProducts(prisma, categoryIds);
+
   // 4. Products, variants, listings
   const sellerRows = await prisma.seller.findMany({
     where: { slug: { in: TECH_SELLERS } },
@@ -2769,5 +2835,6 @@ export async function seedTechCatalog(prisma: PrismaClient, opts: { actorId: str
     products: products.length,
     variants: variantCount,
     listingsCreated,
+    moved,
   };
 }

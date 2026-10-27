@@ -698,5 +698,11 @@
   "cpu": [],
   "gpu": [],
   "motherboard": [],
-  "ram": []
+  "ram": [],
+  "hdd": [],
+  "usb-flash": [],
+  "ssd": [],
+  "memory-card": [],
+  "psu": [],
+  "pc-case": []
 }
