@@ -793,6 +793,12 @@
       "placeholder": "Ürün, marka veya özellik ara",
       "submit": "Ara"
     },
+    "categoryNav": {
+      "breadcrumb": "Kategori yolu",
+      "home": "Ana sayfa",
+      "subcategories": "Alt kategoriler",
+      "count": "{count, plural, =0 {ürün yok} other {# ürün}}"
+    },
     "ribbon": {
       "scrollMore": "Diğer kategorileri göster",
       "scrollStart": "Başa dön",

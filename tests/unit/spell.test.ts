@@ -28,7 +28,10 @@ describe("correctTokens", () => {
   it.each([
     [["tabelt"], ["tablet"]],
     [["trko"], ["triko"]],
-    [["vitamn", "serum"], ["vitamini", "serum"]],
+    [
+      ["vitamn", "serum"],
+      ["vitamini", "serum"],
+    ],
     [["kulakik"], ["kulaklik"]],
     [["laptp"], ["laptop"]],
   ])("%j → %j", (tokens, expected) => {

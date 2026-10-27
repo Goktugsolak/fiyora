@@ -59,7 +59,10 @@ export async function searchWithCorrection(
   let interpreted = await searchProducts({ ...toSearchFilters(parsed), sort: filters.sort });
   // Leftover free text may still match nothing; the structured part alone is the better answer.
   if (interpreted.total === 0 && parsed.q) {
-    interpreted = await searchProducts({ ...toSearchFilters({ ...parsed, q: undefined }), sort: filters.sort });
+    interpreted = await searchProducts({
+      ...toSearchFilters({ ...parsed, q: undefined }),
+      sort: filters.sort,
+    });
   }
   if (interpreted.total === 0) return { result, correction: null };
   return { result: interpreted, correction: { kind: "interpreted", from: q, source: understood.source } };

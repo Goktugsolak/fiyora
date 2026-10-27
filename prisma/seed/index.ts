@@ -5,6 +5,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../src/generated/prisma/client";
 import { seedCatalog } from "./catalog";
 import { seedNormalization } from "./normalization";
+import { seedTechCatalog } from "./tech-catalog";
 import { seedDemoUser, type SeededUser } from "./users";
 
 function report(role: string, result: SeededUser) {
@@ -32,6 +33,12 @@ async function main() {
       `Katalog: ${catalog.categories} kategori, ${catalog.brands} marka, ${catalog.attributes} özellik, ` +
         `${catalog.sellers} satıcı, ${catalog.products} ürün, ${catalog.variants} varyant, ` +
         `${catalog.listingsCreated} yeni teklif.`,
+    );
+
+    const tech = await seedTechCatalog(prisma, { actorId: "id" in admin ? admin.id : null });
+    console.log(
+      `Teknoloji kataloğu: ${tech.groups} ana grup, ${tech.categories} yeni/güncel kategori, ` +
+        `${tech.products} ürün, ${tech.variants} varyant, ${tech.listingsCreated} yeni teklif.`,
     );
 
     const norm = await seedNormalization(prisma, { actorId: "id" in admin ? admin.id : null });

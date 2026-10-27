@@ -56,7 +56,10 @@ function bestCandidate(token: string, lexicon: ReadonlyMap<string, number>): str
  * Returns the corrected tokens, or null when nothing needed (or could get) a correction. A token is
  * kept when some catalog word starts with it, because the prefix search already matches it.
  */
-export function correctTokens(tokens: readonly string[], lexicon: ReadonlyMap<string, number>): string[] | null {
+export function correctTokens(
+  tokens: readonly string[],
+  lexicon: ReadonlyMap<string, number>,
+): string[] | null {
   const words = [...lexicon.keys()];
   let changed = false;
   const out = tokens.map((token) => {

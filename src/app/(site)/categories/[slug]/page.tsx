@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CategoryNav } from "@/components/shop/category-nav";
 import { SearchResults } from "@/components/shop/search-results";
 import { SearchResultsSkeleton } from "@/components/shop/search-results-skeleton";
-import { getActiveCategory } from "@/server/services/catalog";
+import { getActiveCategory, getCategoryTrail, listChildCategories } from "@/server/services/catalog";
 import { searchProducts } from "@/server/services/search";
 import { parseSearchParams } from "@/validators/search";
 
@@ -28,6 +29,15 @@ async function CategoryContent({ params, searchParams }: Pick<Props, "params" | 
   const category = await getActiveCategory(slug);
   if (!category) notFound();
 
-  const result = await searchProducts({ ...parseSearchParams(raw), category: category.slug });
-  return <SearchResults result={result} basePath={`/categories/${category.slug}`} title={category.name} />;
+  const [result, trail, subcategories] = await Promise.all([
+    searchProducts({ ...parseSearchParams(raw), category: category.slug }),
+    getCategoryTrail(category.id),
+    listChildCategories(category.id),
+  ]);
+  return (
+    <>
+      <CategoryNav trail={trail} current={category} subcategories={subcategories} />
+      <SearchResults result={result} basePath={`/categories/${category.slug}`} title={category.name} />
+    </>
+  );
 }

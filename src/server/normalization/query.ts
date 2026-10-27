@@ -43,6 +43,22 @@ export const CATEGORY_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "giyim-moda": ["giyim", "tisort", "gomlek", "kazak", "pantolon", "elbise", "mont", "ceket"],
   "kozmetik-makyaj": ["kozmetik", "makyaj", "ruj", "fondoten", "maskara", "parfum"],
   "ev-bakim-temizlik": ["temizlik", "deterjan", "supurge", "mop", "ev bakim"],
+  // Technology catalog (ADR-034); category names are matched as well.
+  "bilgisayar-bilesenleri": ["bilgisayar bileseni", "donanim"],
+  islemci: ["islemci", "cpu"],
+  "ekran-karti": ["ekran karti", "grafik karti"],
+  anakart: ["anakart"],
+  "guc-kaynagi": ["guc kaynagi", "psu"],
+  "bilgisayar-kasasi": ["bilgisayar kasasi", "kasa"],
+  "hazir-bilgisayar": ["masaustu bilgisayar", "hazir bilgisayar"],
+  klavye: ["klavye"],
+  "mouse-aksesuar": ["mouse", "fare"],
+  "kulaklik-ses": ["kulaklik", "hoparlor"],
+  mikrofon: ["mikrofon"],
+  "ag-ekipmanlari": ["ag cihazi", "wifi"],
+  "yazici-ofis": ["yazici"],
+  "guc-sarj": ["sarj cihazi", "sarj aleti"],
+  "yazilim-dijital": ["yazilim", "lisans"],
 };
 
 const STOPWORDS = new Set([

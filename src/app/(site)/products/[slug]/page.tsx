@@ -69,6 +69,14 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
         <Link href="/" className="hover:text-foreground">
           {t("home")}
         </Link>
+        {product.categoryTrail.map((c) => (
+          <span key={c.slug} className="contents">
+            <ChevronRightIcon className="size-3.5" aria-hidden="true" />
+            <Link href={`/categories/${c.slug}`} className="hover:text-foreground">
+              {c.name}
+            </Link>
+          </span>
+        ))}
         <ChevronRightIcon className="size-3.5" aria-hidden="true" />
         <Link href={`/categories/${product.category.slug}`} className="hover:text-foreground">
           {product.category.name}
