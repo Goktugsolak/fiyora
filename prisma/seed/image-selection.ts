@@ -26,7 +26,7 @@ export const IMAGE_SELECTION: Record<string, string[]> = {
   ram: ["cpu-9"],
   hdd: ["hdd-1"],
   "usb-flash": ["usb-flash-1", "usb-flash-2", "usb-flash-4", "usb-flash-5"],
-  "memory-card": ["memory-card-2", "memory-card-3"],
+  "memory-card": ["memory-card-3"],
   psu: ["psu-1", "psu-3"],
   "pc-case": ["pc-case-2", "desktop-pc-3", "desktop-pc-7"],
   "cpu-cooler": ["cpu-cooler-1", "cpu-cooler-2", "thermal-paste-3"],

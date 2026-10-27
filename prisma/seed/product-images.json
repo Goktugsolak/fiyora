@@ -93,7 +93,6 @@
       "landingUrl": "https://stocksnap.io/photo/mobile-smartphone-QFEXEVWKFD"
     }
   ],
-  "tablet": [],
   "monitor": [
     {
       "file": "monitor-2.webp",
@@ -188,8 +187,6 @@
       "landingUrl": "https://stocksnap.io/photo/guy-man-ZD0H1JN5LR"
     }
   ],
-  "shorts": [],
-  "skirt": [],
   "dress": [
     {
       "file": "dress-8.webp",
@@ -372,7 +369,6 @@
       "landingUrl": "https://www.rawpixel.com/image/6034001/jeans-pants-free-public-domain-cc0-photo"
     }
   ],
-  "scarf": [],
   "shaver": [
     {
       "file": "shaver-1.webp",
@@ -401,8 +397,6 @@
       "landingUrl": "https://www.rawpixel.com/image/5907502/image-public-domain-woman-beauty"
     }
   ],
-  "hair-straightener": [],
-  "shampoo": [],
   "serum": [
     {
       "file": "serum-1.webp",
@@ -413,10 +407,6 @@
       "landingUrl": "https://www.rawpixel.com/image/11515770/dropper-bottle-blank-retro-label"
     }
   ],
-  "cream": [],
-  "deodorant": [],
-  "beauty-device": [],
-  "scale": [],
   "mirror": [
     {
       "file": "mirror-6.webp",
@@ -435,7 +425,6 @@
       "landingUrl": "https://stocksnap.io/photo/woman-mirror-6ZANDTLIFX"
     }
   ],
-  "grooming-kit": [],
   "perfume": [
     {
       "file": "perfume-1.webp",
@@ -618,7 +607,6 @@
       "landingUrl": "https://stocksnap.io/photo/makeup-brush-DLWMP0HB4Y"
     }
   ],
-  "foundation": [],
   "cosmetic-bottle": [
     {
       "file": "cosmetic-bottle-2.webp",
@@ -653,7 +641,6 @@
       "landingUrl": "https://www.rawpixel.com/image/11524375/photo-image-hand-person-public-domain"
     }
   ],
-  "robot-vacuum": [],
   "vacuum": [
     {
       "file": "vacuum-2.webp",
@@ -672,10 +659,6 @@
       "landingUrl": "https://www.rawpixel.com/image/5920309/photo-image-public-domain-house-home"
     }
   ],
-  "mop": [],
-  "air-purifier": [],
-  "candle": [],
-  "detergent": [],
   "cleaning-spray": [
     {
       "file": "cleaning-spray-1.webp",
@@ -694,15 +677,1092 @@
       "landingUrl": "https://www.rawpixel.com/image/5913850/free-cleaning-tools-public-domain-cc0-photo"
     }
   ],
-  "cleaning-supplies": [],
-  "cpu": [],
-  "gpu": [],
-  "motherboard": [],
-  "ram": [],
-  "hdd": [],
-  "usb-flash": [],
-  "ssd": [],
-  "memory-card": [],
-  "psu": [],
-  "pc-case": []
+  "cpu": [
+    {
+      "file": "cpu-1.webp",
+      "title": "IDT R4600 die (9026438003)",
+      "creator": "Pauli Rautakorpi",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:IDT_R4600_die_(9026438003).jpg"
+    },
+    {
+      "file": "cpu-2.webp",
+      "title": "Google Sycamore Chip 001",
+      "creator": "Google ( https://www.youtube.com/channel/UCK8sQmJBp8GCxrOtXWBpyEA )",
+      "source": "wikimedia",
+      "license": "by-3.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Google_Sycamore_Chip_001.png"
+    },
+    {
+      "file": "cpu-8.webp",
+      "title": "Central Processing Unit",
+      "creator": "Dmitry Grigoriev",
+      "source": "wikimedia",
+      "license": "by-3.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Central_Processing_Unit_(94837467).jpeg"
+    },
+    {
+      "file": "cpu-9.webp",
+      "title": "SPACE AGE 2 — CPU",
+      "creator": "Wolfgang Stief",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:SPACE_AGE_2_%E2%80%94_CPU.jpg"
+    }
+  ],
+  "gpu": [
+    {
+      "file": "gpu-1.webp",
+      "title": "Video card Outputs",
+      "creator": "Bedwyr",
+      "source": "wikimedia",
+      "license": "by-2.5",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Video_card_Outputs.jpg"
+    },
+    {
+      "file": "gpu-6.webp",
+      "title": "Digital-DEC-PMAGB-B-Grafikkarte",
+      "creator": "Teewurzler",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Digital-DEC-PMAGB-B-Grafikkarte.png"
+    }
+  ],
+  "motherboard": [
+    {
+      "file": "motherboard-2.webp",
+      "title": "Computer motherboard magnified by water",
+      "creator": "Therringshaw",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Computer_motherboard_magnified_by_water.jpg"
+    },
+    {
+      "file": "motherboard-4.webp",
+      "title": "Computer motherboard 3",
+      "creator": "Kurt Kaiser",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Computer_motherboard_3.jpg"
+    },
+    {
+      "file": "motherboard-7.webp",
+      "title": "Computer motherboard 6",
+      "creator": "Kurt Kaiser",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Computer_motherboard_6.jpg"
+    }
+  ],
+  "hdd": [
+    {
+      "file": "hdd-1.webp",
+      "title": "Hard Disk Head",
+      "creator": "massmatt",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Hard_Disk_Head.jpg"
+    }
+  ],
+  "usb-flash": [
+    {
+      "file": "usb-flash-1.webp",
+      "title": "USB flash drive (unbranded)",
+      "creator": "Peter Hosey",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:USB_flash_drive_(unbranded).jpg"
+    },
+    {
+      "file": "usb-flash-2.webp",
+      "title": "USB-thumb-drive-16-GB",
+      "creator": "Kaldari",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:USB-thumb-drive-16-GB.jpg"
+    },
+    {
+      "file": "usb-flash-4.webp",
+      "title": "USB Flash",
+      "creator": "rygle",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:USB_Flash.png"
+    },
+    {
+      "file": "usb-flash-5.webp",
+      "title": "Usb flash drive on a laptop closeup",
+      "creator": "Shixart1985",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Usb_flash_drive_on_a_laptop_closeup.jpg"
+    }
+  ],
+  "memory-card": [
+    {
+      "file": "memory-card-3.webp",
+      "title": "MicroSD card between two fingers",
+      "creator": "Ivan Radic",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:MicroSD_card_between_two_fingers.jpg"
+    }
+  ],
+  "psu": [
+    {
+      "file": "psu-1.webp",
+      "title": "ATX power supply interior",
+      "creator": "Alan Liefting",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:ATX_power_supply_interior.jpg"
+    },
+    {
+      "file": "psu-3.webp",
+      "title": "SS-400ES ATX power supply",
+      "creator": "Hitachi-Train ( talk )",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:SS-400ES_ATX_power_supply.jpg"
+    }
+  ],
+  "pc-case": [
+    {
+      "file": "pc-case-2.webp",
+      "title": "Computer case",
+      "creator": "kallerna",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Computer_case.JPG"
+    }
+  ],
+  "drawing-tablet": [
+    {
+      "file": "drawing-tablet-1.webp",
+      "title": "Stylus on a graphics tablet (Unsplash)",
+      "creator": "Glenn Carstens-Peters glenncarstenspeters",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Stylus_on_a_graphics_tablet_(Unsplash).jpg"
+    },
+    {
+      "file": "drawing-tablet-4.webp",
+      "title": "Child draws on tablet while sitting indoors",
+      "creator": "Shixart1985",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Child_draws_on_tablet_while_sitting_indoors.jpg"
+    }
+  ],
+  "keyboard": [
+    {
+      "file": "keyboard-2.webp",
+      "title": "Keyboard Close Up",
+      "creator": "Alexander-design",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Keyboard_Close_Up.jpg"
+    },
+    {
+      "file": "keyboard-3.webp",
+      "title": "Computer keyboard layout (28808607618)",
+      "creator": "Eric Fischer",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Computer_keyboard_layout_(28808607618).jpg"
+    },
+    {
+      "file": "keyboard-4.webp",
+      "title": "Albert computer keyboard front",
+      "creator": "Snuci",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Albert_computer_keyboard_front.JPG"
+    },
+    {
+      "file": "keyboard-5.webp",
+      "title": "Black Computer keyboard",
+      "creator": "Samiknoov",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Black_Computer_keyboard.jpg"
+    },
+    {
+      "file": "keyboard-6.webp",
+      "title": "Computer Keyboard - stock photo",
+      "creator": "espensorvik",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Computer_Keyboard_-_stock_photo.jpg"
+    },
+    {
+      "file": "keyboard-9.webp",
+      "title": "2018 Bay Area Mechanical Keyboard Meetup (45896083132)",
+      "creator": "Patrick Breen",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:2018_Bay_Area_Mechanical_Keyboard_Meetup_(45896083132).jpg"
+    },
+    {
+      "file": "keyboard-10.webp",
+      "title": "2018 Bay Area Mechanical Keyboard Meetup (45033367445)",
+      "creator": "Patrick Breen",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:2018_Bay_Area_Mechanical_Keyboard_Meetup_(45033367445).jpg"
+    }
+  ],
+  "desktop-pc": [
+    {
+      "file": "desktop-pc-3.webp",
+      "title": "Beige mini tower case",
+      "creator": "TheJosh",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Beige_mini_tower_case.jpg"
+    },
+    {
+      "file": "desktop-pc-7.webp",
+      "title": "Midi tower PC case",
+      "creator": "Leon Brooks",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Midi_tower_PC_case.jpg"
+    }
+  ],
+  "cpu-cooler": [
+    {
+      "file": "cpu-cooler-1.webp",
+      "title": "80mm fan",
+      "creator": "cappie2000",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:80mm_fan.jpg"
+    },
+    {
+      "file": "cpu-cooler-2.webp",
+      "title": "Computer Fan Collage",
+      "creator": "Raquelaa54",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Computer_Fan_Collage.jpg"
+    },
+    {
+      "file": "cpu-cooler-3.webp",
+      "title": "Laptop fan",
+      "creator": "Flanoz",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Laptop_fan.jpg"
+    }
+  ],
+  "thermal-paste": [
+    {
+      "file": "thermal-paste-3.webp",
+      "title": "Thermal Paste 9648",
+      "creator": "Ashley Pomeroy",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Thermal_Paste_9648.jpg"
+    },
+    {
+      "file": "thermal-paste-7.webp",
+      "title": "Zalman Thermal Grease",
+      "creator": "Asim18 ( talk · contribs )",
+      "source": "wikimedia",
+      "license": "by-3.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Zalman_Thermal_Grease.jpg"
+    }
+  ],
+  "expansion-card": [
+    {
+      "file": "expansion-card-1.webp",
+      "title": "Renesas uDP720201 USB3 Expansion Card (14634183881)",
+      "creator": "Razor512",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Renesas_uDP720201_USB3_Expansion_Card_(14634183881).jpg"
+    },
+    {
+      "file": "expansion-card-4.webp",
+      "title": "CMD PCI RAID",
+      "creator": "George Shuklin",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:CMD_PCI_RAID.jpg"
+    },
+    {
+      "file": "expansion-card-5.webp",
+      "title": "4x-ports USB PCI card at VIA VT6212L DSC05829",
+      "creator": "Mixabest",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:4x-ports_USB_PCI_card_at_VIA_VT6212L_DSC05829.jpg"
+    }
+  ],
+  "server": [
+    {
+      "file": "server-3.webp",
+      "title": "Server rack hole - IMG 3430",
+      "creator": "Jemimus",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Server_rack_hole_-_IMG_3430.jpg"
+    },
+    {
+      "file": "server-4.webp",
+      "title": "Server rack gap - IMG 3431",
+      "creator": "Jemimus",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Server_rack_gap_-_IMG_3431.jpg"
+    },
+    {
+      "file": "server-5.webp",
+      "title": "Server rack holes - IMG 3429",
+      "creator": "Jemimus",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Server_rack_holes_-_IMG_3429.jpg"
+    },
+    {
+      "file": "server-6.webp",
+      "title": "Server rack gap (2) - IMG 3456",
+      "creator": "Jemimus",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Server_rack_gap_(2)_-_IMG_3456.jpg"
+    },
+    {
+      "file": "server-9.webp",
+      "title": "Server Rack (54126210834)",
+      "creator": "Tony Webster",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Server_Rack_(54126210834).jpg"
+    }
+  ],
+  "projector": [
+    {
+      "file": "projector-2.webp",
+      "title": "Another Shadow - video projector & OptiTrack camera - SIGGRAPH Asia 2009",
+      "creator": "yoggy0 from Yokohama, Japan",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Another_Shadow_-_video_projector_%26_OptiTrack_camera_-_SIGGRAPH_Asia_2009.jpg"
+    },
+    {
+      "file": "projector-6.webp",
+      "title": "Projectiondesign (Barco Fredrikstad) video projector at HighEnd-2009 (3556283833)",
+      "creator": "Christian Herzog",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Projectiondesign_(Barco_Fredrikstad)_video_projector_at_HighEnd-2009_(3556283833).jpg"
+    }
+  ],
+  "mouse": [
+    {
+      "file": "mouse-1.webp",
+      "title": "Hand on the computer mouse - 50202556601",
+      "creator": "Nenad Stojkovic",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Hand_on_the_computer_mouse_-_50202556601.jpg"
+    },
+    {
+      "file": "mouse-2.webp",
+      "title": "Arratoia (PC)",
+      "creator": "Batx2AntiguaLuberri",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Arratoia_(PC).jpg"
+    }
+  ],
+  "earbuds": [
+    {
+      "file": "earbuds-2.webp",
+      "title": "AudioQuest NightHawk Carbon headphones (34424584065)",
+      "creator": "david falkner from Birmingham, England",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:AudioQuest_NightHawk_Carbon_headphones_(34424584065).jpg"
+    },
+    {
+      "file": "earbuds-7.webp",
+      "title": "Earbuds (8413160447)",
+      "creator": "Daniel Novta from Austria",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Earbuds_(8413160447).jpg"
+    },
+    {
+      "file": "earbuds-8.webp",
+      "title": "Yamaha TW-E3A Earbuds Customize, Japan; April 2021 (03)",
+      "creator": "MIKI Yoshihito. (#mikiyoshihito)",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Yamaha_TW-E3A_Earbuds_Customize,_Japan;_April_2021_(03).jpg"
+    },
+    {
+      "file": "earbuds-9.webp",
+      "title": "Yamaha TW-E3A Earbuds Customize, Japan; April 2021 (02)",
+      "creator": "MIKI Yoshihito. (#mikiyoshihito)",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Yamaha_TW-E3A_Earbuds_Customize,_Japan;_April_2021_(02).jpg"
+    },
+    {
+      "file": "earbuds-10.webp",
+      "title": "Yamaha TW-E3A Earbuds Customize, Japan; April 2021 (04)",
+      "creator": "MIKI Yoshihito. (#mikiyoshihito)",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Yamaha_TW-E3A_Earbuds_Customize,_Japan;_April_2021_(04).jpg"
+    }
+  ],
+  "headphones": [
+    {
+      "file": "headphones-1.webp",
+      "title": "Action-Max-Stereo-Headphones",
+      "creator": "Evan-Amos",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Action-Max-Stereo-Headphones.jpg"
+    },
+    {
+      "file": "headphones-2.webp",
+      "title": "Headphones on wood in black and white (Unsplash)",
+      "creator": "Corey Blaz blazphoto",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Headphones_on_wood_in_black_and_white_(Unsplash).jpg"
+    },
+    {
+      "file": "headphones-3.webp",
+      "title": "AudioQuest NightHawk Carbon headphones (34424584065)",
+      "creator": "david falkner from Birmingham, England",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:AudioQuest_NightHawk_Carbon_headphones_(34424584065).jpg"
+    },
+    {
+      "file": "headphones-4.webp",
+      "title": "AudioQuest NightHawk Carbon headphones (33582571334)",
+      "creator": "david falkner from Birmingham, England",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:AudioQuest_NightHawk_Carbon_headphones_(33582571334).jpg"
+    },
+    {
+      "file": "headphones-7.webp",
+      "title": "Black brown headphones wired",
+      "creator": "Marcus-richardson",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Black_brown_headphones_wired.jpg"
+    }
+  ],
+  "microphone": [
+    {
+      "file": "microphone-7.webp",
+      "title": "Close up view of a microphone set up in a recording studio",
+      "creator": "Shixart1985",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Close_up_view_of_a_microphone_set_up_in_a_recording_studio.jpg"
+    },
+    {
+      "file": "microphone-9.webp",
+      "title": "Microphone in SPNN Podcast studio",
+      "creator": "Myotus",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Microphone_in_SPNN_Podcast_studio.jpg"
+    },
+    {
+      "file": "microphone-10.webp",
+      "title": "Microphone poised above drums in a cozy studio setting undefined",
+      "creator": "Shixart1985",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Microphone_poised_above_drums_in_a_cozy_studio_setting_undefined.jpg"
+    }
+  ],
+  "audio-mixer": [
+    {
+      "file": "audio-mixer-2.webp",
+      "title": "Mixing console (Unsplash)",
+      "creator": "Abigail Keenan akeenster",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Mixing_console_(Unsplash).jpg"
+    },
+    {
+      "file": "audio-mixer-3.webp",
+      "title": "Vintage music mixer (Unsplash)",
+      "creator": "João Silas joaosilas",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Vintage_music_mixer_(Unsplash).jpg"
+    },
+    {
+      "file": "audio-mixer-5.webp",
+      "title": "Dynacord PowerMate 600 powered mixer & trumpet (brass instrument, trumpet, electronics, audio, equipment) (2015-09-25 21.14.30 by hpgruesen @PIXNIO 251311)",
+      "creator": "hpgruesen",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Dynacord_PowerMate_600_powered_mixer_%26_trumpet_(brass_instrument,_trumpet,_electronics,_audio,_equipment)_(2015-09-25_21.14.30_by_hpgruesen_@PIXNIO_251311).jpg"
+    },
+    {
+      "file": "audio-mixer-7.webp",
+      "title": "Caller on Line 3! (15424969984)",
+      "creator": "cogdogblog",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Caller_on_Line_3!_(15424969984).jpg"
+    },
+    {
+      "file": "audio-mixer-9.webp",
+      "title": "Mixing console setup in a modern studio showcasing professional sound equipment and controls undefined",
+      "creator": "Shixart1985",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Mixing_console_setup_in_a_modern_studio_showcasing_professional_sound_equipment_and_controls_undefined.jpg"
+    }
+  ],
+  "webcam": [
+    {
+      "file": "webcam-2.webp",
+      "title": "USB webcam for PC",
+      "creator": "WrS.tm.pl",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:USB_webcam_for_PC.jpg"
+    },
+    {
+      "file": "webcam-3.webp",
+      "title": "Tesco TechWeb1",
+      "creator": "WrS.tm.pl",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Tesco_TechWeb1.jpg"
+    },
+    {
+      "file": "webcam-4.webp",
+      "title": "HuddleCamHD",
+      "creator": "Mbrickn",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:HuddleCamHD.jpg"
+    }
+  ],
+  "camera": [
+    {
+      "file": "camera-2.webp",
+      "title": "KT-190 video camera",
+      "creator": "Runner1616",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:KT-190_video_camera.jpg"
+    },
+    {
+      "file": "camera-4.webp",
+      "title": "Video Camera (2617698089)",
+      "creator": "Tony Webster from Portland, Oregon, United States",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Video_Camera_(2617698089).jpg"
+    },
+    {
+      "file": "camera-10.webp",
+      "title": "Old video camera sits on a stand in a busy space",
+      "creator": "Shixart1985",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Old_video_camera_sits_on_a_stand_in_a_busy_space.jpg"
+    }
+  ],
+  "studio-light": [
+    {
+      "file": "studio-light-7.webp",
+      "title": "Ring Light 25280737679",
+      "creator": "Serhan Meewisse",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Ring_Light_25280737679.jpg"
+    }
+  ],
+  "gamepad": [
+    {
+      "file": "gamepad-4.webp",
+      "title": "Gamepad Joel",
+      "creator": "Mzacha",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Gamepad_Joel.jpg"
+    },
+    {
+      "file": "gamepad-5.webp",
+      "title": "Joypad PC BOOMERANG 2xfire version lux",
+      "creator": "Load",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Joypad_PC_BOOMERANG_2xfire_version_lux.jpg"
+    },
+    {
+      "file": "gamepad-6.webp",
+      "title": "Techsolo TG-30 Gamepad (Linux-compatible, USB) (6054309938)",
+      "creator": "I G",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Techsolo_TG-30_Gamepad_(Linux-compatible,_USB)_(6054309938).jpg"
+    },
+    {
+      "file": "gamepad-7.webp",
+      "title": "M-tech Gamepad Joystick (52711424910)",
+      "creator": "Reza Almanda from Bogor, Indonesia",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:M-tech_Gamepad_Joystick_(52711424910).jpg"
+    }
+  ],
+  "racing-wheel": [
+    {
+      "file": "racing-wheel-2.webp",
+      "title": "Kart Steering Wheel (8662349718)",
+      "creator": "Ernest Duffoo from Miami, United States",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Kart_Steering_Wheel_(8662349718).jpg"
+    }
+  ],
+  "desk-setup": [
+    {
+      "file": "desk-setup-1.webp",
+      "title": "Setup - with two type of ergonomic keyboards (2014-10-22 by mikael altemark)",
+      "creator": "mikael altemark from Uppsala, Sweden",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Setup_-_with_two_type_of_ergonomic_keyboards_(2014-10-22_by_mikael_altemark).jpg"
+    },
+    {
+      "file": "desk-setup-5.webp",
+      "title": "Computer keyboard placed on a black desk in a modern workspace",
+      "creator": "Shixart1985",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Computer_keyboard_placed_on_a_black_desk_in_a_modern_workspace.jpg"
+    },
+    {
+      "file": "desk-setup-6.webp",
+      "title": "Dual monitor setup in a gaming room with keyboard and mouse in focus",
+      "creator": "Shixart1985",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Dual_monitor_setup_in_a_gaming_room_with_keyboard_and_mouse_in_focus.jpg"
+    },
+    {
+      "file": "desk-setup-7.webp",
+      "title": "Workspace setup with a computer monitor and desk lamp in an office environment",
+      "creator": "Shixart1985",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Workspace_setup_with_a_computer_monitor_and_desk_lamp_in_an_office_environment.jpg"
+    },
+    {
+      "file": "desk-setup-9.webp",
+      "title": "Standing desk",
+      "creator": "Wikideas1",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Standing_desk.jpg"
+    }
+  ],
+  "vr-headset": [
+    {
+      "file": "vr-headset-2.webp",
+      "title": "A virtual reality (25779404897)",
+      "creator": "Oleg Afonin from Saratov, Russia",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:A_virtual_reality_(25779404897).jpg"
+    }
+  ],
+  "router": [
+    {
+      "file": "router-1.webp",
+      "title": "ELECOM WRC-300FEBK WPS WiFi router",
+      "creator": "Syced",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:ELECOM_WRC-300FEBK_WPS_WiFi_router.jpg"
+    },
+    {
+      "file": "router-3.webp",
+      "title": "Broadcom-fxo-wifi-router-13 23161493174 o",
+      "creator": "Master Of Bad Composition and Framing",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Broadcom-fxo-wifi-router-13_23161493174_o.jpg"
+    }
+  ],
+  "network-switch": [
+    {
+      "file": "network-switch-1.webp",
+      "title": "Ethernet switch Atlantis A02-F5P 5 ports backend",
+      "creator": "Sub",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Ethernet_switch_Atlantis_A02-F5P_5_ports_backend.jpg"
+    },
+    {
+      "file": "network-switch-2.webp",
+      "title": "AMDExtravaLANzaToronto9",
+      "creator": "Raysonho @ Open Grid Scheduler / Grid Engine",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:AMDExtravaLANzaToronto9.jpg"
+    },
+    {
+      "file": "network-switch-4.webp",
+      "title": "CreativeTools.se - PackshotCreator - CreativeTools.se - PackshotCreator - D-Link DES-1024D network switch (4353175969)",
+      "creator": "Creative Tools from Halmstad, Sweden",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:CreativeTools.se_-_PackshotCreator_-_CreativeTools.se_-_PackshotCreator_-_D-Link_DES-1024D_network_switch_(4353175969).jpg"
+    },
+    {
+      "file": "network-switch-9.webp",
+      "title": "Ethernet switch Atlantis A02-F5P 5 ports backend detail",
+      "creator": "Sub",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Ethernet_switch_Atlantis_A02-F5P_5_ports_backend_detail.jpg"
+    }
+  ],
+  "cable": [
+    {
+      "file": "cable-1.webp",
+      "title": "Bad USB-C cable.agr",
+      "creator": "ArnoldReinhold",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Bad_USB-C_cable.agr.jpg"
+    },
+    {
+      "file": "cable-2.webp",
+      "title": "USB-C cable connected to a powerbank",
+      "creator": "Logant547",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:USB-C_cable_connected_to_a_powerbank.jpg"
+    },
+    {
+      "file": "cable-3.webp",
+      "title": "Two USB-C connectors being held",
+      "creator": "Logant547",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Two_USB-C_connectors_being_held.jpg"
+    },
+    {
+      "file": "cable-4.webp",
+      "title": "USB-C and Barrel Plug",
+      "creator": "Harry Bond",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:USB-C_and_Barrel_Plug.jpg"
+    },
+    {
+      "file": "cable-5.webp",
+      "title": "USB-C-connector-and-cable",
+      "creator": "Deergirl",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:USB-C-connector-and-cable.png"
+    },
+    {
+      "file": "cable-6.webp",
+      "title": "USB Cable End (48727129036)",
+      "creator": "brett jordan",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:USB_Cable_End_(48727129036).jpg"
+    },
+    {
+      "file": "cable-9.webp",
+      "title": "Cables (1)",
+      "creator": "Thomas Bresson",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Cables_(1).jpg"
+    }
+  ],
+  "usb-hub": [
+    {
+      "file": "usb-hub-1.webp",
+      "title": "USB Hub Internals",
+      "creator": "Alexander Jones",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:USB_Hub_Internals.jpg"
+    },
+    {
+      "file": "usb-hub-4.webp",
+      "title": "VIA Labs VL812 USB 3.0 4-Port Hub - Board Angle",
+      "creator": "VIA Gallery",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:VIA_Labs_VL812_USB_3.0_4-Port_Hub_-_Board_Angle.jpg"
+    },
+    {
+      "file": "usb-hub-7.webp",
+      "title": "VIA Labs VL811 USB 3.0 4-Port Hub - Board Angle (6119774674)",
+      "creator": "VIA Gallery from Hsintien, Taiwan",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:VIA_Labs_VL811_USB_3.0_4-Port_Hub_-_Board_Angle_(6119774674).jpg"
+    },
+    {
+      "file": "usb-hub-9.webp",
+      "title": "2010-365-48 Best. USB Hub. Evah. (4367289690)",
+      "creator": "cogdogblog",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:2010-365-48_Best._USB_Hub._Evah._(4367289690).jpg"
+    },
+    {
+      "file": "usb-hub-10.webp",
+      "title": "USB hub Gembird",
+      "creator": "А. Кабанов",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:USB_hub_Gembird.jpg"
+    }
+  ],
+  "power-strip": [
+    {
+      "file": "power-strip-1.webp",
+      "title": "Old Power Strip (16886459168)",
+      "creator": "Tony Webster from Portland, Oregon, United States",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Old_Power_Strip_(16886459168).jpg"
+    },
+    {
+      "file": "power-strip-3.webp",
+      "title": "2009-365-319 One Power Strip to Rule Them All (4106215673)",
+      "creator": "cogdogblog",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:2009-365-319_One_Power_Strip_to_Rule_Them_All_(4106215673).jpg"
+    },
+    {
+      "file": "power-strip-7.webp",
+      "title": "Surge pro",
+      "creator": "Hiya111 ( talk )",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Surge_pro.JPG"
+    }
+  ],
+  "charger": [
+    {
+      "file": "charger-3.webp",
+      "title": "Power adapter and tangled cord on the table in a home office workspace during the day",
+      "creator": "Shixart1985",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Power_adapter_and_tangled_cord_on_the_table_in_a_home_office_workspace_during_the_day.jpg"
+    }
+  ],
+  "battery": [
+    {
+      "file": "battery-4.webp",
+      "title": "AA Batteries (51825378856)",
+      "creator": "ajay_suresh",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:AA_Batteries_(51825378856).jpg"
+    },
+    {
+      "file": "battery-8.webp",
+      "title": "Rechargeable batteries (4904257599)",
+      "creator": "i1-nettverket",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Rechargeable_batteries_(4904257599).jpg"
+    },
+    {
+      "file": "battery-9.webp",
+      "title": "IKEA Ladda Rechargeable Batteries (51671929705)",
+      "creator": "Wutthichai Charoenburi from Bangkok",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:IKEA_Ladda_Rechargeable_Batteries_(51671929705).jpg"
+    }
+  ],
+  "laptop-bag": [
+    {
+      "file": "laptop-bag-7.webp",
+      "title": "Laptop backpacks from Mr. DIY at Ayala Center Cebu (2025-02-24)",
+      "creator": "Wide Awake!",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Laptop_backpacks_from_Mr._DIY_at_Ayala_Center_Cebu_(2025-02-24).jpg"
+    }
+  ],
+  "3d-printer": [
+    {
+      "file": "3d-printer-2.webp",
+      "title": "Linux Day Ivrea 2021 - FabLab stampante 3D",
+      "creator": "Valerio Bozzolan",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Linux_Day_Ivrea_2021_-_FabLab_stampante_3D.jpg"
+    },
+    {
+      "file": "3d-printer-6.webp",
+      "title": "3D Printing",
+      "creator": "MukhtaromST",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:3D_Printing.jpg"
+    }
+  ],
+  "printer": [
+    {
+      "file": "printer-1.webp",
+      "title": "3D printer farm at Hackerspace Wrocław",
+      "creator": "Majabojarska",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:3D_printer_farm_at_Hackerspace_Wroc%C5%82aw.jpg"
+    }
+  ],
+  "scanner": [
+    {
+      "file": "scanner-4.webp",
+      "title": "Fujitsu - ScanSnap SV600 - Contactless Document Scanner - Kolkata 2015-12-12 7912",
+      "creator": "Biswarup Ganguly",
+      "source": "wikimedia",
+      "license": "by-3.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Fujitsu_-_ScanSnap_SV600_-_Contactless_Document_Scanner_-_Kolkata_2015-12-12_7912.JPG"
+    }
+  ],
+  "devboard": [
+    {
+      "file": "devboard-1.webp",
+      "title": "Aurora 2ch mixer board arrived (2009-07-28 11.20.55 by c-g.)",
+      "creator": "c-g.",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Aurora_2ch_mixer_board_arrived_(2009-07-28_11.20.55_by_c-g.).jpg"
+    },
+    {
+      "file": "devboard-8.webp",
+      "title": "Electronics PCB circuit board 005 (51131208022)",
+      "creator": "Jan Helebrant",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Electronics_PCB_circuit_board_005_(51131208022).jpg"
+    },
+    {
+      "file": "devboard-10.webp",
+      "title": "Electronics PCB circuit board 007 (51132658884)",
+      "creator": "Jan Helebrant",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Electronics_PCB_circuit_board_007_(51132658884).jpg"
+    }
+  ],
+  "multimeter": [
+    {
+      "file": "multimeter-1.webp",
+      "title": "Multimeter probes on breadboard",
+      "creator": "Zeroping",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Multimeter_probes_on_breadboard.jpg"
+    },
+    {
+      "file": "multimeter-2.webp",
+      "title": "Fluke multimeter DC current",
+      "creator": "Christiankral",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Fluke_multimeter_DC_current.jpg"
+    },
+    {
+      "file": "multimeter-3.webp",
+      "title": "Digital Multimeter (To measure Voltage, Current and Resistance)",
+      "creator": "K.Venkataramana",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Digital_Multimeter_(To_measure_Voltage,_Current_and_Resistance).jpg"
+    },
+    {
+      "file": "multimeter-8.webp",
+      "title": "Осцилограф С1-5 DSC 0084",
+      "creator": "Сарапулов",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%81%D1%86%D0%B8%D0%BB%D0%BE%D0%B3%D1%80%D0%B0%D1%84_%D0%A11-5_DSC_0084.jpg"
+    },
+    {
+      "file": "multimeter-10.webp",
+      "title": "Siglent SDS2000X Oscilloscope Teardown (26074751261)",
+      "creator": "Dave Jones from Australia",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Siglent_SDS2000X_Oscilloscope_Teardown_(26074751261).jpg"
+    }
+  ],
+  "soldering": [
+    {
+      "file": "soldering-3.webp",
+      "title": "SH72 soldering iron with pen and ruler for scale",
+      "creator": "Retired electrician",
+      "source": "wikimedia",
+      "license": "cc0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:SH72_soldering_iron_with_pen_and_ruler_for_scale.jpg"
+    },
+    {
+      "file": "soldering-6.webp",
+      "title": "Pinecil USB C soldering iron",
+      "creator": "4300streetcar",
+      "source": "wikimedia",
+      "license": "by-4.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Pinecil_USB_C_soldering_iron.jpg"
+    },
+    {
+      "file": "soldering-7.webp",
+      "title": "US Navy 070129-N-3038W-059 Electronics Technician 3rd Class Christopher Ralph uses a soldering iron to make repairs on a circuit board in the micro-miniature electronics repair shop aboard the Nimitz-class aircraft carrier USS",
+      "creator": "U.S. Navy photo by Mass Communication Specialist Seaman John Wagner",
+      "source": "wikimedia",
+      "license": "pdm",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:US_Navy_070129-N-3038W-059_Electronics_Technician_3rd_Class_Christopher_Ralph_uses_a_soldering_iron_to_make_repairs_on_a_circuit_board_in_the_micro-miniature_electronics_repair_shop_aboard_the_Nimitz-class_aircraft_carrier_USS.jpg"
+    }
+  ],
+  "repair-tools": [
+    {
+      "file": "repair-tools-8.webp",
+      "title": "Guitar electronics repair in workshop with tools and components visible during afternoon session",
+      "creator": "Shixart1985",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:Guitar_electronics_repair_in_workshop_with_tools_and_components_visible_during_afternoon_session.jpg"
+    }
+  ],
+  "laptop-stand": [
+    {
+      "file": "laptop-stand-1.webp",
+      "title": "ThinkPad T61 heat sink",
+      "creator": "Kai Hendry",
+      "source": "wikimedia",
+      "license": "by-2.0",
+      "landingUrl": "https://commons.wikimedia.org/wiki/File:ThinkPad_T61_heat_sink.jpg"
+    }
+  ]
 }
