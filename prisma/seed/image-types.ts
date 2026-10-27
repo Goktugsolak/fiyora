@@ -2,7 +2,8 @@
 // name; the first match wins, otherwise the category default is used. `query` is the Openverse search; alternatives separated by "|" are tried in order.
 
 export type ImageType = { type: string; query: string };
-type Rule = ImageType & { match: RegExp; category?: string };
+/** `category` is one category slug or several (technology subcategories, ADR-034). */
+type Rule = ImageType & { match: RegExp; category?: string | readonly string[] };
 
 const RULES: Rule[] = [
   // Electronics
@@ -16,6 +17,327 @@ const RULES: Rule[] = [
   { type: "phone", query: "smartphone|mobile phone", match: /./, category: "akilli-telefon" },
   { type: "tablet", query: "tablet computer|tablet device", match: /./, category: "tablet" },
   { type: "monitor", query: "computer monitor|desktop computer", match: /./, category: "monitor" },
+
+  // Technology catalog (ADR-034): rules match the leaf category.
+  {
+    type: "cpu",
+    query: "computer processor chip|cpu processor",
+    match: /./,
+    category: ["masaustu-islemci", "is-istasyonu-islemci"],
+  },
+  {
+    type: "gpu",
+    query: "graphics card|video card computer",
+    match: /./,
+    category: ["oyun-ekran-karti", "giris-seviyesi-ekran-karti", "profesyonel-ekran-karti"],
+  },
+  {
+    type: "motherboard",
+    query: "motherboard",
+    match: /./,
+    category: ["atx-anakart", "micro-atx-anakart", "mini-itx-anakart", "is-istasyonu-anakart"],
+  },
+  {
+    type: "ram",
+    query: "ram memory module|computer memory stick",
+    match: /./,
+    category: ["ddr5-ram", "ddr4-ram", "rgb-ram", "so-dimm-ram", "ecc-ram", "laptop-yukseltme"],
+  },
+  {
+    type: "hdd",
+    query: "hard disk drive|hard drive",
+    match: /hdd/,
+    category: ["dahili-hdd", "nas-diski", "harici-depolama"],
+  },
+  {
+    type: "usb-flash",
+    query: "usb flash drive|usb stick",
+    match: /bellek/,
+    category: ["usb-bellek", "tasinabilir-depolama"],
+  },
+  {
+    type: "ssd",
+    query: "solid state drive|ssd drive",
+    match: /./,
+    category: ["sata-ssd", "nvme-ssd", "harici-depolama", "tasinabilir-depolama"],
+  },
+  { type: "memory-card", query: "memory card sd card|microsd card", match: /./, category: ["hafiza-karti"] },
+  {
+    type: "psu",
+    query: "computer power supply unit|atx power supply",
+    match: /./,
+    category: ["atx-guc-kaynagi", "sfx-guc-kaynagi", "moduler-guc-kaynagi"],
+  },
+  {
+    type: "pc-case",
+    query: "computer case|pc tower case",
+    match: /./,
+    category: ["mini-itx-kasa", "micro-atx-kasa", "atx-kasa", "e-atx-kasa"],
+  },
+  {
+    type: "cpu-cooler",
+    query: "cpu cooler heatsink|computer fan",
+    match: /./,
+    category: ["hava-sogutucu", "sivi-sogutma", "kasa-fani", "radyator"],
+  },
+  {
+    type: "thermal-paste",
+    query: "thermal paste|thermal compound cpu",
+    match: /./,
+    category: ["termal-macun", "termal-macun-servis", "termal-ped"],
+  },
+  {
+    type: "expansion-card",
+    query: "computer expansion card|pci card",
+    match: /./,
+    category: [
+      "ses-karti",
+      "ag-karti",
+      "pcie-genisleme-karti",
+      "raid-kontrolcu",
+      "pcie-ethernet-karti",
+      "wifi-adaptoru",
+    ],
+  },
+  {
+    type: "desktop-pc",
+    query: "desktop computer tower|gaming pc",
+    match: /./,
+    category: [
+      "gaming-pc",
+      "ofis-bilgisayari",
+      "is-istasyonu-pc",
+      "toplama-bilgisayar",
+      "barebone",
+      "mini-pc",
+    ],
+  },
+  { type: "server", query: "server rack|data center servers", match: /./, category: ["sunucu", "kvm-rack"] },
+  { type: "monitor", query: "computer monitor|desktop computer", match: /./, category: ["all-in-one-pc"] },
+  { type: "projector", query: "video projector|projector", match: /projekt/, category: ["projektor"] },
+  {
+    type: "keyboard",
+    query: "computer keyboard|mechanical keyboard",
+    match: /./,
+    category: [
+      "mekanik-klavye",
+      "membran-klavye",
+      "optik-klavye",
+      "hall-effect-klavye",
+      "kablosuz-klavye",
+      "gaming-klavye",
+      "ergonomik-klavye",
+      "kompakt-klavye",
+      "turkce-qf-klavye",
+      "klavye-aksesuar",
+      "tablet-klavyesi",
+    ],
+  },
+  { type: "mousepad", query: "mouse pad|desk mat", match: /./, category: ["mouse-pad"] },
+  {
+    type: "mouse",
+    query: "computer mouse|wireless mouse",
+    match: /./,
+    category: [
+      "gaming-mouse",
+      "kablosuz-mouse",
+      "ofis-mouse",
+      "ergonomik-mouse",
+      "trackball-mouse",
+      "fps-mmo-mouse",
+      "mouse-aksesuar-seti",
+    ],
+  },
+  { type: "earbuds", query: "wireless earbuds|earphones", match: /./, category: ["kulak-ici-kulaklik"] },
+  {
+    type: "headphones",
+    query: "headphones|headset",
+    match: /./,
+    category: ["gaming-kulaklik", "bluetooth-kulaklik", "studyo-kulakligi"],
+  },
+  {
+    type: "microphone",
+    query: "studio microphone|podcast microphone",
+    match: /./,
+    category: ["mikrofon", "podcast-mikrofonu", "mikrofon-aksesuar", "yayinci-mikrofon-seti"],
+  },
+  { type: "speaker", query: "computer speakers|loudspeaker", match: /./, category: ["hoparlor-soundbar"] },
+  {
+    type: "audio-mixer",
+    query: "audio mixer|mixing console",
+    match: /./,
+    category: ["ses-mikseri", "dac-amfi"],
+  },
+  { type: "webcam", query: "webcam|web camera", match: /./, category: ["web-kamerasi"] },
+  {
+    type: "camera",
+    query: "video camera|camera tripod",
+    match: /./,
+    category: ["icerik-kamerasi", "tripod-teleprompter", "capture-card"],
+  },
+  {
+    type: "studio-light",
+    query: "ring light|studio lighting softbox",
+    match: /./,
+    category: ["yayin-isigi", "green-screen", "makro-panel"],
+  },
+  {
+    type: "gamepad",
+    query: "game controller|gamepad",
+    match: /./,
+    category: ["gamepad", "joystick", "arcade-stick", "oyun-konsolu", "tasinabilir-oyun-pc"],
+  },
+  {
+    type: "racing-wheel",
+    query: "racing simulator wheel|sim racing",
+    match: /./,
+    category: ["yaris-direksiyonu", "sim-racing-kokpit"],
+  },
+  { type: "gaming-chair", query: "gaming chair|office chair", match: /./, category: ["oyuncu-koltugu"] },
+  {
+    type: "desk-setup",
+    query: "computer desk setup|desk setup",
+    match: /./,
+    category: ["gaming-masasi", "masaustu-duzen"],
+  },
+  { type: "vr-headset", query: "virtual reality headset|vr headset", match: /./, category: ["vr-basligi"] },
+  {
+    type: "router",
+    query: "wifi router|wireless router",
+    match: /./,
+    category: ["modem", "router", "mesh-wifi", "access-point"],
+  },
+  {
+    type: "network-switch",
+    query: "network switch|ethernet switch",
+    match: /./,
+    category: ["ag-switch", "sfp-modulu", "fiber-optik", "nas-cihazi"],
+  },
+  {
+    type: "ethernet-cable",
+    query: "ethernet cable|network cable",
+    match: /./,
+    category: ["ag-kablosu", "ethernet-kablosu"],
+  },
+  {
+    type: "cable",
+    query: "usb cable|computer cables",
+    match: /./,
+    category: [
+      "hdmi-kablosu",
+      "displayport-kablosu",
+      "usb-kablosu",
+      "usb4-kablosu",
+      "sata-kablosu",
+      "guc-kablosu",
+      "ses-kablosu",
+      "goruntu-donusturucu",
+    ],
+  },
+  {
+    type: "usb-hub",
+    query: "usb hub|usb adapter",
+    match: /./,
+    category: [
+      "usb-hub",
+      "type-c-dock",
+      "docking-station",
+      "mobil-hub-adaptor",
+      "kart-okuyucu",
+      "hdmi-splitter-switch",
+    ],
+  },
+  {
+    type: "power-strip",
+    query: "power strip|surge protector",
+    match: /./,
+    category: ["ups", "akim-korumali-priz", "coklu-priz", "voltaj-regulatoru", "guc-yonetimi"],
+  },
+  {
+    type: "charger",
+    query: "phone charger|power adapter charger",
+    match: /./,
+    category: ["usb-sarj-cihazi", "gan-sarj-cihazi", "laptop-adaptoru", "laptop-sarj"],
+  },
+  { type: "powerbank", query: "power bank|portable charger", match: /./, category: ["powerbank"] },
+  {
+    type: "battery",
+    query: "batteries aa|rechargeable batteries",
+    match: /./,
+    category: ["pil-batarya", "yedek-batarya"],
+  },
+  { type: "laptop-bag", query: "laptop bag|laptop backpack", match: /./, category: ["laptop-cantasi"] },
+  {
+    type: "laptop-stand",
+    query: "laptop stand|tablet stand",
+    match: /./,
+    category: ["laptop-standi", "sogutucu-stand", "telefon-tablet-standi"],
+  },
+  {
+    type: "printer",
+    query: "office printer|printer",
+    match: /./,
+    category: [
+      "lazer-yazici",
+      "murekkep-yazici",
+      "cok-fonksiyonlu-yazici",
+      "fotograf-yazicisi",
+      "toner-kartus",
+      "baski-sarf",
+    ],
+  },
+  {
+    type: "3d-printer",
+    query: "3d printer|3d printing filament",
+    match: /./,
+    category: ["3d-yazici", "filament-yedek-parca"],
+  },
+  {
+    type: "scanner",
+    query: "document scanner|barcode scanner",
+    match: /./,
+    category: ["tarayici", "barkod-okuyucu"],
+  },
+  {
+    type: "drawing-tablet",
+    query: "drawing tablet stylus|digital pen tablet",
+    match: /./,
+    category: ["grafik-tablet", "dijital-kalem", "tablet-kilifi", "ekran-koruyucu"],
+  },
+  {
+    type: "devboard",
+    query: "circuit board electronics|microcontroller board",
+    match: /./,
+    category: [
+      "tek-kartli-bilgisayar",
+      "arduino-uyumlu-kart",
+      "gelistirme-karti",
+      "mikrodenetleyici",
+      "sensor",
+      "elektronik-komponent",
+      "breadboard-jumper",
+      "robotik",
+    ],
+  },
+  { type: "multimeter", query: "multimeter|oscilloscope", match: /./, category: ["multimetre-osiloskop"] },
+  { type: "soldering", query: "soldering iron|soldering electronics", match: /./, category: ["lehimleme"] },
+  {
+    type: "repair-tools",
+    query: "precision screwdriver set|electronics repair tools",
+    match: /./,
+    category: [
+      "hassas-tornavida",
+      "tamir-araclari",
+      "montaj-vidasi",
+      "antistatik",
+      "kablo-bagi",
+      "elektronik-temizlik",
+      "basincli-hava",
+      "laptop-fani",
+      "ekran-paneli",
+      "klavye-touchpad-yedek",
+    ],
+  },
 
   // Fashion
   { type: "jeans", query: "jeans denim", match: /jean|kot pantolon|denim pantolon/, category: "giyim-moda" },
@@ -153,6 +475,11 @@ export const IMAGE_TYPES: ImageType[] = [
 
 export function imageTypeFor(productName: string, categorySlug: string): string | null {
   const name = productName.toLocaleLowerCase("tr");
-  const rule = RULES.find((r) => (!r.category || r.category === categorySlug) && r.match.test(name));
+  const rule = RULES.find(
+    (r) =>
+      (!r.category ||
+        (typeof r.category === "string" ? r.category === categorySlug : r.category.includes(categorySlug))) &&
+      r.match.test(name),
+  );
   return rule?.type ?? CATEGORY_DEFAULT[categorySlug] ?? null;
 }

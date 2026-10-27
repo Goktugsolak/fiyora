@@ -55,7 +55,7 @@ export default async function ImageCreditsPage() {
                   {t("by", { creator: e.creator ?? t("unknownCreator"), source: e.source })}
                 </p>
                 <p className="text-muted-foreground">
-                  {t(e.license === "cc0" ? "licenseCc0" : "licensePdm")} ·{" "}
+                  <License code={e.license} labels={{ cc0: t("licenseCc0"), pdm: t("licensePdm") }} /> ·{" "}
                   <a
                     href={e.landingUrl}
                     target="_blank"
@@ -71,5 +71,21 @@ export default async function ImageCreditsPage() {
         </ul>
       )}
     </div>
+  );
+}
+
+/** "cc0", "pdm" or "by-<version>"; CC BY requires naming the license, so it links to its deed. */
+function License({ code, labels }: { code: string; labels: { cc0: string; pdm: string } }) {
+  const by = /^by-(\d\.\d)$/.exec(code);
+  if (!by) return <>{code === "cc0" ? labels.cc0 : labels.pdm}</>;
+  return (
+    <a
+      href={`https://creativecommons.org/licenses/by/${by[1]}/`}
+      target="_blank"
+      rel="noopener noreferrer license"
+      className="underline-offset-4 hover:underline"
+    >
+      CC BY {by[1]}
+    </a>
   );
 }
