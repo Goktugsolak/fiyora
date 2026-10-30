@@ -32,19 +32,22 @@ Son tam doğrulama: 2026-10-25 (Faz 10). "Doğrulama" sütunu, önlemin nasıl k
 
 ## 2. Rol yetki matrisi
 
-| İşlem | Ziyaretçi | CUSTOMER | SELLER | ADMIN |
-|---|---|---|---|---|
-| Katalog görüntüleme/arama/karşılaştırma | ✓ | ✓ | ✓ | ✓ |
-| Favori, sepet, sipariş, adres (kendi) | – | ✓ | ✓* | ✓* |
-| Başkasının siparişini görme | – | – | – | ✓ (admin paneli) |
-| Kendi tekliflerinin fiyat/stok güncellemesi | – | – | ✓ | ✓ |
-| Başka satıcının teklifi | – | – | – | ✓ |
-| Ürün/kategori/marka yönetimi | – | – | – | ✓ |
-| Satıcı oluşturma, SELLER rolü atama | – | – | – | ✓ |
-| ADMIN rolü atama | – | – | – | ✓ (son admin kendi rolünü düşüremez) |
-| Raporlar, audit log, normalizasyon inceleme | – | – | – | ✓ |
+| İşlem | Ziyaretçi | Misafir** | CUSTOMER | SELLER | ADMIN |
+|---|---|---|---|---|---|
+| Katalog görüntüleme/arama/karşılaştırma | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Sepet, sipariş verme, kendi siparişleri | – | ✓ | ✓ | ✓* | ✓* |
+| Favori, adres defteri, profil (kendi) | – | – | ✓ | ✓* | ✓* |
+| Başkasının siparişini görme | – | – | – | – | ✓ (admin paneli) |
+| Kendi tekliflerinin fiyat/stok güncellemesi | – | – | – | ✓ | ✓ |
+| Başka satıcının teklifi | – | – | – | – | ✓ |
+| Ürün/kategori/marka yönetimi | – | – | – | – | ✓ |
+| Satıcı oluşturma, SELLER rolü atama | – | – | – | – | ✓ |
+| ADMIN rolü atama | – | – | – | – | ✓ (son admin kendi rolünü düşüremez) |
+| Raporlar, audit log, normalizasyon inceleme | – | – | – | – | ✓ |
 
 \* MVP'de satıcı ve admin hesapları alışveriş yapabilir. Bu bir iş kuralı kararıdır ve gerekirse kapatılabilir.
+
+** Misafir: ilk "Sepete ekle" ile açılan anonim oturum (ADR-036). Rolü her zaman CUSTOMER'dır, `getCurrentUser` anonim ama CUSTOMER olmayan oturumu reddeder. Misafir/üye ayrımı oturumdan okunur, istemci gönderemez. Kayıt/girişte siparişleri hesaba taşınır.
 
 ## 3. Gizli bilgiler
 - `.env` Git'e eklenmez. `.env.example` yalnızca placeholder içerir.

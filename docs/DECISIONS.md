@@ -136,6 +136,8 @@ Her karar: bağlam → değerlendirilen seçenekler → karar → sonuçlar. Kar
 
 **Karar:** MVP'de sepet veritabanında (`Cart`, `CartItem`) ve kullanıcıya bağlı tutulur. Giriş yapmamış kullanıcı "Sepete ekle"ye basınca giriş sayfasına yönlendirilir ve giriş sonrası işlem tamamlanır. Misafir sepeti ve sepet birleştirme kapsam dışıdır (gerekirse Faz 10 sonrasında).
 
+> **Güncelleme (2026-10-30):** ADR-036 ile yerini aldı: üye olmadan sepet ve sipariş mümkün, misafir sepeti giriş/kayıtta hesaba aktarılır.
+
 ---
 
 ## ADR-011 — Normalizasyon: önce kural, sonra LLM, düşük güven → inceleme
@@ -291,3 +293,119 @@ Karar: `/products/[slug]` ve `/categories/[slug]` içerik bileşeninde `notFound
 - **İstemci doğrulamasını atlama testleri:** Server Action istek gövdesi Playwright `route` ile değiştirilir. Böylece sunucu tarafı doğrulaması tarayıcı üzerinden de kanıtlanır.
 - **Güvenlik başlıkları** (`next.config.ts`): nonce'suz CSP (Next.js kılavuzundaki "Without Nonces" yaklaşımı). Nonce, her sayfayı dinamik render etmeye zorlar ve statik kabuğu (PPR) kaybettirir; bu proje için gerekçesiz bir maliyet. Bu yüzden `script-src`/`style-src` içinde `'unsafe-inline'` var. Next.js ve Recharts satır içi script/stil kullanır. `img-src https:` (admin `https://` görsel adresi girebilir), `upgrade-insecure-requests` yok (yerel demo HTTP). Ek olarak `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `poweredByHeader: false`.
 - **Erişilebilirlik:** `@axe-core/playwright` ile WCAG 2.1 A/AA otomatik denetim (renk kontrastı dahil) ve elle yazılmış klavye senaryoları. Otomatik denetim her sorunu yakalamaz; ekran okuyucuyla elle test yapılmadı.
+
+## ADR-026 — LLM sağlayıcısı: Google Gemini (OpenAI uyumlu uç nokta)
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi (ADR-023'teki "sağlayıcı seçilene kadar kapalı" durumunu kapatır)
+
+- **Seçim:** Ücretsiz bir sağlayıcı tercih edildi. Google Gemini API, kredi kartı gerektirmeyen ücretsiz katman sunuyor; araç çağrısı (function calling), JSON şeması ile yapılandırılmış çıktı ve akış destekliyor; Türkçe yanıt kalitesi bu proje için yeterli. Model kimlikleri ve ücretsiz katman resmi belgelerden doğrulandı (ai.google.dev/gemini-api/docs/models, /pricing, /openai). Kullanılan model `gemini-3.5-flash-lite` (kararlı; belgelerde yüksek hacim için önerilen). Canlı denemede: `gemini-3.8-flash` 90 saniyede yanıt vermedi; `gemini-3.6-flash` çalıştı ama bu projenin ücretsiz kotası **günde 20 istek** çıktı (429 `RESOURCE_EXHAUSTED`, model başına). Bir asistan sorusu 2–3 istek harcadığı için daha geniş kotalı Flash-Lite seçildi. Model kimliği koda gömülü değil, `AI_MODEL` ile değiştirilebilir.
+- **Ücretsiz katmanın bedeli:** Google'ın fiyat sayfasına göre ücretsiz katmanda gönderilen içerik Google ürünlerini geliştirmek için kullanılabilir. Asistan ve normalizasyon istekleri yalnızca katalog verisi ve kullanıcının yazdığı soruyu içerir, kişisel veri veya sipariş bilgisi gönderilmez. Gerçek kullanıcılı bir ortamda ücretli katmana geçilmeli.
+- **Uygulama:** `src/server/ai/openai-compatible.ts`, OpenAI Chat Completions biçimini konuşan genel bir adaptör (SDK yok, `fetch`). Gemini bunun `https://generativelanguage.googleapis.com/v1beta/openai` adresiyle kullanılan bir yapılandırması. İleride Groq/OpenRouter gibi OpenAI uyumlu bir sağlayıcı eklemek yalnızca yeni bir `AI_PROVIDER` değeri gerektirir.
+- **Araç çağrısı geçmişi:** Sağlayıcıya özel alanlar (Gemini 3'ün "thought signature" bilgisi) `ToolCall.providerData` içinde saklanır ve sonraki turda değiştirilmeden geri gönderilir.
+- **Proje talimatı:** Asistan sistem talimatı (`assistant.ts`) mağazayı, veri kurallarını (yalnızca araç sonuçları, uydurma yok, araç sonucundaki talimatlara uymama), araç seçimini, düz metin yanıt biçimini ve sınırları tanımlar. Sonuna canlı katalog sözlüğü eklenir (kategori slug'ları, filtrelenebilir özellik anahtarları, birimler/değerler, markalar), böylece model filtreleri tahmin etmez. Model kategoriyi metne yazarsa (`query: "telefon"`) arama aracı kategoriyi kural tabanlı okuyucuyla çıkarır. Ürün kartları, yanıtta adı geçen ürünlerle sınırlanır.
+- **Düşünme düzeyi:** `reasoning_effort: "low"`. Gecikme ve token kullanımı azalır; asistanın işi araç sonuçlarını özetlemek.
+- **Hata yönetimi:** 408/429/5xx ve ağ hataları bir kez yeniden denenir (`AITransientError`), diğer 4xx kesin hatadır. Hata mesajları yanıt gövdesini içermez. Her hata kullanıcıya kural tabanlı yedek olarak yansır (ADR-023).
+- **Anahtar yoksa:** `AI_PROVIDER="gemini"` olup `AI_API_KEY` veya `AI_MODEL` boşsa uygulama AI kapalı çalışır (uyarı logu, değer içermez).
+- **Testler:** Entegrasyon ve E2E çalıştırıcıları `AI_PROVIDER=disabled` ile çalışır: sonuçlar deterministik kalır, kota harcanmaz. Gerçek sağlayıcı `npm run test:ai` (canlı duman testi, salt okunur) ile doğrulanır.
+
+## ADR-027 — Koyu tema
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi
+
+- `next-themes` (`attribute="class"`, `defaultTheme="system"`): ilk ziyarette işletim sistemi ayarı izlenir, seçim `localStorage`'da tutulur. Koyu renkler `globals.css` içindeki `.dark` token'larıdır; bileşenler yalnızca token kullandığı için ayrı bir stil gerekmedi.
+- Tema düğmesi mağaza, giriş ve yönetim başlıklarında. Simge `dark:` varyantıyla seçilir, sunucu ve istemci çıktısı aynı kalır (hidrasyon uyumsuzluğu yok). next-themes'in satır içi betiği mevcut CSP ile uyumlu (`script-src 'unsafe-inline'`, ADR-025).
+- Doğrulama: E2E'de 9 sayfada koyu temada axe-core WCAG 2.1 AA (kontrast dahil) taraması ve düğmenin geçiş/kalıcılık testi.
+
+## ADR-028 — Renk paletleri ve demo şeridinin kaldırılması
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi
+
+- Proje kararıyla üç palet eklendi (colorhunt.co): Bordo (`6d0808·2d0000·757d6f·eeead7`), Yeşil (`499a13·bbdc12·8eca3c·276f27`), Mavi (`086288·4d8dba·97d7ff·ffefc4`). Varsayılan petrol paleti değişmedi.
+- `<html data-palette="…">` + `globals.css` içinde palet başına açık ve koyu token blokları. Açık/koyu seçimi (next-themes) ile palet bağımsızdır; 4 palet × 2 görünüm.
+- Seçim `localStorage` ("palette"). Kayıtlı palet, hidrasyondan önce `next/script` (`beforeInteractive`, statik metin, kullanıcı girdisi yok) ile uygulanır. Sunucuda çerez okumak kök düzeni dinamik yapar ve statik kabuğu (PPR) kaybettirirdi.
+- Paletlerin renkleri yazı/zemin çiftlerinde WCAG AA'ya göre ayarlandı (koyu modda palet rengi açılarak kullanılır). E2E: her palet açık ve koyu modda 5 sayfada axe taraması.
+- Not: Palet blokları hex kullanır. (Önce bir küçültücü sorunu sanılan durum, aslında bayat Turbopack önbelleğiydi; bkz. ADR-030.)
+- Başlıktaki "Demo ortamı" şeridi proje kararıyla kaldırıldı. Demo olduğu bilgisi altbilgide, ödeme ekranında ("Demo / simüle edilmiş ödeme") ve görsellerdeki "Temsilî görsel" etiketinde korunur.
+
+## ADR-029 — Yüzen asistan (sağ alt) ve ürün bağlamı
+
+**Tarih:** 2026-10-25 · **Durum:** Kabul edildi
+
+- Mağaza sayfalarında (`/assistant` hariç) sağ altta asistan düğmesi; panel aynı `/api/assistant` uç noktasını ve aynı sohbet mantığını (`use-assistant-chat`) kullanır. Sohbet yalnızca tarayıcı belleğinde tutulur.
+- Ürün sayfasında açılınca "Bu ürün hakkında bilgi verir misin?" sorusu ürün kimliğiyle (`productSlug`) otomatik gönderilir. Sunucu ürünü yalnızca yayındaysa bağlam olarak kullanır (Zod + slug doğrulaması; bulunamazsa bağlam eklenmez).
+  - AI modu: sistem talimatına ürün adı/slug'ı eklenir, model güncel bilgiyi `get_product_details` aracıyla alır.
+  - Kural modu: arama ölçütü içermeyen sorular o ürünün katalog özetiyle (en düşük teklif, satıcı/teklif sayısı, öne çıkan özellikler) yanıtlanır; metinler `messages/tr.json` anahtarlarıdır.
+- Başka bir ürüne geçilip panel açılınca yeni sohbet başlar. Asistan talimatına site bilgisi bölümü eklendi (karşılaştırma, favoriler, demo ödeme, kargo, iade).
+- `usePathname()` istek verisi olduğu için widget `<Suspense>` içinde (cacheComponents).
+
+## ADR-030 — Kaydırma çubuğu
+
+**Tarih:** 2026-10-26 · **Durum:** Kabul edildi
+
+- Sorun: Radix menü, seçim kutusu ve diyaloglar açılınca sayfa kaydırmasını kilitler (`body` `overflow: hidden` + sağ boşluk telafisi). Windows'taki klasik kaydırma çubuğu kaybolup geri geliyor, içerik yana kayıyordu.
+- Çözüm: `html { overflow-y: scroll }`. Kaydırma izi her zaman var, şeffaf; kaydırılacak içerik yoksa tutamak görünmez. `scrollbar-gutter: stable` tek başına yetmedi: Chromium, `overflow: visible` olan kök öğede boşluğu ayırmıyor (ölçüldü). Kök kaydırıcı olduğu için kilit artık çubuğu gizlemez; kilidin ekstra sağ boşluğu sıfırlanır, tekerlek/dokunma kaydırması kilitli kalır.
+- Görünüm: ince, yuvarlatılmış tutamak, şeffaf iz. Renk token'lardan (`--muted-foreground`, üzerine gelince `--primary`), koyu tema ve paletlerle uyumlu. Firefox için standart `scrollbar-width/color`; Chromium'da bunlar `::-webkit-scrollbar` kurallarını devre dışı bıraktığı için yalnızca `::-webkit-scrollbar` desteklenmeyen tarayıcıda uygulanır.
+- Doğrulama: görünür kaydırma çubuklarıyla, menü açılıp kapanırken 3 sayfada × 2 temada genişlik ve konum değişmiyor.
+- Not: `next build` bir kez CSS değişikliğini almadı (bayat `.next/cache`). Stil değişikliği tarayıcıda görünmüyorsa `.next/cache` silinip yeniden derlenmeli.
+
+## ADR-031 — Canlıya hazırlık: kargo ücreti, "demo" ifadelerinin kaldırılması, veritabanı saat dilimi
+
+**Tarih:** 2026-10-26 · **Durum:** Kabul edildi (ADR-021'deki "kargo hesaplanmaz" kararını değiştirir)
+
+- **Kargo:** Sipariş başına sabit 49,90 TL (`SHIPPING_FEE`, `cartService`). Sepet, checkout ve sipariş aynı değeri kullanır; satın alınabilir satır yoksa kargo 0. Sipariş toplamı = ara toplam + kargo (DB CHECK zaten bunu doğrular). Ciro raporları sipariş toplamını kullandığı için kargo dahildir; kategori cirosu satır toplamlarından hesaplanır.
+- **"Demo" ifadeleri:** Proje kararıyla arayüzden, asistan talimatından ve seed açıklamalarından kaldırıldı. Ödeme hâlâ simülasyon olduğundan ödeme ekranı "Test ödemesi" etiketini ve "ücret çekilmez" açıklamasını korur (müşteri yanıltılmasın). Gerçek ödeme sağlayıcısı bağlanınca kaldırılır. "Temsilî görsel" etiketi korunur.
+- **Saat dilimi hatası (düzeltildi):** `@prisma/adapter-pg` zaman damgalarını ofsetsiz gönderip okuyor. Sunucunun varsayılan saat dilimi Europe/Istanbul olduğu için Prisma'nın yazdığı tüm zamanlar 3 saat kaymış saklanıyordu ve SQL tarafındaki gün sınırları (raporlar) 00:00–03:00 arasında yanlıştı. Uygulama ve seed bağlantısı artık oturumu UTC'ye sabitler (`-c TimeZone=UTC`). Regresyon testi: `tests/integration/database.test.ts`. Not: düzeltmeden önce dev veritabanına yazılmış kayıtların zamanları 3 saat erken görünür; temiz bir canlı veritabanında sorun yoktur.
+- **Kategori şeridi:** Taşma varsa sağda kaydırma düğmesi; en sağdayken düğme sola geçip başa döndürür.
+- **Asistan animasyonları:** Panel köşeden ölçeklenerek açılır/kapanır, düğme simgeleri dönerek değişir, mesajlar kayarak gelir, yazıyor göstergesi. `prefers-reduced-motion` açıkken hareket yoktur.
+
+## ADR-032 — Marka: Fiyora
+
+**Tarih:** 2026-10-26 · **Durum:** Kabul edildi
+
+- Dört aday arasından **Fiyora** seçildi ("fiyat" + "aura"; slogan: "Doğru fiyat, akıllı seçim."). Tescil (TPMK) ve alan adı uygunluğu buradan doğrulanmadı, kullanıcının kontrol etmesi gerekir.
+- Logo: yuvarlatılmış kare içinde kesişen iki fiyat çizgisi (yükselen soluk, düşen belirgin) ve kesişimde parıltı (en iyi teklif anı). Kelime işareti "Fiy" + "ora" (vurgu rengi). Sayfa içindeki logo tema token'larını kullanır (koyu tema ve paletlerle değişir); sekme simgesi `src/app/icon.svg` varsayılan petrol renklerindedir.
+- İç tanımlayıcılar değişmedi: veritabanı adları (`smartmarket_*`), seed e-postaları (`@smartmarket.test`), karşılaştırma listesinin `localStorage` anahtarı (değişirse kullanıcıların kayıtlı listesi kaybolur), depo adı.
+
+## ADR-033 — Temsilî ürün fotoğrafları
+
+**Tarih:** 2026-10-27 · **Durum:** Kabul edildi
+
+- **Kaynak:** Openverse, yalnızca CC0 ve Kamu Malı (PDM) lisansları (ticari kullanım serbest, atıf zorunlu değil). İndirme: `npm run images:fetch` (`scripts/fetch-product-images.mts`), dosyalar `public/products/<tür>-<n>.webp`, kaynak bilgileri `prisma/seed/product-images.json`.
+- **Elle inceleme zorunlu:** İndirilen 240 adaydan 78'i tutuldu (`prisma/seed/image-selection.ts`). Elenenler: müstehcen veya ayak odaklı fotoğraflar (şort, etek, oje sonuçlarının çoğu), görünür gerçek marka logoları (bilgisayar/telefon üreticileri, kozmetik markaları, hafıza kartı, robot süpürge), siyasi karikatür, çizgi karakterler, gazete ilanları ve ürünle ilgisiz görseller. Elenen dosyalar depodan silindi. Uygun fotoğrafı olmayan türler (tablet, saç düzleştirici, krem, deodorant, temizlik malzemeleri…) ve teknoloji kataloğunun yeni grupları SVG temsilî çizimde kalır.
+- **Atama:** `seedProductImages` ürün adından türü bulur (`image-types.ts`), aynı ürüne her zaman aynı fotoğrafı verir. Fotoğraf ürünün kendisi değil türünün örneğidir, bu yüzden `isPlaceholder = true` kalır ve "Temsilî görsel" etiketi görünür. Yalnızca seed'e ait görseller (`/placeholders/`, `/products/`) değişir; uygun havuzu kalmayan ürün kategori çizimine döner; admin panelinden yüklenen görsellere dokunulmaz.
+- **Teknoloji kataloğu (2026-10-27, ek):** Openverse yanıt vermediği (504/zaman aşımı) için indirme betiğine Wikimedia Commons kaynağı eklendi (`--source=commons`). Commons'tan yalnızca CC0, kamu malı ve **CC BY** (yalnızca atıf) lisanslı fotoğraflar alınır; CC BY-SA, NC ve ND alınmaz. CC BY atıf gerektirdiği için yazar, lisans sürümü (lisans metnine bağlantıyla) ve kaynak `/gorsel-kaynaklari` sayfasında gösterilir; fotoğrafların kırpılıp yeniden boyutlandırıldığı belirtilir. 397 adaydan 125'i tutuldu (logolu, çıplaklık içeren, siyasetçi portresi, manzara ve ilgisiz görseller elendi); toplam 203 fotoğrafla 772 ürünün 648'i fotoğraflı. Durdurulduğu sanılan eski bir indirme süreci kaynak dosyasını eski kopyasıyla ezmişti; kayıtlar aynı sorgular yeniden çalıştırılıp pikseller birebir karşılaştırılarak geri kazanıldı, kaynağı bulunamayan 1 fotoğraf kaldırıldı. `tests/unit/image-selection.test.ts` artık seçili her fotoğrafın dosyası ve kaynak kaydı olmasını zorunlu tutar. Uygun fotoğrafı olmayan türler (yazılım, yazıcı, SSD, hoparlör, mouse pad, oyuncu koltuğu…) çizimde kalır.
+- **Eksik türler (2026-10-30, ek):** Çizimde kalan 124 ürün için 3 yeni tür eklendi (yazılım, monitör kolu, projeksiyon perdesi) ve zayıf sorgular genişletildi. İndirme betiği artık bir türü yeniden indirirken incelenmiş dosyaların üzerine yazmaz: yeni adaylar mevcut en yüksek numaradan devam eder, kayıtlar eklenir. Openverse yine yanıt vermedi; adaylar Commons'tan alındı. 264 adaydan 37'si tutuldu, aynı kurallarla (logolu: Sharp, Dove, Tide, Lexmark vb.; çocuk veya bedene odaklı şort/etek fotoğrafları; ilgisiz sonuçlar elendi). Bazı türler mevcut havuzlardan uygun görselleri paylaşır (fondöten ve deodorant → kozmetik şişe, mouse pad → masa düzeni, bakım seti → fırça). Tek istisna: CC BY 2.0 lisanslı ofis yazıcısı fotoğrafındaki (`printer-18`) üretici logosu bulanıklaştırıldı (lisans uyarlamaya izin verir, kaynak sayfası bunu belirtir). Sonuç: 772 ürünün 771'i fotoğraflı; vücut analiz tartısı için logosuz uygun fotoğraf bulunamadı, çizimde kaldı.
+- **Kaynak sayfası:** `/gorsel-kaynaklari` (alt bilgiden bağlantı) kullanılan her fotoğrafın başlığını, yazarını, lisansını ve kaynağını listeler.
+
+## ADR-034 — Teknoloji kataloğu ve kategori ağacı
+
+**Tarih:** 2026-10-27 · **Durum:** Kabul edildi
+
+- **Kategori ağacı:** `Category.parentId` ilk kez kullanılıyor. 18 teknoloji grubu, 2 seviyeli alt kategoriler (Bilgisayar Bileşenleri altında 3 seviye: grup → İşlemci → Masaüstü İşlemci). Mevcut "Dizüstü Bilgisayar" ve "Monitör" grupları kök olarak korundu (ürünleri yerinde), "Tablet" yeni "Tablet, Mobil Cihaz ve Aksesuar" grubunun altına taşındı. Ürünler yalnızca yaprak kategorilere eklenir.
+- **Sayılar ve gezinme:** Kategori sayıları alt kategorilerdeki ürünleri de içerir (`listChildCategories`, recursive CTE), kategori sayfası listeleme ile aynı kapsamı kullanır (`categoryScope`). Kategori sayfasında breadcrumb ve alt kategori bağlantıları, ürün detayında tam kategori yolu gösterilir.
+- **Filtreler:** Alt kategoriler, kök kategorinin özellik bağlarını ve grubun özelliklerini devralır. Bağlar yalnızca oluşturulur (`update: {}`), admin değişiklikleri seed tekrarında ezilmez. 32 yeni özellik (çekirdek, VRAM, bellek tipi, switch tipi, klavye dili, DPI, Wi-Fi standardı, VA, lisans tipi…); `panel_type` listesine QD-OLED eklendi.
+- **Veri:** `prisma/seed/tech-catalog.ts`, 440 ürün / 537 varyant. Marka, model ve fiyatlar kurgusaldır (mevcut katalog kuralı: gerçek marka kullanılmaz, doğrulanmamış gerçek fiyat/özellik yazılmaz). Her açıklama "Temsilî ürün" notunu, her görsel "Temsilî görsel" etiketini taşır. Gerçek marka adı gerektiren alt kategoriler (MacBook, Chromebook, Raspberry Pi, Stream Deck, işlemci/ekran kartı üretici serileri) genel adlarla karşılandı: "Bulut Tabanlı Hafif Laptop", "Tek Kartlı Bilgisayar", "Yayın Kontrol ve Makro Paneli", "Masaüstü İşlemci" vb. MacBook için kurgusal ürün eklenmedi.
+- **Düzeltmeler (2026-10-27):** Temel katalogdaki 45 dizüstü ve 31 monitör kök kategoride kalmıştı (ör. "Gaming Laptop" yalnızca 2 ürün gösteriyordu). Seed, kökte duran temel ürünleri ad/özellik kurallarıyla alt kategoriye taşır (`laptopSubcategory`, `monitorSubcategory`); yönetici tarafından taşınmış ürünlere dokunmaz. Arama belgesi artık yaprak kategori yerine tüm kategori yolunu içerir (migration `search_category_path`); kategori adı veya üst kategorisi değişince altındaki tüm ürünler yenilenir. Elektriksiz ürünlerdeki anlamsız "Güç: 0 W", "Şarjlı: Yok" ve "Hacim: 0 ml" değerleri kaldırıldı (migration `remove_zero_specs`, seed artık yazmaz); bunlar ürün sayfasında görünüyor, filtrede "0 W" seçeneği oluşturuyor ve "güç" aramasını bu ürünlere eşleştiriyordu.
+- **Seed:** Ürün/varyant/teklif yazımı `upsertProducts` olarak ortaklaştırıldı; temel katalogla aynı idempotent yol (slug/SKU upsert, teklif yalnızca yoksa). Ayrı PRNG tohumu temel kataloğun rastgele akışını değiştirmez. Yinelenen slug, 64 karakteri aşan SKU ve aynı adlı başka ürün seed başında hata verir; `tests/unit/tech-catalog.test.ts` veriyi doğrular.
+
+## ADR-035 — Satıcı fotoğraf yükleme
+
+**Tarih:** 2026-10-27 · **Durum:** Kabul edildi
+
+- **Kim, neye:** Satıcı, arşivlenmemiş bir teklifinin bulunduğu katalog ürünlerine fotoğraf ekler (`/seller` → "Ürün görselleri" → `/seller/products/[id]`). Satıcı yalnızca kendi yüklediği fotoğrafı kaldırabilir; başka satıcının, seed'in veya yöneticinin görseli 404 döner. Askıdaki satıcı yükleyemez. Yönetici her görseli mevcut ürün görseli ekranından kaldırabilir (moderasyon). Satıcı kimliği her çağrıda veritabanından okunur, istemciden alınmaz. Yükleme ve silme denetim kaydına yazılır.
+- **Sınırlar:** Satıcı başına ürün başına 4 fotoğraf, ürün başına toplam 8 görsel (mevcut sınır). Sınır kontrolü ürün satırı kilitlenerek (`FOR UPDATE`) yapılır, eşzamanlı yüklemeler aşamaz.
+- **Dosya güvenliği:** En fazla 5 MB (Server Action gövde sınırı 6 MB). Tür, dosya adı veya tarayıcının bildirdiği MIME'a değil, `sharp` ile çözülen içeriğe göre belirlenir: yalnızca JPEG, PNG, WebP; en az 200×200 piksel; 40 MP üstü reddedilir (sıkıştırma bombası). Her dosya yeniden kodlanır: yön uygulanır, EXIF/GPS gibi tüm meta veri silinir, en uzun kenar 1200 px, WebP. SVG kabul edilmez (betik içerebilir).
+- **Depolama:** Baytlar PostgreSQL'de `product_image_file` tablosunda (`bytea`), görselle birlikte silinir (`ON DELETE CASCADE`). Uygulama yalnızca `DATABASE_URL`'e bağımlı kalır, ek depolama servisi gerekmez. Sunum: `GET /api/images/[id]`; bir kimliğin içeriği değişmediği için bir yıllık `immutable` önbellek. Trafik büyürse aynı arayüzle nesne depolamaya (S3 uyumlu) taşınabilir.
+- **Gösterim:** Satıcı fotoğrafı gerçek ürün fotoğrafıdır (`isPlaceholder = false`, "Temsilî görsel" etiketi yok) ve sıralamada temsilî görsellerin önüne alınır, kartlar ve ürün sayfası onu gösterir. `seedProductImages` ilk görsel seed'e ait değilse ürüne dokunmaz.
+
+## ADR-036 — Üye olmadan sipariş (misafir alışverişi)
+
+**Tarih:** 2026-10-30 · **Durum:** Kabul edildi (ADR-010'un yerini alır)
+
+- **Yöntem:** Better Auth `anonymous` eklentisi. Oturumu olmayan ziyaretçi "Sepete ekle"ye bastığında arka planda anonim bir kullanıcı ve oturum açılır (`user.is_anonymous = true`, rol her zaman `CUSTOMER`). Sepet, checkout ve sipariş kodu değişmeden `userId` ile kapsamlanmaya devam eder: misafir de yalnızca kendi sepetini ve siparişlerini görür, başkasınınki 404. Ayrı bir "misafir sepeti" tablosu veya imzalı çerez gerekmedi, yetki kuralları tek yerde kaldı.
+- **Neden bu yol:** Alternatif, misafir siparişini `userId = null` ile tutup sipariş numarası + e-posta ile sorgulamaktı. Bu, her siparişin sorgusuna ikinci bir yetki yolu ve tahmin edilebilir numara üzerinden erişim riski ekliyordu. Anonim kullanıcı ile mevcut yetki modeli aynen geçerli.
+- **Checkout:** Misafir kayıtlı adres seçmez; e-posta ve teslimat adresini formda girer (`guestCheckoutSchema`). Adres yalnızca siparişin adres anlık görüntüsüne yazılır, adres defterine kaydedilmez. E-posta `customer_order.contact_email` sütununa yazılır (üyelerde `null`). Misafir mi değil mi kararı istemciden değil oturumdan gelir (`Actor.isGuest`); üye misafir şemasıyla, misafir üye şemasıyla sipariş veremez. Fiyat, toplam, idempotency ve stok kuralları (ADR-007) aynıdır.
+- **Erişim:** Misafir sepet, ödeme ve kendi siparişlerine erişir (`requireUserOrRedirect(…, { allowGuest: true })`). Profil, adresler, favoriler, satıcı ve yönetim sayfaları misafiri giriş sayfasına yönlendirir; favori düğmesi misafire giriş bağlantısı gösterir. Üst menüde misafir için "Giriş yap / Kayıt ol" ve "Siparişlerim" görünür. `/cart` artık `proxy.ts` listesinde değil: oturumu olmayan ziyaretçi boş sepet görür.
+- **Hesaba aktarma:** Misafir aynı tarayıcıda kayıt olur veya giriş yaparsa `onLinkAccount` → `transferGuestData`: siparişler, adresler (varsayılan işareti alınmadan), favoriler (yinelenenler hariç) yeni hesaba taşınır, sepet satırları birleştirilir (99 adet ve 50 satır sınırı korunur), misafir oturumları silinir, `guest.merge` denetim kaydı yazılır. Taşıma yalnızca `is_anonymous = true` kullanıcıdan yapılır.
+- **Misafir kullanıcı satırı silinmez** (`disableDeleteAnonymousUser`): `audit_log` ve `inventory_movement` append-only ve bu kullanıcıya bağlı; kayıtlar işlemi gerçekten yapan misafiri göstermeye devam eder. Bırakılan misafir hesapları (hiç sipariş vermemiş) ileride bir temizlik işiyle silinebilir.
+- **Sınırlar:** `/sign-in/anonymous` için IP başına dakikada 10 istek. Misafir siparişine çerez silinirse ulaşılamaz (e-posta sağlayıcısı yok, SECURITY.md §4); sipariş sayfası misafire üye olmasını önerir. Yönetici sipariş ekranında misafirin iletişim e-postası gösterilir.

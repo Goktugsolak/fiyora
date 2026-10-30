@@ -61,6 +61,43 @@ describe("authentication (Better Auth, test DB)", () => {
     expect(await db.user.count({ where: { role: "ADMIN" } })).toBe(0);
   });
 
+  it("guest session (ADR-036): anonymous sign-in, then sign-up moves the guest's data", async () => {
+    const anon = await authRequest(handler, "/sign-in/anonymous", {});
+    expect(anon.status).toBe(200);
+    const guestCookie = cookieHeaderFrom(anon);
+    const guest = await db.user.findFirstOrThrow({ where: { isAnonymous: true } });
+    expect(guest.role).toBe("CUSTOMER");
+    expect(guest.email).toMatch(/@misafir.invalid$/);
+    await db.address.create({
+      data: {
+        userId: guest.id,
+        title: "Ev",
+        fullName: "Misafir",
+        phone: "+905551112233",
+        city: "İzmir",
+        district: "Konak",
+        line: "Örnek Sok. 1",
+      },
+    });
+
+    // A second anonymous sign-in on the same session is refused.
+    expect((await authRequest(handler, "/sign-in/anonymous", {}, guestCookie)).status).toBe(400);
+
+    const signUp = await authRequest(
+      handler,
+      "/sign-up/email",
+      { name: "Eski Misafir", email: "eski-misafir@smartmarket.test", password: TEST_PASSWORD },
+      guestCookie,
+    );
+    expect(signUp.status).toBe(200);
+    const member = await db.user.findUniqueOrThrow({ where: { email: "eski-misafir@smartmarket.test" } });
+    expect(member.isAnonymous).toBe(false);
+    expect(await db.address.count({ where: { userId: member.id } })).toBe(1);
+    // Guest row kept (append-only ledgers), its session revoked.
+    expect(await db.user.count({ where: { id: guest.id } })).toBe(1);
+    expect(await db.session.count({ where: { userId: guest.id } })).toBe(0);
+  });
+
   it("signs in with correct credentials and rejects a wrong password", async () => {
     const u = await createTestUser(db, { withPassword: true });
 

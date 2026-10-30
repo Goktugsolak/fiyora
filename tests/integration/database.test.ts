@@ -45,3 +45,20 @@ describe("database (test DB)", () => {
     expect(rows[0]?.a).toBe(rows[0]?.b);
   });
 });
+
+// Regression (ADR-031): adapter-pg drops timestamp offsets, so the app client pins the session to UTC.
+// Without it, values written by Prisma were shifted by the server's zone offset (Europe/Istanbul: 3 h).
+describe("app database client time zone (test DB)", () => {
+  it("timestamps written by Prisma match the database clock", async () => {
+    const { getDb } = await import("@/server/db/client");
+    const db = getDb();
+    const [setting] = await db.$queryRaw<{ tz: string }[]>`SELECT current_setting('TimeZone') AS tz`;
+    expect(setting?.tz).toBe("UTC");
+    const [row] = await db.$queryRaw<{ js: Date; db: Date; diff: number }[]>`
+      SELECT ${new Date()}::timestamptz AS js, now() AS db,
+             abs(extract(epoch FROM ${new Date()}::timestamptz - now()))::float AS diff`;
+    expect(row!.diff).toBeLessThan(5);
+    expect(Math.abs(row!.js.getTime() - Date.now())).toBeLessThan(5000);
+    expect(Math.abs(row!.db.getTime() - Date.now())).toBeLessThan(5000);
+  });
+});

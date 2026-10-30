@@ -31,7 +31,7 @@ test("stok yetersizliği: sepette uyarı, checkout'ta sunucu reddi, stok eksiye 
   await page.goto("/checkout", { waitUntil: "networkidle" });
   await setStock(offer.listingId, 0);
   const ordersBefore = await sql(`SELECT id FROM customer_order`);
-  await page.getByLabel(/Başarılı ödeme simüle et/).check();
+  await page.getByLabel(/Ödeme başarılı \(test\)/).check();
   await page.getByRole("button", { name: /Siparişi onayla/ }).click();
 
   await expect(page.getByText(/stoğu siz sipariş verirken azaldı/)).toBeVisible();

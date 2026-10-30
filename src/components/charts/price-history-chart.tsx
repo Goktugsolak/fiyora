@@ -31,13 +31,7 @@ type ChartDatum = { t: number; price: number; raw: string };
  * Lowest-offer price over time for one variant at a time. Single series → no legend box; the title
  * says what is plotted. Built only from recorded changes (see lib/price-series).
  */
-export function PriceHistoryChart({
-  series,
-  showDemoNote = false,
-}: {
-  series: PriceHistorySeries[];
-  showDemoNote?: boolean;
-}) {
+export function PriceHistoryChart({ series }: { series: PriceHistorySeries[] }) {
   const t = useTranslations("priceHistory");
   const format = useFormatter();
   const [variantId, setVariantId] = useState(series[0]?.variantId ?? "");
@@ -201,10 +195,7 @@ export function PriceHistoryChart({
                   </LineChart>
                 </ResponsiveContainer>
               </div>
-              <figcaption className="text-xs text-muted-foreground">
-                {t("source")}
-                {showDemoNote ? ` ${t("demoNote")}` : ""}
-              </figcaption>
+              <figcaption className="text-xs text-muted-foreground">{t("source")}</figcaption>
             </figure>
           ) : (
             <Notice>{t("notEnough", { price: formatMoney(stats.last, currency) })}</Notice>

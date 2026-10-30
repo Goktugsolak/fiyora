@@ -1,5 +1,5 @@
 import "server-only";
-import { DEFAULT_CURRENCY, lineTotal, sumMoney } from "@/lib/money";
+import { DEFAULT_CURRENCY, lineTotal, sumMoney, toMoney } from "@/lib/money";
 import { assertAuthenticated, type Actor } from "@/server/auth/permissions";
 import { getDb } from "@/server/db/client";
 import { ConflictError, NotFoundError } from "@/server/errors";
@@ -28,11 +28,17 @@ export type CartLine = {
   problem: CartLineProblem | null;
 };
 
+/** Flat shipping fee per order (ADR-031). The cart, checkout and order use this single value. */
+export const SHIPPING_FEE = "49.90";
+
 export type CartView = {
   lines: CartLine[];
   itemCount: number;
   /** Sum of purchasable lines only. */
   subtotal: string;
+  /** SHIPPING_FEE when something is purchasable, otherwise 0. */
+  shippingTotal: string;
+  total: string;
   currency: string;
   hasProblems: boolean;
 };
@@ -122,10 +128,15 @@ export async function getMyCart(actor: Actor | null): Promise<CartView> {
     };
   });
 
+  const purchasable = lines.filter((l) => !l.problem);
+  const subtotal = sumMoney(purchasable.map((l) => l.lineTotal));
+  const shipping = toMoney(purchasable.length ? SHIPPING_FEE : "0");
   return {
     lines,
     itemCount: lines.reduce((n, l) => n + l.quantity, 0),
-    subtotal: sumMoney(lines.filter((l) => !l.problem).map((l) => l.lineTotal)).toFixed(2),
+    subtotal: subtotal.toFixed(2),
+    shippingTotal: shipping.toFixed(2),
+    total: subtotal.plus(shipping).toFixed(2),
     currency: lines[0]?.currency ?? DEFAULT_CURRENCY,
     hasProblems: lines.some((l) => l.problem !== null),
   };

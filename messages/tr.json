@@ -1,22 +1,19 @@
 {
   "brand": {
-    "name": "SmartMarket",
-    "suffix": "AI",
-    "tagline": "Satıcıları karşılaştır, doğru fiyatı yakala.",
-    "homeLink": "SmartMarket ana sayfa"
+    "name": "Fiyora",
+    "namePrefix": "Fiy",
+    "nameSuffix": "ora",
+    "tagline": "Doğru fiyat, akıllı seçim.",
+    "homeLink": "Fiyora ana sayfa"
   },
   "metadata": {
-    "title": "SmartMarket AI",
+    "title": "Fiyora",
     "description": "Farklı satıcıların tekliflerini karşılaştırabileceğiniz, fiyat geçmişini görebileceğiniz yapay zekâ destekli alışveriş platformu."
-  },
-  "demo": {
-    "badge": "Demo ortamı",
-    "notice": "Bu bir bitirme projesi demosudur. Ürünler, satıcılar ve fiyatlar örnek verilerdir; gerçek ödeme alınmaz."
   },
   "home": {
     "eyebrow": "Akıllı ürün karşılaştırma",
     "title": "Aynı ürün, farklı satıcılar. Hangisi gerçekten daha iyi?",
-    "lead": "SmartMarket; satıcı tekliflerini tek katalog kaydında toplar, teknik özellikleri ortak biçime getirir ve fiyatın zaman içindeki değişimini gerçek kayıtlarla gösterir.",
+    "lead": "Fiyora; satıcı tekliflerini tek katalog kaydında toplar, teknik özellikleri ortak biçime getirir ve fiyatın zaman içindeki değişimini gerçek kayıtlarla gösterir.",
     "browseAll": "Ürünlere göz at",
     "compareCta": "Karşılaştırma listem",
     "stats": {
@@ -25,11 +22,11 @@
       "sellers": "Aktif satıcı",
       "priceChanges": "Kayıtlı fiyat değişikliği"
     },
-    "statsNote": "Sayılar demo veritabanından anlık hesaplanır.",
+    "statsNote": "Sayılar anlık olarak güncellenir.",
     "categoriesTitle": "Kategoriler",
     "categoriesLead": "Yayındaki ürün sayılarıyla",
     "categoryCount": "{count} ürün",
-    "categoriesEmpty": "Henüz kategori yok. Demo verisini yüklemek için seed komutunu çalıştırın.",
+    "categoriesEmpty": "Henüz kategori yok.",
     "multiSellerTitle": "Birden fazla satıcısı olan ürünler",
     "multiSellerLead": "Aynı ürün için en çok satıcının teklif verdiği ürünler",
     "newestTitle": "Yeni eklenenler",
@@ -57,8 +54,19 @@
     "roadmapNote": "Alışveriş asistanı, yapay zekâ sağlayıcısı yapılandırılana kadar kural tabanlı arama modunda çalışır."
   },
   "footer": {
-    "rights": "SmartMarket AI · Bitirme projesi",
-    "health": "Sistem durumu"
+    "rights": "© 2026 Fiyora · Doğru fiyat, akıllı seçim.",
+    "health": "Sistem durumu",
+    "imageCredits": "Görsel kaynakları"
+  },
+  "imageCredits": {
+    "title": "Görsel kaynakları",
+    "intro": "Ürün kartlarındaki temsilî fotoğraflar ürün türünü gösterir, satılan ürünün kendisini göstermez; bu yüzden “Temsilî görsel” etiketini taşır. Fotoğraflar Openverse ve Wikimedia Commons üzerinden, ticari kullanıma açık CC0, Kamu Malı (PDM) ve CC BY lisanslarıyla alınmıştır. CC BY fotoğrafların yazarı ve lisansı aşağıda belirtilmiştir; fotoğraflar kırpılıp yeniden boyutlandırılmış, gerektiğinde üzerlerindeki marka logoları bulanıklaştırılmıştır. Satıcıların yüklediği fotoğraflar bu listede yer almaz.",
+    "empty": "Henüz temsilî fotoğraf kullanılmıyor.",
+    "by": "{creator} · {source}",
+    "unknownCreator": "Bilinmeyen yazar",
+    "licenseCc0": "CC0 1.0",
+    "licensePdm": "Kamu Malı (PDM)",
+    "source": "Kaynak"
   },
   "states": {
     "loading": "Yükleniyor…",
@@ -83,7 +91,22 @@
     "favorites": "Favorilerim",
     "cart": "Sepetim",
     "cartCount": "Sepet, {count, plural, =0 {boş} other {# ürün}}",
-    "orders": "Siparişlerim"
+    "orders": "Siparişlerim",
+    "theme": {
+      "menu": "Tema ve renk",
+      "mode": "Görünüm",
+      "light": "Açık",
+      "dark": "Koyu",
+      "system": "Sistem",
+      "palette": "Renk paleti",
+      "palettes": {
+        "petrol": "Petrol (varsayılan)",
+        "bordo": "Bordo",
+        "yesil": "Yeşil",
+        "mavi": "Mavi"
+      }
+    },
+    "guestOrders": "Siparişlerim"
   },
   "priceHistory": {
     "title": "Fiyat geçmişi",
@@ -108,8 +131,7 @@
     "tableToggle": "Tablo olarak göster",
     "date": "Tarih",
     "price": "Fiyat",
-    "source": "Grafik yalnızca kayıtlı fiyat değişikliklerinden üretilir; ara değer tahmin edilmez.",
-    "demoNote": "Demo verisi: geçmiş fiyatlar seed betiğiyle oluşturulmuş örnek kayıtlardır."
+    "source": "Grafik yalnızca kayıtlı fiyat değişikliklerinden üretilir; ara değer tahmin edilmez."
   },
   "listing": {
     "changePrice": "Fiyatı değiştir",
@@ -155,7 +177,37 @@
       "PAUSED": "Durduruldu",
       "ARCHIVED": "Arşivde"
     },
-    "notSeller": "Bu sayfa yalnızca satıcı hesaplarına açıktır."
+    "notSeller": "Bu sayfa yalnızca satıcı hesaplarına açıktır.",
+    "images": {
+      "title": "Ürün görselleri",
+      "sectionTitle": "Ürün görselleri",
+      "sectionLead": "Satışını yaptığınız ürünlere kendi fotoğraflarınızı ekleyin. Yüklediğiniz fotoğraflar temsilî görsellerin önünde gösterilir.",
+      "sectionEmpty": "Fotoğraf ekleyebileceğiniz ürün yok. Önce bir teklifiniz olmalı.",
+      "myCount": "{count, plural, =0 {Henüz fotoğrafınız yok} other {# fotoğrafınız var}}",
+      "back": "Satıcı paneline dön",
+      "lead": "Bu ürün için yüklediğiniz fotoğraflar ürün sayfasında ve kartlarda gösterilir.",
+      "viewProduct": "Ürün sayfasını gör",
+      "current": "{count, plural, =0 {Görsel yok} other {Mevcut görseller (#)}}",
+      "empty": "Bu ürünün henüz görseli yok.",
+      "mine": "Sizin",
+      "notMine": "Katalog",
+      "remove": "{alt} görselini kaldır",
+      "removed": "Görsel kaldırıldı.",
+      "uploadTitle": "Fotoğraf yükle",
+      "rules": "Bir ürüne en fazla {perSeller} fotoğraf ekleyebilirsiniz (şu an {mine}). Fotoğraf satılan ürünün kendisini göstermeli; logo, metin veya başka ürün içermemelidir.",
+      "limitReached": "Bu ürün için fotoğraf sınırına ulaştınız. Yeni fotoğraf için önce birini kaldırın.",
+      "file": "Fotoğraf",
+      "fileHint": "JPEG, PNG veya WebP · en fazla 5 MB · en az 200×200 piksel. Konum gibi dosya bilgileri silinir.",
+      "chooseFile": "Bir fotoğraf seçin.",
+      "tooLarge": "Dosya 5 MB'tan büyük olamaz.",
+      "alt": "Açıklama (isteğe bağlı)",
+      "altPlaceholder": "Örn. Ürünün önden görünümü",
+      "upload": "Yükle",
+      "uploading": "Yükleniyor…",
+      "uploaded": "Fotoğraf yüklendi.",
+      "notSeller": "Bu sayfa yalnızca satıcı hesaplarına açıktır.",
+      "notFound": "Bu ürün için teklifiniz yok veya ürün bulunamadı."
+    }
   },
   "roles": {
     "CUSTOMER": "Müşteri",
@@ -177,7 +229,7 @@
     },
     "register": {
       "title": "Hesap oluştur",
-      "lead": "Ürünleri karşılaştırın, fiyat geçmişini takip edin ve demo sipariş oluşturun.",
+      "lead": "Ürünleri karşılaştırın, fiyat geçmişini takip edin ve kolayca sipariş verin.",
       "submit": "Kayıt ol",
       "haveAccount": "Zaten hesabınız var mı?",
       "loginLink": "Giriş yapın",
@@ -189,7 +241,7 @@
       "lead": "Hesabınıza ait e-posta adresini girin.",
       "submit": "Sıfırlama bağlantısı iste",
       "sent": "Bu adrese kayıtlı bir hesap varsa sıfırlama bağlantısı oluşturuldu.",
-      "demoNotice": "Demo modunda gerçek e-posta gönderilmez. Bağlantı geliştirme sunucusunun konsoluna yazılır.",
+      "demoNotice": "E-posta gönderimi henüz yapılandırılmadı; sıfırlama bağlantısı sunucu kaydına yazılır.",
       "backToLogin": "Girişe dön"
     },
     "reset": {
@@ -301,7 +353,7 @@
       "pageOf": "Sayfa {page} / {pageCount} · {total} kayıt",
       "pagination": "Sayfalama",
       "empty": "Kayıt bulunamadı.",
-      "demoData": "Demo verisi"
+      "demoData": "Başlangıç verisi"
     },
     "overview": {
       "title": "Genel bakış",
@@ -343,7 +395,7 @@
     },
     "brands": {
       "title": "Markalar",
-      "lead": "Demo katalogdaki markalar kurgusaldır.",
+      "lead": "Katalogdaki markaları yönetin.",
       "new": "Yeni marka",
       "edit": "Markayı düzenle",
       "products": "Ürün",
@@ -509,7 +561,7 @@
         "INITIAL": "İlk fiyat",
         "MANUAL": "Manuel",
         "BULK_IMPORT": "Toplu aktarım",
-        "SEED": "Demo verisi"
+        "SEED": "Başlangıç verisi"
       }
     },
     "orders": {
@@ -578,7 +630,7 @@
       "sources": {
         "ADMIN_FORM": "Yönetici formu",
         "IMPORT": "İçe aktarma",
-        "SEED": "Demo verisi"
+        "SEED": "Başlangıç verisi"
       },
       "approve": "Onayla",
       "approved": "Öneri onaylandı.",
@@ -664,7 +716,7 @@
       },
       "payments": {
         "title": "Ödeme simülasyonu",
-        "lead": "Simüle edilmiş ödeme denemeleri. Gerçek ödeme alınmaz.",
+        "lead": "Ödeme denemeleri ve sonuçları (test ödemesi, ücret çekilmez).",
         "empty": "Bu aralıkta ödeme denemesi yok.",
         "successRate": "Başarı oranı"
       }
@@ -720,6 +772,11 @@
     "pricePositive": "Fiyat sıfırdan büyük olmalıdır.",
     "sku": "SKU büyük harf, rakam, tire, nokta veya alt çizgi içerebilir.",
     "imageUrl": "https:// ile başlayan bir adres veya /placeholders/ altındaki bir dosya girin.",
+    "imageEmpty": "Bir fotoğraf seçin.",
+    "imageTooLarge": "Fotoğraf 5 MB'tan büyük olamaz.",
+    "imageType": "Yalnızca JPEG, PNG veya WebP fotoğraf yüklenebilir.",
+    "imageTooSmall": "Fotoğraf en az 200×200 piksel olmalı.",
+    "imageUnreadable": "Dosya okunamadı; geçerli bir fotoğraf seçin.",
     "taxNumber": "Vergi numarası 10 veya 11 haneli olmalıdır.",
     "parentCycle": "Bir kategori kendisinin veya alt kategorisinin altına taşınamaz.",
     "parentMissing": "Üst kategori bulunamadı.",
@@ -753,6 +810,12 @@
     "publishNeedsVariant": "Yayınlamak için en az bir aktif varyant gerekir.",
     "lastActiveVariant": "Yayındaki bir ürünün son aktif varyantı pasife alınamaz.",
     "imageLimit": "Bir ürüne en fazla 8 görsel eklenebilir.",
+    "sellerImageLimit": "Bir ürüne en fazla 4 fotoğraf yükleyebilirsiniz.",
+    "imageEmpty": "Bir fotoğraf seçin.",
+    "imageTooLarge": "Fotoğraf 5 MB'tan büyük olamaz.",
+    "imageType": "Yalnızca JPEG, PNG veya WebP fotoğraf yüklenebilir.",
+    "imageTooSmall": "Fotoğraf en az 200×200 piksel olmalı.",
+    "imageUnreadable": "Dosya okunamadı; geçerli bir fotoğraf seçin.",
     "adminCannotBeSeller": "Yönetici hesapları satıcıya bağlanamaz.",
     "alreadySellerMember": "Bu kullanıcı başka bir satıcıya bağlı.",
     "listingExists": "Bu satıcının bu varyant için zaten bir teklifi var (veya satıcı SKU'su kullanılıyor).",
@@ -783,7 +846,15 @@
       "placeholder": "Ürün, marka veya özellik ara",
       "submit": "Ara"
     },
+    "categoryNav": {
+      "breadcrumb": "Kategori yolu",
+      "home": "Ana sayfa",
+      "subcategories": "Alt kategoriler",
+      "count": "{count, plural, =0 {ürün yok} other {# ürün}}"
+    },
     "ribbon": {
+      "scrollMore": "Diğer kategorileri göster",
+      "scrollStart": "Başa dön",
       "label": "Kategoriler",
       "all": "Tüm ürünler",
       "multiSeller": "Çok satıcılı",
@@ -931,9 +1002,9 @@
     "addToCart": {
       "add": "Sepete ekle",
       "added": "Sepete eklendi.",
-      "loginToBuy": "Satın almak için giriş yapın",
       "goToCart": "Sepete git",
-      "outOfStock": "Stokta yok"
+      "outOfStock": "Stokta yok",
+      "guestFailed": "Sepete eklenemedi. Sayfayı yenileyip tekrar deneyin."
     },
     "cart": {
       "title": "Sepetim",
@@ -958,7 +1029,6 @@
       "summary": "Sipariş özeti",
       "subtotal": "Ara toplam",
       "shipping": "Kargo",
-      "shippingDemo": "Demo: hesaplanmıyor",
       "total": "Toplam",
       "checkout": "Siparişi tamamla",
       "itemCount": "{count, plural, one {# ürün} other {# ürün}}",
@@ -966,17 +1036,17 @@
     },
     "checkout": {
       "title": "Siparişi tamamla",
-      "lead": "Teslimat adresini ve demo ödeme sonucunu seçin.",
+      "lead": "Teslimat adresini seçin ve siparişi tamamlayın.",
       "addressTitle": "Teslimat adresi",
       "noAddress": "Kayıtlı adresiniz yok. Devam etmek için bir adres ekleyin.",
       "addAddress": "Adres ekle",
       "manageAddresses": "Adresleri yönet",
       "paymentTitle": "Ödeme",
-      "demoBadge": "Demo / simüle edilmiş ödeme",
-      "demoNotice": "Gerçek ödeme alınmaz ve kart bilgisi istenmez. Ödeme sonucunu aşağıdan siz seçersiniz.",
-      "outcomeSuccess": "Başarılı ödeme simüle et",
+      "demoBadge": "Test ödemesi",
+      "demoNotice": "Ödeme altyapısı henüz bağlı değil: kart bilgisi istenmez ve ücret çekilmez. Ödeme sonucunu aşağıdan seçin.",
+      "outcomeSuccess": "Ödeme başarılı (test)",
       "outcomeSuccessHint": "Sipariş oluşturulur, stok düşülür ve sepet boşalır.",
-      "outcomeFailed": "Başarısız ödeme simüle et",
+      "outcomeFailed": "Ödeme başarısız (test)",
       "outcomeFailedHint": "Sipariş kaydı tutulur, stok ve sepet değişmez.",
       "itemsTitle": "Ürünler",
       "submit": "Siparişi onayla ({total})",
@@ -985,7 +1055,14 @@
       "failed": "Ödeme başarısız oldu (simülasyon). Sepetiniz korunuyor.",
       "emptyCart": "Sepetiniz boş, sipariş verilecek ürün yok.",
       "fixCart": "Sepetinizde satın alınamayan ürünler var.",
-      "backToCart": "Sepete dön"
+      "backToCart": "Sepete dön",
+      "guestLead": "Üye olmadan sipariş verebilirsiniz. İletişim ve teslimat bilgilerinizi girin.",
+      "guestLoginHint": "Hesabınız var mı?",
+      "guestLogin": "Giriş yapın",
+      "contactTitle": "İletişim",
+      "contactEmail": "E-posta",
+      "contactEmailHint": "Siparişinizle ilgili iletişim için kullanılır.",
+      "guestAddressTitle": "Teslimat adresi"
     },
     "orders": {
       "title": "Siparişlerim",
@@ -1007,7 +1084,7 @@
       "quantity": "{count} adet × {price}",
       "address": "Teslimat adresi",
       "payments": "Ödeme kayıtları",
-      "paymentDemo": "Simüle edilmiş ödeme",
+      "paymentDemo": "Test ödemesi",
       "failureReasons": {
         "INSUFFICIENT_FUNDS_SIMULATED": "Yetersiz bakiye (simülasyon)"
       },
@@ -1016,7 +1093,11 @@
       "shipping": "Kargo",
       "paidAt": "Ödeme: {date}",
       "cancelledAt": "İptal: {date}",
-      "failedHint": "Ödeme başarısız olduğu için bu sipariş işleme alınmadı. Sepetinizden tekrar deneyebilirsiniz."
+      "failedHint": "Ödeme başarısız olduğu için bu sipariş işleme alınmadı. Sepetinizden tekrar deneyebilirsiniz.",
+      "guestNoticeTitle": "Üye olmadan sipariş verdiniz",
+      "guestNotice": "Siparişlerinize bu tarayıcıdan ulaşabilirsiniz. Kayıt olur ya da giriş yaparsanız siparişleriniz hesabınıza aktarılır.",
+      "guestRegister": "Kayıt ol",
+      "contactEmail": "İletişim e-postası: {email}"
     },
     "querySuggestion": {
       "titleRules": "Sorgunuzu şu filtrelere çevirebiliriz:",
@@ -1025,6 +1106,11 @@
       "min": "En az {price}",
       "max": "En fazla {price}",
       "text": "Metin: “{text}”"
+    },
+    "searchCorrection": {
+      "spelling": "“{from}” için sonuç bulunamadı. Bunu mu demek istediniz: “{to}”? Sonuçlar aşağıda.",
+      "interpretedAi": "“{from}” için birebir eşleşme yok. Yapay zekâ aramanızı yorumladı, uygun ürünler aşağıda.",
+      "interpretedRules": "“{from}” için birebir eşleşme yok. Aramanız filtrelere çevrildi, uygun ürünler aşağıda."
     }
   },
   "orderStatuses": {
@@ -1102,6 +1188,29 @@
       "min": "En az {price}",
       "max": "En fazla {price}",
       "text": "Metin: “{text}”"
+    },
+    "widget": {
+      "open": "AI asistanı aç",
+      "openProduct": "Bu ürün hakkında AI asistana sor",
+      "close": "Asistanı kapat",
+      "title": "Fiyora Asistan",
+      "subtitle": "Ürünler ve site hakkında sorularınızı yanıtlar",
+      "productContext": "Bu ürün hakkında konuşuyorsunuz",
+      "fullPage": "Tam sayfada aç",
+      "welcome": "Merhaba! Ürün bulmanıza, karşılaştırmanıza ve site hakkındaki sorularınıza yardımcı olabilirim.",
+      "siteExample1": "Bu site nasıl çalışıyor?",
+      "siteExample2": "Ödeme ve kargo nasıl işliyor?",
+      "siteExample3": "30 bin TL altı telefon önerir misin?",
+      "productQuestion": "Bu ürün hakkında bilgi verir misin?",
+      "placeholder": "Sorunuzu yazın…",
+      "productPlaceholder": "Bu ürünle ilgili sorun…",
+      "from": "{price} başlayan fiyatlarla",
+      "noOffer": "Aktif teklif yok"
+    },
+    "product": {
+      "summary": "{name} ({brand}, {category}): en düşük fiyat {price}, {seller} satıcısında. {sellers, plural, one {# satıcıdan} other {# satıcıdan}} toplam {offers, plural, one {# teklif} other {# teklif}} var{variants, plural, =1 {} other {; # seçenek mevcut}}.",
+      "noOffers": "{name} ({brand}, {category}) için şu an aktif satıcı teklifi yok.",
+      "specs": "Öne çıkan özellikler: {specs}"
     },
     "rules": {
       "summary": "Kriterlere uyan {count, plural, one {# ürün} other {# ürün}} bulundu{shown, plural, =0 {} other {, ilk # tanesi gösteriliyor}}.",

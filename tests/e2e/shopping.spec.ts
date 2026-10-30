@@ -7,7 +7,7 @@ test.afterAll(closeDb);
 
 // Main scenario (requirements §19): register → search → product detail → add to cart → checkout
 // → simulated successful payment → order detail.
-test("ana senaryo: kayıt, arama, sepet, demo ödeme, sipariş detayı", async ({ page }) => {
+test("ana senaryo: kayıt, arama, sepet, test ödemesi, sipariş detayı", async ({ page }) => {
   const offer = await findOffer(5, 0);
   const email = `e2e-${Date.now()}@smartmarket.test`;
 
@@ -52,10 +52,10 @@ test("ana senaryo: kayıt, arama, sepet, demo ödeme, sipariş detayı", async (
 
   // 6. Simulated successful payment. The request carries no price or total (ADR-007).
   await page.goto("/checkout", { waitUntil: "networkidle" });
-  await expect(page.getByText("Demo / simüle edilmiş ödeme")).toBeVisible();
+  await expect(page.getByText("Test ödemesi", { exact: true })).toBeVisible();
   await expect(page.locator('input[autocomplete^="cc-"], input[name*="card" i]')).toHaveCount(0);
   const actionRequest = page.waitForRequest((r) => r.method() === "POST" && !!r.headers()["next-action"]);
-  await page.getByLabel(/Başarılı ödeme simüle et/).check();
+  await page.getByLabel(/Ödeme başarılı \(test\)/).check();
   await page.getByRole("button", { name: /Siparişi onayla/ }).click();
   const body = (await actionRequest).postData() ?? "";
   expect(body).toContain("idempotencyKey");
@@ -65,16 +65,22 @@ test("ana senaryo: kayıt, arama, sepet, demo ödeme, sipariş detayı", async (
   await page.waitForURL(/\/orders\/[^/]+$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/Sipariş SM-\d{8}-\d+/);
   await expect(page.getByText("Ödendi").first()).toBeVisible();
-  await expect(page.getByText("Simüle edilmiş ödeme").first()).toBeVisible();
+  await expect(page.getByText("Test ödemesi").first()).toBeVisible();
 
   const orderId = orderIdFromUrl(page);
-  const [order] = await sql<{ user_id: string; status: string; total: string; items: string }>(
-    `SELECT o.user_id, o.status::text AS status, o.total::text AS total,
-            (SELECT sum(line_total)::text FROM order_item WHERE order_id = o.id) AS items
+  const [order] = await sql<{
+    user_id: string;
+    status: string;
+    total: string;
+    shipping: string;
+    items: string;
+  }>(
+    `SELECT o.user_id, o.status::text AS status, o.total::text AS total, o.shipping_total::text AS shipping,
+            ((SELECT sum(line_total) FROM order_item WHERE order_id = o.id) + o.shipping_total)::text AS items
        FROM customer_order o WHERE o.id = $1`,
     [orderId],
   );
-  expect(order).toMatchObject({ user_id: user!.id, status: "PAID" });
+  expect(order).toMatchObject({ user_id: user!.id, status: "PAID", shipping: "49.90" });
   expect(order!.total).toBe(order!.items);
   const sale = await sql(`SELECT 1 FROM inventory_movement WHERE order_id = $1 AND reason = 'SALE'`, [
     orderId,

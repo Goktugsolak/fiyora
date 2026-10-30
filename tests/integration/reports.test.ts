@@ -27,10 +27,10 @@ describe("reports, users and audit (test DB)", () => {
   });
 
   /**
-   * Known data set, all today:
-   *  - order A: PAID, 2 × 100.10 = 200.20 (stays paid)
-   *  - order B: payment FAILED (200.20)
-   *  - order C: PAID 1 × 250.25, then CANCELLED (stock returned)
+   * Known data set, all today (order totals include the 49.90 flat shipping fee, ADR-031):
+   *  - order A: PAID, 2 × 100.10 = 200.20 + 49.90 = 250.10 (stays paid)
+   *  - order B: payment FAILED (250.10)
+   *  - order C: PAID 1 × 250.25 + 49.90 = 300.15, then CANCELLED (stock returned)
    *  - one price change 100.10 → 90.09 (−10.0 %) after the orders
    */
   async function knownData() {
@@ -83,13 +83,13 @@ describe("reports, users and audit (test DB)", () => {
 
     expect(r.orders.byStatus).toEqual(
       [
-        { status: "PAID", count: 1, total: "200.20" },
-        { status: "PAYMENT_FAILED", count: 1, total: "200.20" },
-        { status: "CANCELLED", count: 1, total: "250.25" },
+        { status: "PAID", count: 1, total: "250.10" },
+        { status: "PAYMENT_FAILED", count: 1, total: "250.10" },
+        { status: "CANCELLED", count: 1, total: "300.15" },
       ].sort((x, y) => x.status.localeCompare(y.status)),
     );
-    expect(r.orders).toMatchObject({ paidCount: 1, revenue: "200.20", averageOrder: "200.20" });
-    expect(r.orders.daily).toEqual([{ day: todayInIstanbul(), orders: 1, revenue: "200.20" }]);
+    expect(r.orders).toMatchObject({ paidCount: 1, revenue: "250.10", averageOrder: "250.10" });
+    expect(r.orders.daily).toEqual([{ day: todayInIstanbul(), orders: 1, revenue: "250.10" }]);
 
     expect(r.categories).toEqual([{ name: f.category.name, products: 1, units: 2, revenue: "200.20" }]);
 
@@ -104,16 +104,16 @@ describe("reports, users and audit (test DB)", () => {
     expect(r.prices.biggestDrops[0]).toMatchObject({ from: "100.10", to: "90.09", percent: "-10.0" });
 
     expect(r.payments.byStatus).toEqual([
-      { status: "FAILED", count: 1, amount: "200.20" },
-      { status: "SUCCESS", count: 2, amount: "450.45" },
+      { status: "FAILED", count: 1, amount: "250.10" },
+      { status: "SUCCESS", count: 2, amount: "550.25" },
     ]);
     expect(r.payments.successRate).toBe("66.7");
     expect(r.newUsers).toBe(2);
 
     const dash = await getDashboard(admin);
     expect(dash).toMatchObject({
-      today: { orders: 1, revenue: "200.20" },
-      last7: { orders: 1, revenue: "200.20", paymentSuccessRate: "66.7" },
+      today: { orders: 1, revenue: "250.10" },
+      last7: { orders: 1, revenue: "250.10", paymentSuccessRate: "66.7" },
       pendingReviews: 0,
     });
     expect(dash.recentOrders).toHaveLength(3);
@@ -132,8 +132,8 @@ describe("reports, users and audit (test DB)", () => {
   it("CSV export: no personal data, audited, escaped", async () => {
     const { admin, customer } = await knownData();
     const { csv, filename } = await buildReportCsv(admin, "orders", today());
-    expect(filename).toMatch(/^smartmarket-orders-\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.csv$/);
-    expect(csv).toBe(`﻿day,paid_orders,revenue_try\r\n${todayInIstanbul()},1,200.20\r\n`);
+    expect(filename).toMatch(/^fiyora-orders-\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(csv).toBe(`﻿day,paid_orders,revenue_try\r\n${todayInIstanbul()},1,250.10\r\n`);
     const all = (
       await Promise.all(
         (["orders", "categories", "stock", "prices", "payments"] as const).map((k) =>

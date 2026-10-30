@@ -9,7 +9,7 @@ export const categories = [
   { slug: "dizustu-bilgisayar", name: "Dizüstü Bilgisayar", sortOrder: 10, image: "laptop" },
   { slug: "akilli-telefon", name: "Akıllı Telefon", sortOrder: 20, image: "phone" },
   { slug: "tablet", name: "Tablet", sortOrder: 30, image: "tablet" },
-  { slug: "monitor", name: "Monitör", sortOrder: 40, image: "monitor" },
+  { slug: "monitor", name: "Monitör & Görüntü", sortOrder: 40, image: "monitor" },
   { slug: "kisisel-bakim", name: "Kişisel Bakım", sortOrder: 50, image: "care" },
   { slug: "giyim-moda", name: "Giyim & Moda", sortOrder: 60, image: "fashion" },
   { slug: "kozmetik-makyaj", name: "Makyaj & Kozmetik", sortOrder: 70, image: "cosmetics" },
@@ -81,7 +81,12 @@ export const attributes: AttrSeed[] = [
     unitFamily: "FREQUENCY",
     canonicalUnit: "Hz",
   },
-  { key: "panel_type", label: "Panel tipi", dataType: "ENUM", allowedValues: ["IPS", "VA", "OLED", "TN"] },
+  {
+    key: "panel_type",
+    label: "Panel tipi",
+    dataType: "ENUM",
+    allowedValues: ["IPS", "VA", "OLED", "QD-OLED", "TN"],
+  },
   { key: "weight", label: "Ağırlık", dataType: "NUMBER", unitFamily: "MASS", canonicalUnit: "kg" },
   { key: "color", label: "Renk", dataType: "ENUM", allowedValues: COLORS },
   {
@@ -195,6 +200,11 @@ function productName(brandSlug: string, model: string, suffix = ""): string {
   return suffix ? `${base} ${suffix}` : base;
 }
 
+/** Power and charging values only for electric items; a 0 W product simply has neither. */
+function electricSpecs(item: { power: number; rec: boolean }): VariantSeed["values"] {
+  return item.power > 0 ? { power_watt: item.power, is_rechargeable: item.rec } : {};
+}
+
 export function prng(seed: number) {
   let a = seed >>> 0;
   return () => {
@@ -209,16 +219,16 @@ export function prng(seed: number) {
 export type VariantSeed = {
   suffix: string;
   name: string;
-  values: Record<string, string | boolean | number>;
+  values: Record<string, string | boolean | number | { value: number; display: string }>;
   basePrice: number;
 };
 
 export type ProductSeed = {
   slug: string;
   name: string;
-  category: (typeof categories)[number]["slug"];
-  brand: (typeof brands)[number]["slug"];
-  warrantyMonths: number;
+  category: string;
+  brand: string;
+  warrantyMonths: number | null;
   description: string;
   variants: VariantSeed[];
 };
@@ -275,7 +285,7 @@ function laptops(): ProductSeed[] {
       category: "dizustu-bilgisayar",
       brand,
       warrantyMonths: 24,
-      description: `${m.name}, ${m.screen} inç ekran ve ${m.cpu} yüksek performanslı işlemciye sahip demo dizüstü bilgisayar.`,
+      description: `${m.name}, ${m.screen} inç ekran ve ${m.cpu} yüksek performanslı işlemciye sahip dizüstü bilgisayar.`,
       variants: [
         {
           suffix: "8-256",
@@ -588,7 +598,8 @@ function personalCare(): ProductSeed[] {
           suffix: "std",
           name: "Standart Boy",
           basePrice: item.base,
-          values: { power_watt: item.power, is_rechargeable: item.rec, skin_type: "Tüm Ciltler" },
+          // Non-electric items have no power or charging spec (no "0 W", no "Şarjlı: Yok").
+          values: { ...electricSpecs(item), skin_type: "Tüm Ciltler" },
         },
       ],
     };
@@ -750,7 +761,11 @@ function cosmetics(): ProductSeed[] {
           suffix: "std",
           name: "Orijinal Boy",
           basePrice: item.base,
-          values: { volume_ml: item.volume, skin_type: "Tüm Ciltler", color: COLORS[i % 5]! },
+          values: {
+            ...(item.volume > 0 ? { volume_ml: item.volume } : {}),
+            skin_type: "Tüm Ciltler",
+            color: COLORS[i % 5]!,
+          },
         },
       ],
     };
@@ -862,7 +877,7 @@ function homeCare(): ProductSeed[] {
           suffix: "std",
           name: "Standart",
           basePrice: item.base,
-          values: { power_watt: item.power, is_rechargeable: item.rec, eco_friendly: item.eco },
+          values: { ...electricSpecs(item), eco_friendly: item.eco },
         },
       ],
     };
@@ -986,11 +1001,58 @@ export async function seedCatalog(prisma: PrismaClient, opts: { actorId: string 
     ...homeCare(),
   ];
 
+  const { variantCount, listingsCreated } = await upsertProducts(prisma, products, {
+    rnd,
+    categoryIds,
+    brandIds,
+    attributeIds,
+    attributeDefs,
+    sellerIds,
+    actorId: opts.actorId,
+    placeholderFor: (slug) => categories.find((c) => c.slug === slug)!.image,
+  });
+
+  return {
+    categories: categories.length,
+    brands: brands.length,
+    attributes: attributes.length,
+    sellers: sellers.length,
+    products: products.length,
+    variants: variantCount,
+    listingsCreated,
+    firstSellerId: sellerIds[0]!,
+  };
+}
+
+export type ProductUpsertContext = {
+  rnd: () => number;
+  categoryIds: Map<string, string>;
+  brandIds: Map<string, string>;
+  attributeIds: Map<string, string>;
+  attributeDefs: Map<string, AttrSeed>;
+  /** Offers are spread over these sellers (1–3 per variant). */
+  sellerIds: string[];
+  actorId: string | null;
+  /** Placeholder file name under /placeholders for a product's category. */
+  placeholderFor: (categorySlug: string) => string;
+};
+
+/**
+ * Upserts products, variants and attribute values; creates listings (with stock and price history)
+ * only when missing. Shared by the base catalog and the technology catalog (tech-catalog.ts).
+ */
+export async function upsertProducts(
+  prisma: PrismaClient,
+  products: ProductSeed[],
+  ctx: ProductUpsertContext,
+): Promise<{ variantCount: number; listingsCreated: number }> {
+  const { rnd, categoryIds, brandIds, attributeIds, attributeDefs, sellerIds } = ctx;
+  const opts = { actorId: ctx.actorId };
   let variantCount = 0;
   let listingsCreated = 0;
 
   for (const p of products) {
-    const category = categories.find((c) => c.slug === p.category)!;
+    const category = { image: ctx.placeholderFor(p.category) };
     const catId = categoryIds.get(p.category)!;
     const brId = brandIds.get(p.brand)!;
 
@@ -1030,18 +1092,23 @@ export async function seedCatalog(prisma: PrismaClient, opts: { actorId: string 
         select: { id: true },
       });
 
-      for (const [key, raw] of Object.entries(v.values)) {
+      for (const [key, input] of Object.entries(v.values)) {
         const def = attributeDefs.get(key);
         const attributeId = attributeIds.get(key);
         if (!def || !attributeId) continue;
 
+        // { value, display } keeps a readable label for large numbers (2000 GB → "2 TB").
+        const display = typeof input === "object" ? input.display : null;
+        const raw = typeof input === "object" ? input.value : input;
         const typed =
           def.dataType === "NUMBER"
             ? {
                 valueNumber: String(raw),
                 valueText: null,
                 valueBool: null,
-                displayValue: `${String(raw).replace(".", ",")}${def.canonicalUnit ? ` ${def.canonicalUnit}` : ""}`,
+                displayValue:
+                  display ??
+                  `${String(raw).replace(".", ",")}${def.canonicalUnit ? ` ${def.canonicalUnit}` : ""}`,
               }
             : def.dataType === "BOOLEAN"
               ? {
@@ -1100,7 +1167,7 @@ export async function seedCatalog(prisma: PrismaClient, opts: { actorId: string 
                 quantityAfter: stock,
                 reason: "INITIAL",
                 actorId: opts.actorId,
-                note: "Demo seed",
+                note: "Başlangıç fiyatı",
               },
             });
           }
@@ -1110,14 +1177,5 @@ export async function seedCatalog(prisma: PrismaClient, opts: { actorId: string 
     }
   }
 
-  return {
-    categories: categories.length,
-    brands: brands.length,
-    attributes: attributes.length,
-    sellers: sellers.length,
-    products: products.length,
-    variants: variantCount,
-    listingsCreated,
-    firstSellerId: sellerIds[0]!,
-  };
+  return { variantCount, listingsCreated };
 }

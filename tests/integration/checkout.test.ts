@@ -10,7 +10,8 @@ import {
   ValidationError,
 } from "@/server/errors";
 import { addToCart, getMyCart, removeCartItem, updateCartItem } from "@/server/services/cart";
-import { checkout } from "@/server/services/checkout";
+import { checkout, GUEST_ADDRESS_TITLE } from "@/server/services/checkout";
+import { transferGuestData } from "@/server/services/guest";
 import { createListing } from "@/server/services/listing";
 import { changeOrderStatus, getMyOrder, listMyOrders, listOrdersAdmin } from "@/server/services/order";
 import { changePrice } from "@/server/services/pricing";
@@ -99,7 +100,7 @@ describe("cart, checkout and orders (test DB)", () => {
       await expect(removeCartItem(other, lineId)).rejects.toBeInstanceOf(NotFoundError);
       await updateCartItem(user, lineId, { quantity: 2 });
       cart = await getMyCart(user);
-      expect(cart.subtotal).toBe("200.20");
+      expect(cart).toMatchObject({ subtotal: "200.20", shippingTotal: "49.90", total: "250.10" });
       expect(await getMyCart(other)).toMatchObject({ lines: [], itemCount: 0 });
       await removeCartItem(user, lineId);
       expect((await getMyCart(user)).lines).toEqual([]);
@@ -117,7 +118,8 @@ describe("cart, checkout and orders (test DB)", () => {
       await db.sellerListing.update({ where: { id: c.listingA }, data: { status: "PAUSED" } });
       const cart = await getMyCart(user);
       expect(cart.lines[0]?.problem).toBe("UNAVAILABLE");
-      expect(cart.subtotal).toBe("0.00");
+      // Nothing purchasable: no shipping fee either.
+      expect(cart).toMatchObject({ subtotal: "0.00", shippingTotal: "0.00", total: "0.00" });
     });
   });
 
@@ -135,7 +137,8 @@ describe("cart, checkout and orders (test DB)", () => {
 
       const order = await getMyOrder(user, r.orderId);
       expect(order.subtotal.toFixed(2)).toBe("450.45"); // 2 × 100.10 + 250.25
-      expect(order.total.toFixed(2)).toBe("450.45");
+      expect(order.shippingTotal.toFixed(2)).toBe("49.90"); // flat fee (ADR-031)
+      expect(order.total.toFixed(2)).toBe("500.35");
       expect(
         order.items.map((i) => [i.sellerName, i.unitPrice.toFixed(2), i.quantity, i.lineTotal.toFixed(2)]),
       ).toEqual(
@@ -255,7 +258,7 @@ describe("cart, checkout and orders (test DB)", () => {
       const order = await getMyOrder(user, r.orderId);
       expect(order.items[0]).toMatchObject({ productName: c.product.name });
       expect(order.items[0]?.unitPrice.toFixed(2)).toBe("100.10");
-      expect(order.total.toFixed(2)).toBe("100.10");
+      expect(order.total.toFixed(2)).toBe("150.00"); // 100.10 + 49.90 shipping
     });
   });
 
@@ -322,6 +325,97 @@ describe("cart, checkout and orders (test DB)", () => {
         /append-only/,
       );
       await expect(db.order.update({ where: { id: r.orderId }, data: { total: "1.00" } })).rejects.toThrow();
+    });
+  });
+
+  describe("guest checkout (ADR-036)", () => {
+    async function guest() {
+      const user = await createTestUser(db);
+      await db.user.update({ where: { id: user.userId }, data: { isAnonymous: true } });
+      return { ...user, isGuest: true as const };
+    }
+    const guestAttempt = (simulatedOutcome: "SUCCESS" | "FAILED" = "SUCCESS", key = randomUUID()) => ({
+      contactEmail: "misafir@example.com",
+      address: {
+        fullName: "Misafir Müşteri",
+        phone: "+905551112233",
+        city: "Ankara",
+        district: "Çankaya",
+        line: "Atatürk Bulvarı No 1",
+        postalCode: "",
+      },
+      idempotencyKey: key,
+      simulatedOutcome,
+    });
+
+    it("orders with a typed address and contact e-mail, stock and cart behave as for members", async () => {
+      const c = await catalog(5);
+      const g = await guest();
+      await addToCart(g, { listingId: c.listingA, quantity: 2 });
+
+      const key = randomUUID();
+      const r = await checkout(g, guestAttempt("SUCCESS", key));
+      expect(r.status).toBe("PAID");
+      expect(await checkout(g, guestAttempt("SUCCESS", key))).toMatchObject({ orderId: r.orderId, reused: true });
+
+      const order = await getMyOrder(g, r.orderId);
+      expect(order.contactEmail).toBe("misafir@example.com");
+      expect(order.shippingAddress).toMatchObject({
+        title: GUEST_ADDRESS_TITLE,
+        fullName: "Misafir Müşteri",
+        city: "Ankara",
+        postalCode: null,
+      });
+      expect(await stockOf(c.listingA)).toBe(3);
+      expect((await getMyCart(g)).lines).toHaveLength(0);
+      // Nothing is saved to the address book.
+      expect(await db.address.count({ where: { userId: g.userId } })).toBe(0);
+    });
+
+    it("rejects a guest without e-mail/address and a member without a saved address id", async () => {
+      const c = await catalog();
+      const g = await guest();
+      await addToCart(g, { listingId: c.listingA });
+      await expect(
+        checkout(g, { ...guestAttempt(), contactEmail: "gecersiz" }),
+      ).rejects.toBeInstanceOf(ValidationError);
+      await expect(checkout(g, { addressId: "x", idempotencyKey: randomUUID(), simulatedOutcome: "SUCCESS" }))
+        .rejects.toBeInstanceOf(ValidationError);
+
+      const member = await createTestUser(db);
+      await addToCart(member, { listingId: c.listingA });
+      await expect(checkout(member, guestAttempt())).rejects.toBeInstanceOf(ValidationError);
+      expect(await db.order.count()).toBe(0);
+    });
+
+    it("moves the guest's orders and merges the cart into the account on sign-in", async () => {
+      const c = await catalog(10, 10);
+      const g = await guest();
+      await addToCart(g, { listingId: c.listingA });
+      const placed = await checkout(g, guestAttempt());
+      await addToCart(g, { listingId: c.listingA, quantity: 2 });
+      await addToCart(g, { listingId: c.listingB, quantity: 1 });
+
+      const { user } = await customerWithAddress();
+      await addToCart(user, { listingId: c.listingA, quantity: 1 });
+
+      await transferGuestData(g.userId, user.userId);
+
+      expect((await listMyOrders(user)).map((o) => o.id)).toEqual([placed.orderId]);
+      expect(await listMyOrders(g)).toHaveLength(0);
+      const cart = await getMyCart(user);
+      const qty = Object.fromEntries(cart.lines.map((l) => [l.listingId, l.quantity]));
+      expect(qty).toEqual({ [c.listingA]: 3, [c.listingB]: 1 });
+      expect((await getMyCart(g)).lines).toHaveLength(0);
+      // The guest row stays for the append-only ledgers that reference it.
+      expect(await db.inventoryMovement.count({ where: { actorId: g.userId } })).toBe(1);
+      expect(await db.auditLog.count({ where: { action: "guest.merge", actorId: user.userId } })).toBe(1);
+
+      // Only an anonymous user's data can be moved.
+      const other = await createTestUser(db);
+      await addToCart(other, { listingId: c.listingB });
+      await transferGuestData(other.userId, user.userId);
+      expect((await getMyCart(other)).lines).toHaveLength(1);
     });
   });
 });

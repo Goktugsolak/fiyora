@@ -8,6 +8,8 @@ export type Role = (typeof ROLES)[number];
 export type Actor = {
   userId: string;
   role: Role;
+  /** Anonymous guest session (ADR-036); read from the session on the server, never from input. */
+  isGuest?: boolean;
 };
 
 export function isRole(value: unknown): value is Role {

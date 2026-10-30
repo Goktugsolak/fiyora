@@ -1,8 +1,8 @@
-# SmartMarket AI
+# Fiyora
 
 Yapay zekâ destekli e-ticaret ve ürün karşılaştırma platformu (bitirme projesi).
 
-> **Durum:** Faz 0–10 tamamlandı. Tek eksik entegrasyon, gerçek bir LLM sağlayıcı adaptörü. Sağlayıcı, model ve anahtar seçimi kullanıcıya bırakıldı (ADR-012, ADR-023). Seçim yapılana kadar uygulama kural tabanlı modda çalışır ve bunu arayüzde açıkça belirtir. Tüm ürün, satıcı ve fiyat verileri **demo** verisidir. **Gerçek ödeme alınmaz**, ödeme ekranı simülasyondur ve kart bilgisi istemez. Bilinen eksikler: `docs/phases/PHASE_10.md`.
+> **Durum:** Faz 0–10 tamamlandı. LLM sağlayıcısı: Google Gemini (ücretsiz katman, ADR-026). Anahtar tanımlanmazsa uygulama kural tabanlı modda çalışır ve bunu arayüzde açıkça belirtir. Tüm ürün, satıcı ve fiyat verileri **demo** verisidir. **Gerçek ödeme alınmaz**, ödeme ekranı simülasyondur ve kart bilgisi istemez. Bilinen eksikler: `docs/phases/PHASE_10.md`.
 
 ## Özellikler
 
@@ -11,7 +11,7 @@ Yapay zekâ destekli e-ticaret ve ürün karşılaştırma platformu (bitirme pr
 - **Stok ve fiyat:** Koşullu stok düşümü, her değişiklik için stok hareketi kaydı, append-only fiyat geçmişi ve grafiği.
 - **Sepet ve sipariş:** Sunucuda hesaplanan toplamlar, idempotent checkout, simüle edilmiş başarılı/başarısız ödeme, sipariş anındaki fiyat ve ürün bilgisinin saklanması.
 - **Normalizasyon:** Ham özellik değerlerini sözlük, birim dönüşümü ve güven puanıyla standart forma çeviren motor, yönetici inceleme kuyruğu.
-- **Asistan:** Doğal dil sorgularını filtrelere çeviren kural tabanlı okuyucu. AI katmanı (`AIProvider`) sağlayıcı seçildiğinde devreye girer.
+- **Asistan:** Gemini ile katalog araçlarını kullanan alışveriş asistanı ve doğal dil araması. Anahtar yoksa doğal dil sorgularını filtrelere çeviren kural tabanlı okuyucu devreye girer.
 - **Yönetim paneli:** Ürün, kategori, marka, satıcı, stok, fiyat, sipariş, kullanıcı (rol/engelleme), raporlar (CSV), denetim kayıtları.
 - **Satıcı paneli:** Kendi tekliflerinin fiyat ve stok yönetimi.
 
@@ -43,6 +43,16 @@ Yapay zekâ destekli e-ticaret ve ürün karşılaştırma platformu (bitirme pr
 | next-intl    | 4.14                                             |
 | Vitest       | 5                                                |
 | Playwright   | 1.64 (+ axe-core)                                |
+
+## Tek tıkla çalıştırma (sunum)
+
+Kurulum bir kez yapıldıysa (PostgreSQL ve `.env` hazır) siteyi tek adımda açmak için:
+
+- **Windows:** proje klasöründeki `SITEYI-BASLAT.bat` dosyasına çift tıklayın.
+- **PowerShell:** `.\SITEYI-BASLAT.bat`
+- **macOS / Linux / bash:** `./siteyi-baslat.sh`
+
+Betik (`scripts/start-presentation.mjs`) sırasıyla Node.js ve `.env` dosyasını kontrol eder, eksikse bağımlılıkları yükler, PostgreSQL'e bağlanır (Windows'ta hizmet kapalıysa başlatmayı dener), bekleyen migration'ları uygular, veritabanı boşsa örnek verileri yükler, kaynak kod değiştiyse üretim derlemesi alır (ilk seferde 1–3 dakika, sonrasında birkaç saniye) ve siteyi 3000'den başlayarak ilk boş portta açıp tarayıcıyı başlatır. Durdurmak için pencerede `Ctrl+C`. Derlemeyi zorlamak için `--rebuild` ekleyin. Parolalar ekrana yazılmaz, `.env` dosyasındadır.
 
 ## Kurulum (Windows / PowerShell)
 
@@ -193,7 +203,20 @@ pg_restore -h localhost -U smartmarket -d smartmarket_dev --clean --if-exists ba
 
 ## AI sağlayıcı
 
-AI katmanı `src/server/ai/` içindeki `AIProvider` arayüzü üzerinden çalışır. Şu an yalnızca `AI_PROVIDER="disabled"` desteklenir: asistan ve doğal dil araması kural tabanlı modda çalışır, arayüz bunu açıkça gösterir. Bir sağlayıcı seçildiğinde adaptör eklenir ve anahtar yalnızca `.env` içindeki `AI_API_KEY` değişkenine yazılır (bkz. ADR-023). Anahtar sunucu dışına çıkmaz; `npm run check:secrets` build çıktısını tarar.
+AI katmanı `src/server/ai/` içindeki `AIProvider` arayüzü üzerinden çalışır. Desteklenen sağlayıcı: **Google Gemini** (ücretsiz katman, kredi kartı gerekmez; ADR-026).
+
+1. https://aistudio.google.com/apikey adresinde Google hesabınızla bir API anahtarı oluşturun.
+2. Anahtarı yalnızca `.env` dosyasına yazın:
+
+   ```
+   AI_PROVIDER="gemini"
+   AI_MODEL="gemini-3.5-flash-lite"
+   AI_API_KEY="<anahtarınız>"
+   ```
+
+3. Sunucuyu yeniden başlatın. Canlı doğrulama: `npm run test:ai` (salt okunur, yaklaşık 8 istek).
+
+Anahtar yoksa veya sağlayıcı hata verirse (kota, zaman aşımı), asistan ve doğal dil araması kural tabanlı modda çalışır ve arayüz bunu gösterir. Ücretsiz katmanda dakika ve gün başına istek sınırı vardır (güncel değerler AI Studio'da). Google, ücretsiz katmanda gönderilen içeriği ürün geliştirmede kullanabilir; uygulama yalnızca katalog verisini ve kullanıcının sorusunu gönderir. Anahtar sunucu dışına çıkmaz; `npm run check:secrets` build çıktısını tarar. Testler (`test:integration`, `test:e2e`) AI kapalı çalışır.
 
 ## Gizli bilgiler
 

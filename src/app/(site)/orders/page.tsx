@@ -31,7 +31,7 @@ export default function OrdersPage() {
 }
 
 async function OrdersContent() {
-  await requireUserOrRedirect("/orders");
+  await requireUserOrRedirect("/orders", { allowGuest: true });
   const [orders, t, format] = await Promise.all([
     listMyOrders(await getActor()),
     getTranslations("shop.orders"),

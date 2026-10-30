@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMoney } from "@/lib/money";
-import { getActor, requireUserOrRedirect } from "@/server/auth/session";
+import { getActor } from "@/server/auth/session";
 import { getMyCart, type CartLine } from "@/server/services/cart";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,10 +32,12 @@ export default function CartPage() {
 }
 
 async function CartContent() {
-  await requireUserOrRedirect("/cart");
-  const [cart, t] = await Promise.all([getMyCart(await getActor()), getTranslations("shop.cart")]);
+  // Visitors without any session see an empty cart: the first "Sepete ekle" starts a guest
+  // session (ADR-036), so there is nothing to sign in for yet.
+  const actor = await getActor();
+  const [cart, t] = await Promise.all([actor ? getMyCart(actor) : null, getTranslations("shop.cart")]);
 
-  if (cart.lines.length === 0) {
+  if (!cart || cart.lines.length === 0) {
     return (
       <EmptyState
         className="mt-6"
@@ -85,11 +87,11 @@ async function CartContent() {
           </div>
           <div className="flex justify-between">
             <dt className="text-muted-foreground">{t("shipping")}</dt>
-            <dd className="text-muted-foreground">{t("shippingDemo")}</dd>
+            <dd className="tabular-nums">{formatMoney(cart.shippingTotal, cart.currency)}</dd>
           </div>
           <div className="flex justify-between border-t pt-2 text-base font-bold">
             <dt>{t("total")}</dt>
-            <dd className="tabular-nums">{formatMoney(cart.subtotal, cart.currency)}</dd>
+            <dd className="tabular-nums">{formatMoney(cart.total, cart.currency)}</dd>
           </div>
         </dl>
         {cart.hasProblems ? (

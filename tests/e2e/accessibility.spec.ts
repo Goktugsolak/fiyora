@@ -29,8 +29,13 @@ async function scan(page: Page, path: string) {
   };
 }
 
-async function scanAll(browser: Browser, role: "admin" | "customer" | null, paths: string[]) {
-  const ctx = await browser.newContext(role ? { storageState: storage(role) } : {});
+async function scanAll(
+  browser: Browser,
+  role: "admin" | "customer" | null,
+  paths: string[],
+  colorScheme: "light" | "dark" = "light",
+) {
+  const ctx = await browser.newContext({ colorScheme, ...(role ? { storageState: storage(role) } : {}) });
   const page = await ctx.newPage();
   const report: Record<string, Awaited<ReturnType<typeof scan>>> = {};
   for (const path of paths) report[path] = await scan(page, path);
@@ -77,6 +82,72 @@ test("erişilebilirlik: yönetim sayfaları", async ({ browser }) => {
     ]),
   );
 });
+
+// Dark theme follows the OS setting (next-themes defaultTheme "system"); same axe rules, incl. contrast.
+test("erişilebilirlik: koyu tema", async ({ browser }) => {
+  const offer = await findOffer(5, 5);
+  const visitor = await scanAll(
+    browser,
+    null,
+    ["/", `/products/${offer.slug}`, "/login", "/assistant"],
+    "dark",
+  );
+  const customer = await scanAll(browser, "customer", ["/cart", "/orders"], "dark");
+  const admin = await scanAll(browser, "admin", ["/admin", "/admin/reports", "/admin/users"], "dark");
+  expectClean({ ...visitor, ...customer, ...admin });
+});
+
+test("tema menüsü: görünüm ve renk paleti değişir, seçim yenilemede korunur", async ({ browser }) => {
+  const ctx = await browser.newContext({ colorScheme: "light" });
+  const page = await ctx.newPage();
+  await page.goto("/", { waitUntil: "networkidle" });
+  const html = page.locator("html");
+  await expect(html).not.toHaveClass(/\bdark\b/);
+  await expect(html).not.toHaveAttribute("data-palette");
+
+  const choose = async (item: string) => {
+    await page.getByRole("button", { name: "Tema ve renk" }).click();
+    await page.getByRole("menuitemradio", { name: item }).click();
+  };
+  await choose("Koyu");
+  await expect(html).toHaveClass(/\bdark\b/);
+  await choose("Bordo");
+  await expect(html).toHaveAttribute("data-palette", "bordo");
+  const primary = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--primary").trim());
+  expect(await primary()).toBe("#e27a6f");
+
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(html).toHaveClass(/\bdark\b/);
+  await expect(html).toHaveAttribute("data-palette", "bordo");
+
+  await choose("Açık");
+  await choose("Mavi");
+  await expect(html).not.toHaveClass(/\bdark\b/);
+  expect(await primary()).toBe("#086288");
+  await choose("Petrol (varsayılan)");
+  await expect(html).not.toHaveAttribute("data-palette");
+  await ctx.close();
+});
+
+// Every palette in light and dark: axe (incl. contrast) on pages with buttons, badges, tables and forms.
+for (const palette of ["bordo", "yesil", "mavi"] as const) {
+  test(`erişilebilirlik: ${palette} paleti (açık ve koyu)`, async ({ browser }) => {
+    const offer = await findOffer(5, 5);
+    for (const colorScheme of ["light", "dark"] as const) {
+      const ctx = await browser.newContext({ colorScheme, storageState: storage("admin") });
+      await ctx.addInitScript((p) => localStorage.setItem("palette", p), palette);
+      const page = await ctx.newPage();
+      const report: Record<string, Awaited<ReturnType<typeof scan>>> = {};
+      for (const path of ["/", `/products/${offer.slug}`, "/cart", "/admin", "/admin/users"]) {
+        report[`${colorScheme} ${path}`] = await scan(page, path);
+      }
+      await expect(page.locator("html")).toHaveAttribute("data-palette", palette);
+      await ctx.close();
+      expectClean(report);
+    }
+  });
+}
 
 test("klavye: içeriğe geç bağlantısı, arama ve giriş formu klavyeyle kullanılabilir", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });

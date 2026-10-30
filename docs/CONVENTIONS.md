@@ -42,8 +42,8 @@ Next.js (App Router) · TypeScript strict · Tailwind + shadcn/ui · PostgreSQL 
 - Arayüz metinleri `messages/tr.json` içinde tutulur. Bileşenlere sabit Türkçe metin yazma.
 - Tasarım token'larını kullan (renk ve boşluk için rastgele hex/px değer yazma). Ortak bileşenler `src/components/ui`.
 - Her veri ekranında loading, empty ve error durumları bulunur.
-- Placeholder görselleri gerçek ürün fotoğrafı gibi gösterme. Demo verisi olduğu belli olmalı.
-- Ödeme ekranı "Demo / simüle edilmiş ödeme" olduğunu açıkça gösterir. Kart alanı yoktur.
+- Arayüzde "demo" ifadesi kullanılmaz (canlıya geçiş, ADR-031). Temsilî görseller "Temsilî görsel" etiketini taşır.
+- Gerçek ödeme sağlayıcısı bağlanana kadar ödeme ekranı ücret çekilmediğini açıkça belirtir ("Test ödemesi"). Kart alanı yoktur.
 
 ## Gizli bilgiler
 

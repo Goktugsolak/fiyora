@@ -72,6 +72,12 @@ const SYSTEM_PROMPT = [
   "does not fit, leave it out (null / empty array) — never invent keys, categories or brands.",
   "Prices are in Turkish lira. Put attribute values with their unit as written (e.g. '16 GB').",
   "Words you cannot map go to 'text'. Answer only with the JSON object.",
+  "Turkish hints: 'bin' means ×1000 ('30 bin TL' = 30000); 'altı', 'kadar', 'en fazla', 'ucuz' set",
+  "maxPrice; 'üstü', 'üzeri', 'en az' set minPrice for prices or min for attributes; 'arası' sets both.",
+  "A number with a data/size unit (GB, TB, inç, Hz) is an attribute, never a price.",
+  "'en ucuz'/'en düşük fiyat' → price_asc, 'en pahalı' → price_desc, 'en yeni' → newest.",
+  "Map words like laptop/notebook → the laptop category, telefon → the phone category.",
+  "Purpose words such as 'oyun için' or 'öğrenci için' stay in 'text' unless they map to a listed attribute.",
 ].join(" ");
 
 function vocabularyPrompt(v: QueryVocabulary, query: string): string {

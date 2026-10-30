@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isValidSlug } from "@/lib/slug";
 import { toMoney } from "@/lib/money";
 import { validateAISearch } from "@/server/ai/validate";
+import { parseShoppingQuery } from "@/server/normalization/query";
 import { getPublishedProduct, type ProductDetail } from "@/server/services/catalog";
 import { getComparison } from "@/server/services/compare";
 import { getProductPriceHistory } from "@/server/services/price-history";
@@ -24,7 +25,7 @@ type Tool<S extends z.ZodType> = ToolDefinition & {
 
 const slug = z.string().max(120).refine(isValidSlug, "invalid slug");
 
-function cardFromDetail(p: ProductDetail): SearchResultCard {
+export function cardFromDetail(p: ProductDetail): SearchResultCard {
   const offers = p.variants.flatMap((v) => v.offers);
   const lowest = offers.reduce<(typeof offers)[number] | undefined>(
     (min, o) => (!min || toMoney(o.price).lessThan(min.price) ? o : min),
@@ -81,7 +82,8 @@ const searchTool: Tool<typeof searchInput> = {
   name: "search_products",
   description:
     "Search published products. Filters: category slug, price range (TRY), attribute filters by key " +
-    "(only keys of the category), sort. Returns at most `limit` products with their lowest active offer.",
+    "(only keys of the category, see the catalog in the system prompt), sort. Put only words that are " +
+    "not a filter into `query`. Returns at most `limit` products with their lowest active offer.",
   inputSchema: {
     type: "object",
     properties: {
@@ -128,6 +130,24 @@ const searchTool: Tool<typeof searchInput> = {
       vocabulary.categories,
       vocabulary.brands,
     );
+    // Models sometimes put the category in the free text ("telefon"); the rule-based reader recovers
+    // the category and its words are removed from the text search (e.g. "teleskopik" no longer matches).
+    if (!parsed.category && parsed.q) {
+      const fromText = parseShoppingQuery(
+        parsed.q,
+        vocabulary.dict,
+        vocabulary.categories,
+        vocabulary.brands,
+      );
+      if (fromText.category) {
+        parsed.category = fromText.category;
+        parsed.q = fromText.q;
+        parsed.brands = parsed.brands?.length ? parsed.brands : fromText.brands;
+        parsed.minPrice ??= fromText.minPrice;
+        parsed.maxPrice ??= fromText.maxPrice;
+        if (!parsed.attributes.length) parsed.attributes = fromText.attributes;
+      }
+    }
     const result = await searchProducts(toSearchFilters(parsed));
     const cards = result.items.slice(0, input.limit ?? 6);
     return {

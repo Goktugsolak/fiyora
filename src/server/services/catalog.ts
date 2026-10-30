@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/server/db/client";
 
 // Public catalog reads (published data only, no actor needed). Search lives in services/search.ts.
@@ -12,19 +13,41 @@ export type CategorySummary = {
   productCount: number;
 };
 
-/** Active top-level categories in display order with published product counts. */
+/** Active top-level categories in display order with published product counts (subcategories included). */
 export async function listTopLevelCategories(): Promise<CategorySummary[]> {
-  const categories = await getDb().category.findMany({
-    where: { isActive: true, parentId: null },
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      _count: { select: { products: { where: { status: "PUBLISHED" } } } },
-    },
-  });
-  return categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug, productCount: c._count.products }));
+  return listChildCategories(null);
+}
+
+/**
+ * Active direct children of a category (null = top level) in display order. Counts include the
+ * products of every active subcategory below, matching what the category page lists (ADR-034).
+ */
+export async function listChildCategories(parentId: string | null): Promise<CategorySummary[]> {
+  const scope = parentId ? Prisma.sql`r.parent_id = ${parentId}` : Prisma.sql`r.parent_id IS NULL`;
+  return getDb().$queryRaw<CategorySummary[]>`
+    WITH RECURSIVE tree AS (
+      SELECT r.id, r.id AS root FROM category r WHERE ${scope} AND r.is_active
+      UNION ALL
+      SELECT c.id, t.root FROM category c JOIN tree t ON c.parent_id = t.id WHERE c.is_active
+    )
+    SELECT r.id, r.name, r.slug, count(p.id)::int AS "productCount"
+      FROM category r
+      JOIN tree t ON t.root = r.id
+      LEFT JOIN product p ON p.category_id = t.id AND p.status = 'PUBLISHED'
+     WHERE ${scope} AND r.is_active
+     GROUP BY r.id, r.name, r.slug, r.sort_order
+     ORDER BY r.sort_order, r.name`;
+}
+
+/** Ancestors of a category, root first (empty for a top-level category). */
+export async function getCategoryTrail(categoryId: string): Promise<{ name: string; slug: string }[]> {
+  return getDb().$queryRaw<{ name: string; slug: string }[]>`
+    WITH RECURSIVE up AS (
+      SELECT id, name, slug, parent_id, 0 AS depth FROM category WHERE id = ${categoryId}
+      UNION ALL
+      SELECT c.id, c.name, c.slug, c.parent_id, up.depth + 1 FROM category c JOIN up ON c.id = up.parent_id
+    )
+    SELECT name, slug FROM up WHERE depth > 0 ORDER BY depth DESC`;
 }
 
 /** Cheap existence check for /categories/[slug]. */
@@ -81,6 +104,8 @@ export type ProductDetail = {
   warrantyMonths: number | null;
   brand: { name: string; slug: string };
   category: { name: string; slug: string };
+  /** Parent categories of `category`, root first. */
+  categoryTrail: { name: string; slug: string }[];
   images: { url: string; alt: string; isPlaceholder: boolean }[];
   variants: ProductVariantDetail[];
 };
@@ -140,6 +165,7 @@ export const getPublishedProduct = cache(async (slug: string): Promise<ProductDe
   if (!p) return null;
 
   const order = new Map(p.category.attributes.map((a) => [a.attributeId, a.sortOrder]));
+  const categoryTrail = await getCategoryTrail(p.categoryId);
   return {
     id: p.id,
     slug: p.slug,
@@ -148,6 +174,7 @@ export const getPublishedProduct = cache(async (slug: string): Promise<ProductDe
     warrantyMonths: p.warrantyMonths,
     brand: p.brand,
     category: { name: p.category.name, slug: p.category.slug },
+    categoryTrail,
     images: p.images,
     variants: p.variants.map((v) => ({
       id: v.id,

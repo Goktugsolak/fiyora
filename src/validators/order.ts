@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { entityId } from "./common";
+import { addressSchema } from "./account";
+import { email, entityId } from "./common";
 
 // Cart / checkout / order inputs. There is deliberately no price or total field anywhere:
 // prices are always read from the database on the server (ADR-007, SECURITY.md S5). Unknown keys
@@ -24,15 +25,28 @@ export const cartQuantitySchema = z.object({ quantity });
 export const SIMULATED_OUTCOMES = ["SUCCESS", "FAILED"] as const;
 export type SimulatedOutcome = (typeof SIMULATED_OUTCOMES)[number];
 
+// Generated per checkout attempt (crypto.randomUUID()); repeated submits reuse it.
+const idempotencyKey = z
+  .string()
+  .min(8)
+  .max(100)
+  .regex(/^[A-Za-z0-9-]+$/);
+const simulatedOutcome = z.enum(SIMULATED_OUTCOMES, { error: "validation.required" });
+
 export const checkoutSchema = z.object({
   addressId: z.string({ error: "validation.required" }).min(1, "validation.addressRequired").max(64),
-  // Generated per checkout attempt (crypto.randomUUID()); repeated submits reuse it.
-  idempotencyKey: z
-    .string()
-    .min(8)
-    .max(100)
-    .regex(/^[A-Za-z0-9-]+$/),
-  simulatedOutcome: z.enum(SIMULATED_OUTCOMES, { error: "validation.required" }),
+  idempotencyKey,
+  simulatedOutcome,
+});
+
+/** Guest checkout (ADR-036): the address is typed in once and stored only as the order snapshot. */
+export const guestShippingSchema = addressSchema.omit({ title: true, isDefault: true });
+
+export const guestCheckoutSchema = z.object({
+  contactEmail: email,
+  address: guestShippingSchema,
+  idempotencyKey,
+  simulatedOutcome,
 });
 
 export const ORDER_STATUSES = [
@@ -76,3 +90,5 @@ export const adminOrderQuerySchema = z.object({
 export const orderIdSchema = entityId;
 
 export type CheckoutFormValues = z.input<typeof checkoutSchema>;
+export type GuestCheckoutFormValues = z.input<typeof guestCheckoutSchema>;
+export type GuestCheckoutInput = z.output<typeof guestCheckoutSchema>;

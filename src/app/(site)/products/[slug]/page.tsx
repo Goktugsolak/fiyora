@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { getActor } from "@/server/auth/session";
 import { getPublishedProduct, type ProductVariantDetail } from "@/server/services/catalog";
 import { isFavorite } from "@/server/services/favorite";
-import { getProductPriceHistory, productHasSeedPriceData } from "@/server/services/price-history";
+import { getProductPriceHistory } from "@/server/services/price-history";
 
 type Props = PageProps<"/products/[slug]">;
 
@@ -44,10 +44,9 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
   const requested = typeof query.v === "string" ? query.v : undefined;
   const variant = product.variants.find((v) => v.sku === requested) ?? product.variants[0];
   const actor = await getActor();
-  const [t, history, hasSeedPrices, favorite] = await Promise.all([
+  const [t, history, favorite] = await Promise.all([
     getTranslations("shop.product"),
     getProductPriceHistory(null, product.id),
-    productHasSeedPriceData(product.id),
     isFavorite(actor, product.id),
   ]);
   const image = product.images[0];
@@ -70,6 +69,14 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
         <Link href="/" className="hover:text-foreground">
           {t("home")}
         </Link>
+        {product.categoryTrail.map((c) => (
+          <span key={c.slug} className="contents">
+            <ChevronRightIcon className="size-3.5" aria-hidden="true" />
+            <Link href={`/categories/${c.slug}`} className="hover:text-foreground">
+              {c.name}
+            </Link>
+          </span>
+        ))}
         <ChevronRightIcon className="size-3.5" aria-hidden="true" />
         <Link href={`/categories/${product.category.slug}`} className="hover:text-foreground">
           {product.category.name}
@@ -158,7 +165,7 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
               <FavoriteButton
                 productId={product.id}
                 initial={favorite}
-                loginHref={actor ? undefined : `/login?next=${encodeURIComponent(path)}`}
+                loginHref={actor && !actor.isGuest ? undefined : `/login?next=${encodeURIComponent(path)}`}
               />
               {variant ? <CompareButton variantId={variant.id} /> : null}
             </div>
@@ -175,10 +182,7 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
       </div>
 
       {variant ? (
-        <OffersSection
-          variant={variant}
-          loginHref={actor ? undefined : `/login?next=${encodeURIComponent(`${path}?v=${variant.sku}`)}`}
-        />
+        <OffersSection variant={variant} signedOut={!actor} />
       ) : null}
 
       <div className="mt-10 grid gap-8 lg:grid-cols-2">
@@ -215,14 +219,14 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{t("historyLead")}</p>
         <div className="mt-4">
-          <PriceHistoryChart series={orderedHistory} showDemoNote={hasSeedPrices} />
+          <PriceHistoryChart series={orderedHistory} />
         </div>
       </section>
     </div>
   );
 }
 
-async function OffersSection({ variant, loginHref }: { variant: ProductVariantDetail; loginHref?: string }) {
+async function OffersSection({ variant, signedOut }: { variant: ProductVariantDetail; signedOut: boolean }) {
   const t = await getTranslations("shop.product");
   return (
     <section aria-labelledby="offers" className="mt-10">
@@ -269,7 +273,7 @@ async function OffersSection({ variant, loginHref }: { variant: ProductVariantDe
                     )}
                   </TableCell>
                   <TableCell className="text-right">
-                    <AddToCartButton listingId={o.listingId} inStock={o.quantity > 0} loginHref={loginHref} />
+                    <AddToCartButton listingId={o.listingId} inStock={o.quantity > 0} signedOut={signedOut} />
                   </TableCell>
                 </TableRow>
               ))}

@@ -4,7 +4,9 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../src/generated/prisma/client";
 import { seedCatalog } from "./catalog";
+import { seedProductImages } from "./images";
 import { seedNormalization } from "./normalization";
+import { seedTechCatalog } from "./tech-catalog";
 import { seedDemoUser, type SeededUser } from "./users";
 
 function report(role: string, result: SeededUser) {
@@ -19,7 +21,9 @@ async function main() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL tanımlı değil.");
 
-  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  const prisma = new PrismaClient({
+    adapter: new PrismaPg({ connectionString, options: "-c TimeZone=UTC" }),
+  });
   try {
     const admin = await seedDemoUser(prisma, "ADMIN");
     report("ADMIN", admin);
@@ -30,6 +34,18 @@ async function main() {
       `Katalog: ${catalog.categories} kategori, ${catalog.brands} marka, ${catalog.attributes} özellik, ` +
         `${catalog.sellers} satıcı, ${catalog.products} ürün, ${catalog.variants} varyant, ` +
         `${catalog.listingsCreated} yeni teklif.`,
+    );
+
+    const tech = await seedTechCatalog(prisma, { actorId: "id" in admin ? admin.id : null });
+    console.log(
+      `Teknoloji kataloğu: ${tech.groups} ana grup, ${tech.categories} yeni/güncel kategori, ` +
+        `${tech.products} ürün, ${tech.variants} varyant, ${tech.listingsCreated} yeni teklif, ` +
+        `${tech.moved} ürün alt kategoriye taşındı.`,
+    );
+
+    const images = await seedProductImages(prisma);
+    console.log(
+      `Görseller: ${images.photos} ürüne temsilî fotoğraf, ${images.placeholders} ürün temsilî çizimde.`,
     );
 
     const norm = await seedNormalization(prisma, { actorId: "id" in admin ? admin.id : null });
