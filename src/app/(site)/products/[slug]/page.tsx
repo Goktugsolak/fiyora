@@ -165,7 +165,7 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
               <FavoriteButton
                 productId={product.id}
                 initial={favorite}
-                loginHref={actor ? undefined : `/login?next=${encodeURIComponent(path)}`}
+                loginHref={actor && !actor.isGuest ? undefined : `/login?next=${encodeURIComponent(path)}`}
               />
               {variant ? <CompareButton variantId={variant.id} /> : null}
             </div>
@@ -182,10 +182,7 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
       </div>
 
       {variant ? (
-        <OffersSection
-          variant={variant}
-          loginHref={actor ? undefined : `/login?next=${encodeURIComponent(`${path}?v=${variant.sku}`)}`}
-        />
+        <OffersSection variant={variant} signedOut={!actor} />
       ) : null}
 
       <div className="mt-10 grid gap-8 lg:grid-cols-2">
@@ -229,7 +226,7 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
   );
 }
 
-async function OffersSection({ variant, loginHref }: { variant: ProductVariantDetail; loginHref?: string }) {
+async function OffersSection({ variant, signedOut }: { variant: ProductVariantDetail; signedOut: boolean }) {
   const t = await getTranslations("shop.product");
   return (
     <section aria-labelledby="offers" className="mt-10">
@@ -276,7 +273,7 @@ async function OffersSection({ variant, loginHref }: { variant: ProductVariantDe
                     )}
                   </TableCell>
                   <TableCell className="text-right">
-                    <AddToCartButton listingId={o.listingId} inStock={o.quantity > 0} loginHref={loginHref} />
+                    <AddToCartButton listingId={o.listingId} inStock={o.quantity > 0} signedOut={signedOut} />
                   </TableCell>
                 </TableRow>
               ))}

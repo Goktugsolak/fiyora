@@ -10,9 +10,15 @@ import { UserMenu } from "./user-menu";
 export async function UserNav() {
   const [user, t] = await Promise.all([getCurrentUser(), getTranslations("nav")]);
 
-  if (!user) {
+  // A guest (ADR-036) has no account to manage: same links as signed out, plus their orders.
+  if (!user || user.isGuest) {
     return (
       <nav aria-label={t("account")} className="flex items-center gap-2">
+        {user?.isGuest ? (
+          <Button variant="ghost" size="sm" asChild>
+            <Link href="/orders">{t("guestOrders")}</Link>
+          </Button>
+        ) : null}
         <Button variant="ghost" size="sm" asChild>
           <Link href="/login">{t("login")}</Link>
         </Button>
@@ -38,7 +44,7 @@ export function UserNavSkeleton() {
   return <Skeleton className="h-8 w-36 rounded-md" aria-hidden="true" />;
 }
 
-/** Cart link with the number of units; signed-out visitors are sent to /login by proxy.ts. */
+/** Cart link with the number of units; without a session the cart page shows an empty cart. */
 export async function CartNav() {
   const [actor, t] = await Promise.all([getActor(), getTranslations("nav")]);
   let count = 0;

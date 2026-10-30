@@ -32,6 +32,7 @@ const detailSelect = {
   total: true,
   currency: true,
   shippingAddress: true,
+  contactEmail: true,
   placedAt: true,
   paidAt: true,
   cancelledAt: true,

@@ -68,7 +68,8 @@ async function OrderContent({ params }: { params: Params }) {
             <section className="rounded-xl border bg-card p-4 text-sm shadow-card">
               <h2 className="font-semibold">{t("customerTitle")}</h2>
               <p className="mt-2 font-medium">{order.user.name}</p>
-              <p className="text-muted-foreground">{order.user.email}</p>
+              {/* A guest's account e-mail is a placeholder; the contact e-mail is the real one (ADR-036). */}
+              <p className="text-muted-foreground">{order.contactEmail ?? order.user.email}</p>
             </section>
             <section className="rounded-xl border bg-card p-4 shadow-card">
               <h2 className="mb-3 font-semibold">{t("changeStatus")}</h2>

@@ -60,7 +60,7 @@
   },
   "imageCredits": {
     "title": "Görsel kaynakları",
-    "intro": "Ürün kartlarındaki temsilî fotoğraflar ürün türünü gösterir, satılan ürünün kendisini göstermez; bu yüzden “Temsilî görsel” etiketini taşır. Fotoğraflar Openverse ve Wikimedia Commons üzerinden, ticari kullanıma açık CC0, Kamu Malı (PDM) ve CC BY lisanslarıyla alınmıştır. CC BY fotoğrafların yazarı ve lisansı aşağıda belirtilmiştir; fotoğraflar kırpılıp yeniden boyutlandırılmıştır. Satıcıların yüklediği fotoğraflar bu listede yer almaz.",
+    "intro": "Ürün kartlarındaki temsilî fotoğraflar ürün türünü gösterir, satılan ürünün kendisini göstermez; bu yüzden “Temsilî görsel” etiketini taşır. Fotoğraflar Openverse ve Wikimedia Commons üzerinden, ticari kullanıma açık CC0, Kamu Malı (PDM) ve CC BY lisanslarıyla alınmıştır. CC BY fotoğrafların yazarı ve lisansı aşağıda belirtilmiştir; fotoğraflar kırpılıp yeniden boyutlandırılmış, gerektiğinde üzerlerindeki marka logoları bulanıklaştırılmıştır. Satıcıların yüklediği fotoğraflar bu listede yer almaz.",
     "empty": "Henüz temsilî fotoğraf kullanılmıyor.",
     "by": "{creator} · {source}",
     "unknownCreator": "Bilinmeyen yazar",
@@ -105,7 +105,8 @@
         "yesil": "Yeşil",
         "mavi": "Mavi"
       }
-    }
+    },
+    "guestOrders": "Siparişlerim"
   },
   "priceHistory": {
     "title": "Fiyat geçmişi",
@@ -1001,9 +1002,9 @@
     "addToCart": {
       "add": "Sepete ekle",
       "added": "Sepete eklendi.",
-      "loginToBuy": "Satın almak için giriş yapın",
       "goToCart": "Sepete git",
-      "outOfStock": "Stokta yok"
+      "outOfStock": "Stokta yok",
+      "guestFailed": "Sepete eklenemedi. Sayfayı yenileyip tekrar deneyin."
     },
     "cart": {
       "title": "Sepetim",
@@ -1054,7 +1055,14 @@
       "failed": "Ödeme başarısız oldu (simülasyon). Sepetiniz korunuyor.",
       "emptyCart": "Sepetiniz boş, sipariş verilecek ürün yok.",
       "fixCart": "Sepetinizde satın alınamayan ürünler var.",
-      "backToCart": "Sepete dön"
+      "backToCart": "Sepete dön",
+      "guestLead": "Üye olmadan sipariş verebilirsiniz. İletişim ve teslimat bilgilerinizi girin.",
+      "guestLoginHint": "Hesabınız var mı?",
+      "guestLogin": "Giriş yapın",
+      "contactTitle": "İletişim",
+      "contactEmail": "E-posta",
+      "contactEmailHint": "Siparişinizle ilgili iletişim için kullanılır.",
+      "guestAddressTitle": "Teslimat adresi"
     },
     "orders": {
       "title": "Siparişlerim",
@@ -1085,7 +1093,11 @@
       "shipping": "Kargo",
       "paidAt": "Ödeme: {date}",
       "cancelledAt": "İptal: {date}",
-      "failedHint": "Ödeme başarısız olduğu için bu sipariş işleme alınmadı. Sepetinizden tekrar deneyebilirsiniz."
+      "failedHint": "Ödeme başarısız olduğu için bu sipariş işleme alınmadı. Sepetinizden tekrar deneyebilirsiniz.",
+      "guestNoticeTitle": "Üye olmadan sipariş verdiniz",
+      "guestNotice": "Siparişlerinize bu tarayıcıdan ulaşabilirsiniz. Kayıt olur ya da giriş yaparsanız siparişleriniz hesabınıza aktarılır.",
+      "guestRegister": "Kayıt ol",
+      "contactEmail": "İletişim e-postası: {email}"
     },
     "querySuggestion": {
       "titleRules": "Sorgunuzu şu filtrelere çevirebiliriz:",

@@ -1,38 +1,28 @@
 "use client";
 
 import { useTransition } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { MinusIcon, PlusIcon, ShoppingCartIcon, Trash2Icon } from "lucide-react";
+import { toast } from "sonner";
 import { useServerAction } from "@/components/forms/use-server-action";
 import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
 import { addToCartAction, removeCartItemAction, updateCartItemAction } from "@/server/actions/cart";
 import { MAX_CART_QUANTITY } from "@/validators/order";
 
 export function AddToCartButton({
   listingId,
   inStock,
-  loginHref,
+  signedOut = false,
 }: {
   listingId: string;
   inStock: boolean;
-  /** Set when signed out: the button becomes a link to the login page (ADR-010). */
-  loginHref?: string;
+  /** No session yet: the first click starts a guest session (ADR-036), then adds the line. */
+  signedOut?: boolean;
 }) {
   const t = useTranslations("shop.addToCart");
   const run = useServerAction();
   const [pending, startTransition] = useTransition();
-
-  if (loginHref) {
-    return (
-      <Button variant="outline" size="sm" asChild>
-        <Link href={loginHref} aria-label={t("loginToBuy")}>
-          <ShoppingCartIcon aria-hidden="true" />
-          {t("add")}
-        </Link>
-      </Button>
-    );
-  }
 
   if (!inStock) {
     return (
@@ -48,6 +38,14 @@ export function AddToCartButton({
       disabled={pending}
       onClick={() =>
         startTransition(async () => {
+          if (signedOut) {
+            const { error } = await authClient.signIn.anonymous();
+            // A guest session left over in another tab is fine; anything else stops here.
+            if (error && error.code !== "ANONYMOUS_USERS_CANNOT_SIGN_IN_AGAIN_ANONYMOUSLY") {
+              toast.error(t("guestFailed"));
+              return;
+            }
+          }
           await run(() => addToCartAction({ listingId, quantity: 1 }), { success: t("added") });
         })
       }

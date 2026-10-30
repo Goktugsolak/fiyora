@@ -2,9 +2,11 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
+import { anonymous } from "better-auth/plugins/anonymous";
 import { getDb } from "@/server/db/client";
 import { getAuthEnv } from "@/server/env";
 import { takeToken, type RateLimitOptions } from "@/server/rate-limit";
+import { transferGuestData } from "@/server/services/guest";
 
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
@@ -90,10 +92,25 @@ function createAuth() {
         "/sign-up/email": { window: 60, max: 3 },
         "/request-password-reset": { window: 60, max: 3 },
         "/reset-password": { window: 60, max: 5 },
+        "/sign-in/anonymous": { window: 60, max: 10 },
       },
     },
 
     hooks: { before: accountRateLimit },
+
+    plugins: [
+      // Guest checkout (ADR-036): "Sepete ekle" without an account starts an anonymous session.
+      // On sign-up/sign-in the guest's orders and cart move to the account; the guest row stays
+      // because the append-only audit and stock ledgers reference it.
+      anonymous({
+        emailDomainName: "misafir.invalid",
+        generateName: () => "Misafir",
+        disableDeleteAnonymousUser: true,
+        onLinkAccount: async ({ anonymousUser, newUser }) => {
+          await transferGuestData(anonymousUser.user.id, newUser.user.id);
+        },
+      }),
+    ],
 
     databaseHooks: {
       session: {

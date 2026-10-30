@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMoney } from "@/lib/money";
-import { getActor, requireUserOrRedirect } from "@/server/auth/session";
+import { getActor } from "@/server/auth/session";
 import { getMyCart, type CartLine } from "@/server/services/cart";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,10 +32,12 @@ export default function CartPage() {
 }
 
 async function CartContent() {
-  await requireUserOrRedirect("/cart");
-  const [cart, t] = await Promise.all([getMyCart(await getActor()), getTranslations("shop.cart")]);
+  // Visitors without any session see an empty cart: the first "Sepete ekle" starts a guest
+  // session (ADR-036), so there is nothing to sign in for yet.
+  const actor = await getActor();
+  const [cart, t] = await Promise.all([actor ? getMyCart(actor) : null, getTranslations("shop.cart")]);
 
-  if (cart.lines.length === 0) {
+  if (!cart || cart.lines.length === 0) {
     return (
       <EmptyState
         className="mt-6"

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeftIcon } from "lucide-react";
+import { FormAlert } from "@/components/forms/form-alert";
 import { OrderDetailView } from "@/components/orders/order-detail";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getActor, requireUserOrRedirect } from "@/server/auth/session";
@@ -38,7 +39,7 @@ export default function OrderPage({ params }: Props) {
 
 async function OrderContent({ params }: Pick<Props, "params">) {
   const { id } = await params;
-  await requireUserOrRedirect(`/orders/${id}`);
+  const user = await requireUserOrRedirect(`/orders/${id}`, { allowGuest: true });
   const t = await getTranslations("shop.orders");
 
   let order: OrderDetail;
@@ -55,6 +56,19 @@ async function OrderContent({ params }: Pick<Props, "params">) {
       <h1 className="mb-4 text-2xl font-bold tracking-tight">
         {t("detailTitle", { orderNumber: order.orderNumber })}
       </h1>
+      {user.isGuest ? (
+        <FormAlert tone="info" className="mb-4">
+          <p className="font-semibold">{t("guestNoticeTitle")}</p>
+          <p>{t("guestNotice")}</p>
+          {order.contactEmail ? <p>{t("contactEmail", { email: order.contactEmail })}</p> : null}
+          <Link
+            href={`/register?next=${encodeURIComponent(`/orders/${order.id}`)}`}
+            className="mt-1 inline-block font-medium text-primary hover:underline"
+          >
+            {t("guestRegister")}
+          </Link>
+        </FormAlert>
+      ) : null}
       <OrderDetailView order={order} linkProducts />
     </>
   );

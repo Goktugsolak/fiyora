@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
+// /cart is not listed: without a session it shows an empty cart (guest checkout, ADR-036).
 // Optimistic redirect only: checks that a session cookie exists, not that it is valid.
 // Real authentication/authorization happens in pages and services (docs/DECISIONS.md ADR-004).
 export function proxy(request: NextRequest) {
@@ -18,7 +19,6 @@ export const config = {
     "/addresses/:path*",
     "/favorites/:path*",
     "/orders/:path*",
-    "/cart/:path*",
     "/checkout/:path*",
     "/admin/:path*",
     "/seller/:path*",

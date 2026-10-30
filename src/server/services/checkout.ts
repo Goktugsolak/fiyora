@@ -8,16 +8,21 @@ import { ConflictError, InsufficientStockError, NotFoundError } from "@/server/e
 import { recordAudit } from "@/server/services/audit";
 import { isPurchasable, SHIPPING_FEE } from "@/server/services/cart";
 import { applyStockChange } from "@/server/services/inventory";
+import type { ShippingAddressSnapshot } from "@/server/services/order";
 import { parseInput } from "@/server/validation";
-import { checkoutSchema } from "@/validators/order";
+import { checkoutSchema, guestCheckoutSchema } from "@/validators/order";
 
 // Checkout (ADR-007): order, simulated payment and stock decrement in ONE transaction, no
 // reservation. Prices and totals are read from the database inside the transaction; the input
 // has no price fields at all. Idempotent per (userId, idempotencyKey).
+// Guests (ADR-036) are anonymous users: same flow, but they type the address and a contact
+// e-mail into the form instead of choosing a saved address.
 
 /** Flat shipping fee (ADR-031), same value the cart shows. */
 export const SHIPPING_TOTAL = SHIPPING_FEE;
 export const SIMULATED_FAILURE_REASON = "INSUFFICIENT_FUNDS_SIMULATED";
+/** Title of a guest's address snapshot (the guest form has no title field). */
+export const GUEST_ADDRESS_TITLE = "Teslimat adresi";
 
 export type CheckoutResult = {
   orderId: string;
@@ -29,7 +34,7 @@ export type CheckoutResult = {
 
 export async function checkout(actor: Actor | null, raw: unknown): Promise<CheckoutResult> {
   assertAuthenticated(actor);
-  const input = parseInput(checkoutSchema, raw);
+  const input = actor.isGuest ? parseInput(guestCheckoutSchema, raw) : parseInput(checkoutSchema, raw);
   const userId = actor.userId;
   const db = getDb();
 
@@ -50,19 +55,36 @@ export async function checkout(actor: Actor | null, raw: unknown): Promise<Check
   const existing = await findExisting();
   if (existing) return existing;
 
-  const address = await db.address.findFirst({
-    where: { id: input.addressId, userId },
-    select: {
-      title: true,
-      fullName: true,
-      phone: true,
-      city: true,
-      district: true,
-      neighborhood: true,
-      line: true,
-      postalCode: true,
-    },
-  });
+  let address: ShippingAddressSnapshot | null;
+  let contactEmail: string | null = null;
+  if ("addressId" in input) {
+    address = await db.address.findFirst({
+      where: { id: input.addressId, userId },
+      select: {
+        title: true,
+        fullName: true,
+        phone: true,
+        city: true,
+        district: true,
+        neighborhood: true,
+        line: true,
+        postalCode: true,
+      },
+    });
+  } else {
+    const a = input.address;
+    address = {
+      title: GUEST_ADDRESS_TITLE,
+      fullName: a.fullName,
+      phone: a.phone,
+      city: a.city,
+      district: a.district,
+      neighborhood: a.neighborhood ?? null,
+      line: a.line,
+      postalCode: a.postalCode ?? null,
+    };
+    contactEmail = input.contactEmail;
+  }
   if (!address) throw new NotFoundError("addressNotFound");
 
   try {
@@ -137,6 +159,7 @@ export async function checkout(actor: Actor | null, raw: unknown): Promise<Check
           total: total.toFixed(2),
           currency: DEFAULT_CURRENCY,
           shippingAddress: address,
+          contactEmail,
           items: { create: lines },
         },
         select: { id: true, orderNumber: true },

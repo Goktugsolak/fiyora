@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { MapPinIcon, ShoppingCartIcon } from "lucide-react";
-import { CheckoutForm } from "@/components/shop/checkout-form";
+import { CheckoutForm, GuestCheckoutForm } from "@/components/shop/checkout-form";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMoney } from "@/lib/money";
-import { getActor, requireUserOrRedirect } from "@/server/auth/session";
+import { requireUserOrRedirect } from "@/server/auth/session";
 import { listMyAddresses } from "@/server/services/address";
 import { getMyCart } from "@/server/services/cart";
 
@@ -32,11 +32,12 @@ export default function CheckoutPage() {
 }
 
 async function CheckoutContent() {
-  await requireUserOrRedirect("/checkout");
-  const actor = await getActor();
+  const user = await requireUserOrRedirect("/checkout", { allowGuest: true });
+  const actor = { userId: user.userId, role: user.role, isGuest: user.isGuest };
   const [cart, addresses, t, tCart] = await Promise.all([
     getMyCart(actor),
-    listMyAddresses(actor),
+    // A guest (ADR-036) types the address into the form; saved addresses are for accounts.
+    user.isGuest ? [] : listMyAddresses(actor),
     getTranslations("shop.checkout"),
     getTranslations("shop.cart"),
   ]);
@@ -75,7 +76,20 @@ async function CheckoutContent() {
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
       <div>
-        {addresses.length === 0 ? (
+        {user.isGuest ? (
+          <>
+            <p className="mb-4 text-sm text-muted-foreground">
+              {t("guestLead")}{" "}
+              <span className="whitespace-nowrap">
+                {t("guestLoginHint")}{" "}
+                <Link href="/login?next=/checkout" className="font-medium text-primary hover:underline">
+                  {t("guestLogin")}
+                </Link>
+              </span>
+            </p>
+            <GuestCheckoutForm totalLabel={totalLabel} />
+          </>
+        ) : addresses.length === 0 ? (
           <EmptyState
             icon={<MapPinIcon />}
             description={t("noAddress")}
