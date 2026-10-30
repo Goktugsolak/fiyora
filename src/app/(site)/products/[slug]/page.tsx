@@ -181,9 +181,7 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
         </div>
       </div>
 
-      {variant ? (
-        <OffersSection variant={variant} signedOut={!actor} />
-      ) : null}
+      {variant ? <OffersSection variant={variant} signedOut={!actor} /> : null}
 
       <div className="mt-10 grid gap-8 lg:grid-cols-2">
         <section aria-labelledby="specs">
@@ -228,6 +226,14 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
 
 async function OffersSection({ variant, signedOut }: { variant: ProductVariantDetail; signedOut: boolean }) {
   const t = await getTranslations("shop.product");
+  const stockBadge = (o: { quantity: number; lowStock: boolean }) =>
+    o.quantity === 0 ? (
+      <Badge variant="outline">{t("outOfStock")}</Badge>
+    ) : o.lowStock ? (
+      <Badge variant="warning">{t("lowStock", { count: o.quantity })}</Badge>
+    ) : (
+      <Badge variant="success">{t("inStock")}</Badge>
+    );
   return (
     <section aria-labelledby="offers" className="mt-10">
       <h2 id="offers" className="text-lg font-semibold">
@@ -237,49 +243,65 @@ async function OffersSection({ variant, signedOut }: { variant: ProductVariantDe
       {variant.offers.length === 0 ? (
         <EmptyState className="mt-3" icon={<StoreIcon />} description={t("offersEmpty")} />
       ) : (
-        <div className="mt-3 overflow-x-auto rounded-xl border bg-card shadow-card">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("seller")}</TableHead>
-                <TableHead className="text-right">{t("price")}</TableHead>
-                <TableHead>{t("stock")}</TableHead>
-                <TableHead>
-                  <span className="sr-only">{t("buy")}</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {variant.offers.map((o, i) => (
-                <TableRow key={o.listingId}>
-                  <TableCell className="font-medium">
-                    {o.seller.name}
-                    {i === 0 ? (
-                      <Badge variant="success" className="ml-2">
-                        {t("lowest")}
-                      </Badge>
-                    ) : null}
-                  </TableCell>
-                  <TableCell className="text-right font-semibold tabular-nums">
+        <>
+          {/* Phone: one card per offer so price, stock and the buy button stay on screen. */}
+          <ul className="mt-3 grid gap-3 sm:hidden">
+            {variant.offers.map((o, i) => (
+              <li key={o.listingId} className="grid gap-3 rounded-xl border bg-card p-4 shadow-card">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{o.seller.name}</span>
+                  {i === 0 ? <Badge variant="success">{t("lowest")}</Badge> : null}
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-lg font-semibold tabular-nums">
                     {formatMoney(o.price, o.currency)}
-                  </TableCell>
-                  <TableCell>
-                    {o.quantity === 0 ? (
-                      <Badge variant="outline">{t("outOfStock")}</Badge>
-                    ) : o.lowStock ? (
-                      <Badge variant="warning">{t("lowStock", { count: o.quantity })}</Badge>
-                    ) : (
-                      <Badge variant="success">{t("inStock")}</Badge>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <AddToCartButton listingId={o.listingId} inStock={o.quantity > 0} signedOut={signedOut} />
-                  </TableCell>
+                  </span>
+                  {stockBadge(o)}
+                </div>
+                <AddToCartButton listingId={o.listingId} inStock={o.quantity > 0} signedOut={signedOut} />
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 hidden overflow-x-auto rounded-xl border bg-card shadow-card sm:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("seller")}</TableHead>
+                  <TableHead className="text-right">{t("price")}</TableHead>
+                  <TableHead>{t("stock")}</TableHead>
+                  <TableHead>
+                    <span className="sr-only">{t("buy")}</span>
+                  </TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {variant.offers.map((o, i) => (
+                  <TableRow key={o.listingId}>
+                    <TableCell className="font-medium">
+                      {o.seller.name}
+                      {i === 0 ? (
+                        <Badge variant="success" className="ml-2">
+                          {t("lowest")}
+                        </Badge>
+                      ) : null}
+                    </TableCell>
+                    <TableCell className="text-right font-semibold tabular-nums">
+                      {formatMoney(o.price, o.currency)}
+                    </TableCell>
+                    <TableCell>{stockBadge(o)}</TableCell>
+                    <TableCell className="text-right">
+                      <AddToCartButton
+                        listingId={o.listingId}
+                        inStock={o.quantity > 0}
+                        signedOut={signedOut}
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
       )}
     </section>
   );

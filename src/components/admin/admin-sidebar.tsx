@@ -69,11 +69,16 @@ function SidebarLinks({ pathname }: { pathname: string | null }) {
   const t = useTranslations("admin.nav");
 
   return (
-    <nav aria-label={t("label")} className="flex flex-col gap-0.5 p-3">
+    // Phones and tablets: one horizontally scrolling row; desktop (lg): vertical sidebar.
+    <nav
+      aria-label={t("label")}
+      className="flex gap-0.5 overflow-x-auto p-3 lg:flex-col lg:overflow-x-visible"
+    >
       {items.map(({ key, href, Icon, phase }) => {
         const active =
           pathname !== null && (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
-        const className = "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium";
+        const className =
+          "flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap";
         if (phase) {
           // Not built yet: no dead link, just a labeled placeholder.
           return (
@@ -93,6 +98,8 @@ function SidebarLinks({ pathname }: { pathname: string | null }) {
             key={key}
             href={href}
             aria-current={active ? "page" : undefined}
+            // Keeps the current section in view when the row scrolls on small screens.
+            ref={active ? (el) => el?.scrollIntoView({ block: "nearest", inline: "nearest" }) : undefined}
             className={cn(
               className,
               "transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",

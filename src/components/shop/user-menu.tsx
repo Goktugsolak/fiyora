@@ -45,7 +45,8 @@ export function UserMenu({ name, email, isAdmin, isSeller }: UserMenuProps) {
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" aria-label={t("userMenu")} className="max-w-56">
           <UserIcon aria-hidden="true" />
-          <span className="truncate">{name}</span>
+          {/* Phones: icon only, so the header keeps two rows (the button has an aria-label). */}
+          <span className="hidden truncate sm:inline">{name}</span>
           <ChevronDownIcon aria-hidden="true" className="opacity-60" />
         </Button>
       </DropdownMenuTrigger>

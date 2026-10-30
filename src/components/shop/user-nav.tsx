@@ -41,7 +41,7 @@ export async function UserNav() {
 }
 
 export function UserNavSkeleton() {
-  return <Skeleton className="h-8 w-36 rounded-md" aria-hidden="true" />;
+  return <Skeleton className="h-8 w-14 rounded-md sm:w-36" aria-hidden="true" />;
 }
 
 /** Cart link with the number of units; without a session the cart page shows an empty cart. */
