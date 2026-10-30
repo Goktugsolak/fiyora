@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { formatMoney } from "@/lib/money";
-import { cn } from "cn";
 import type { CategorySummary } from "@/server/services/catalog";
 import type { FacetAttribute, SearchResult } from "@/server/services/search";
 import { SEARCH_SORTS, toSearchParams, type SearchFilters } from "@/validators/search";
@@ -180,26 +179,27 @@ function FilterForm({
       {applied.sort !== "relevance" ? <input type="hidden" name="sort" value={applied.sort} /> : null}
 
       {categories ? (
-        <nav className="grid gap-1.5" aria-label={t("category")}>
-          <p className="mb-1.5 font-semibold">{t("category")}</p>
-          {/* Category is a navigation, not a form field: brand and attribute
-              facets belong to one category, so they are dropped on switch. */}
-          {applied.category ? <input type="hidden" name="category" value={applied.category} /> : null}
-          <CategoryLink
-            href={linkFilters({ ...categoryNeutral(applied), category: undefined })}
+        <fieldset className="grid gap-1.5">
+          <legend className="mb-1.5 font-semibold">{t("category")}</legend>
+          <Choice
+            type="radio"
+            name="category"
+            value=""
             label={t("allCategories")}
-            active={!applied.category}
+            checked={!applied.category}
           />
           {categories.map((c) => (
-            <CategoryLink
+            <Choice
               key={c.slug}
-              href={linkFilters({ ...categoryNeutral(applied), category: c.slug })}
+              type="radio"
+              name="category"
+              value={c.slug}
               label={c.name}
               count={c.productCount}
-              active={applied.category === c.slug}
+              checked={applied.category === c.slug}
             />
           ))}
-        </nav>
+        </fieldset>
       ) : null}
 
       {facets.brands.length > 0 ? (
@@ -333,55 +333,6 @@ function AttributeFacet({
         />
       ))}
     </fieldset>
-  );
-}
-
-/** Filters that still make sense in another category (query, sort, price, availability). */
-function categoryNeutral(applied: SearchFilters): Partial<SearchFilters> {
-  return {
-    q: applied.q,
-    sort: applied.sort,
-    minPrice: applied.minPrice,
-    maxPrice: applied.maxPrice,
-    inStock: applied.inStock,
-    multiSeller: applied.multiSeller,
-  };
-}
-
-function CategoryLink({
-  href,
-  label,
-  count,
-  active,
-}: {
-  href: string;
-  label: string;
-  count?: number;
-  active: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "flex items-center gap-2 rounded-md py-0.5 hover:text-primary",
-        active && "font-semibold text-primary",
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "grid size-4 shrink-0 place-items-center rounded-full border",
-          active ? "border-primary" : "border-input",
-        )}
-      >
-        {active ? <span className="size-2 rounded-full bg-primary" /> : null}
-      </span>
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      {count !== undefined ? (
-        <span className="text-xs font-normal text-muted-foreground tabular-nums">{count}</span>
-      ) : null}
-    </Link>
   );
 }
 
