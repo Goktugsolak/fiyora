@@ -57,7 +57,7 @@ const RULES: Rule[] = [
   },
   {
     type: "ssd",
-    query: "solid state drive|ssd drive",
+    query: "solid state drive|ssd drive|m.2 ssd|ssd|solid-state drive|nvme",
     match: /./,
     category: ["sata-ssd", "nvme-ssd", "harici-depolama", "tasinabilir-depolama"],
   },
@@ -115,6 +115,30 @@ const RULES: Rule[] = [
   { type: "server", query: "server rack|data center servers", match: /./, category: ["sunucu", "kvm-rack"] },
   { type: "monitor", query: "computer monitor|desktop computer", match: /./, category: ["all-in-one-pc"] },
   { type: "projector", query: "video projector|projector", match: /projekt/, category: ["projektor"] },
+  {
+    type: "projection-screen",
+    query: "projection screen|projector screen",
+    match: /perde/,
+    category: ["projektor"],
+  },
+  { type: "monitor-arm", query: "monitor arm|monitor mount", match: /./, category: ["monitor-aksesuar"] },
+  {
+    type: "software",
+    query: "computer screen code|laptop screen software",
+    match: /./,
+    category: [
+      "isletim-sistemi",
+      "ofis-yazilimi",
+      "antivirus",
+      "vpn-yazilimi",
+      "grafik-tasarim-yazilimi",
+      "video-duzenleme",
+      "gelistirici-araclari",
+      "cad-3d-yazilimi",
+      "yedekleme-yazilimi",
+      "oyun-dijital-lisans",
+    ],
+  },
   {
     type: "keyboard",
     query: "computer keyboard|mechanical keyboard",
@@ -275,7 +299,7 @@ const RULES: Rule[] = [
   },
   {
     type: "printer",
-    query: "office printer|printer",
+    query: "laser printer|inkjet printer|office printer|printer|multifunction printer|photocopier",
     match: /./,
     category: [
       "lazer-yazici",
@@ -342,7 +366,7 @@ const RULES: Rule[] = [
   // Fashion
   { type: "jeans", query: "jeans denim", match: /jean|kot pantolon|denim pantolon/, category: "giyim-moda" },
   { type: "denim-jacket", query: "denim jacket", match: /kot ceket|denim gömlek/, category: "giyim-moda" },
-  { type: "shorts", query: "shorts clothing", match: /şort/, category: "giyim-moda" },
+  { type: "shorts", query: "shorts clothing|denim shorts|shorts", match: /şort/, category: "giyim-moda" },
   { type: "skirt", query: "skirt fashion", match: /etek/, category: "giyim-moda" },
   { type: "dress", query: "dress fashion", match: /elbise/, category: "giyim-moda" },
   { type: "tshirt", query: "t-shirt", match: /tişört/, category: "giyim-moda" },
@@ -386,20 +410,20 @@ const RULES: Rule[] = [
   },
   {
     type: "cream",
-    query: "cream jar skincare",
+    query: "cream jar skincare|face cream|moisturizer cream|cosmetic cream",
     match: /krem|losyon|balsam|jel|maske|peeling|balm/,
     category: "kisisel-bakim",
   },
-  { type: "deodorant", query: "deodorant", match: /deodorant/, category: "kisisel-bakim" },
+  { type: "deodorant", query: "deodorant|roll-on deodorant|antiperspirant", match: /deodorant/, category: "kisisel-bakim" },
   {
     type: "beauty-device",
-    query: "beauty device skincare",
+    query: "beauty device skincare|epilator|facial cleansing brush",
     match: /cihaz|aleti|epilasyon/,
     category: "kisisel-bakim",
   },
-  { type: "scale", query: "bathroom scale", match: /tartı/, category: "kisisel-bakim" },
+  { type: "scale", query: "bathroom scale|body weight scale|weighing scale digital", match: /tartı/, category: "kisisel-bakim" },
   { type: "mirror", query: "makeup mirror", match: /ayna/, category: "kisisel-bakim" },
-  { type: "grooming-kit", query: "grooming kit", match: /kit|set|fırça/, category: "kisisel-bakim" },
+  { type: "grooming-kit", query: "grooming kit|manicure set|nail clippers", match: /kit|set|fırça/, category: "kisisel-bakim" },
 
   // Cosmetics
   {
@@ -426,7 +450,7 @@ const RULES: Rule[] = [
   },
   {
     type: "foundation",
-    query: "foundation makeup bottle",
+    query: "foundation makeup bottle|liquid foundation|concealer makeup",
     match: /fondöten|kapatıcı|bb krem|cc krem|baz/,
     category: "kozmetik-makyaj",
   },
@@ -438,19 +462,19 @@ const RULES: Rule[] = [
   { type: "mop", query: "mop bucket cleaning", match: /mop|paspas/, category: "ev-bakim-temizlik" },
   {
     type: "air-purifier",
-    query: "air purifier humidifier",
+    query: "air purifier humidifier|air purifier|humidifier",
     match: /hava temizleyici|nemlendirici|filtre/,
     category: "ev-bakim-temizlik",
   },
   {
     type: "candle",
-    query: "scented candle diffuser",
+    query: "scented candle diffuser|candle|reed diffuser",
     match: /mum|oda kokusu|esansiyel/,
     category: "ev-bakim-temizlik",
   },
   {
     type: "detergent",
-    query: "detergent bottle laundry",
+    query: "detergent bottle laundry|laundry detergent|washing powder|dish soap",
     match: /deterjan|yumuşatıcı|bulaşık|tablet/,
     category: "ev-bakim-temizlik",
   },

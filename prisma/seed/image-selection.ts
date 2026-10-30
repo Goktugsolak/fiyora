@@ -1,6 +1,7 @@
 // Hand-reviewed photo pools per image type (ADR-033, ADR-034). Only photos that show the product type clearly,
 // carry no visible brand logo and contain nothing suggestive or unrelated were kept; a file may serve
-// more than one type. Types without an entry keep the SVG placeholder.
+// more than one type. Types without an entry keep the SVG placeholder. A visible logo may instead be
+// blurred when the license allows adaptations (printer-18, CC BY 2.0).
 
 export const IMAGE_SELECTION: Record<string, string[]> = {
   // Electronics
@@ -58,6 +59,16 @@ export const IMAGE_SELECTION: Record<string, string[]> = {
   battery: ["battery-4", "battery-8", "battery-9"],
   "laptop-bag": ["laptop-bag-7"],
   "3d-printer": ["3d-printer-2", "3d-printer-6", "printer-1"],
+  // 2026-10-30 additions (ADR-033).
+  printer: ["printer-18"],
+  ssd: ["ssd-6"],
+  "laptop-stand": ["laptop-stand-2"],
+  "monitor-arm": ["monitor-arm-5"],
+  "projection-screen": ["projection-screen-1", "projection-screen-5", "projection-screen-6"],
+  speaker: ["speaker-2"],
+  "gaming-chair": ["gaming-chair-1"],
+  mousepad: ["desk-setup-1", "desk-setup-5"],
+  software: ["software-4", "software-5", "software-6", "software-8"],
   scanner: ["scanner-4"],
   "drawing-tablet": ["drawing-tablet-1", "drawing-tablet-4"],
   devboard: ["devboard-1", "devboard-8", "devboard-10", "multimeter-1", "multimeter-10"],
@@ -76,11 +87,19 @@ export const IMAGE_SELECTION: Record<string, string[]> = {
   shirt: ["shirt-4", "shirt-6", "shirt-8", "shirt-9"],
   trousers: ["trousers-2", "trousers-3"],
   scarf: ["knitwear-8"],
+  skirt: ["skirt-2", "skirt-5"],
+  shorts: ["shorts-10", "shorts-12"],
 
   // Personal care
   shaver: ["shaver-1"],
   "hair-dryer": ["hair-dryer-2", "hair-dryer-3"],
   serum: ["serum-1", "cosmetic-bottle-9"],
+  cream: ["cream-2"],
+  shampoo: ["shampoo-2"],
+  deodorant: ["cosmetic-bottle-2", "cosmetic-bottle-6"],
+  "hair-straightener": ["hair-straightener-2", "hair-straightener-8", "hair-straightener-9"],
+  "beauty-device": ["beauty-device-1"],
+  "grooming-kit": ["makeup-brush-3", "makeup-brush-4"],
   mirror: ["mirror-8"],
 
   // Cosmetics
@@ -91,11 +110,18 @@ export const IMAGE_SELECTION: Record<string, string[]> = {
   "nail-polish": ["nail-polish-7", "nail-polish-9"],
   "makeup-brush": ["makeup-brush-1", "makeup-brush-3", "makeup-brush-4", "makeup-brush-5", "makeup-brush-10"],
   powder: ["powder-1", "makeup-brush-6"],
+  foundation: ["cosmetic-bottle-5", "cosmetic-bottle-9"],
   "cosmetic-bottle": ["cosmetic-bottle-2", "cosmetic-bottle-5", "cosmetic-bottle-6", "cosmetic-bottle-9"],
 
   // Home care
   vacuum: ["vacuum-2", "vacuum-3"],
   "cleaning-spray": ["cleaning-spray-1", "cleaning-spray-2"],
+  "robot-vacuum": ["robot-vacuum-1", "robot-vacuum-3", "robot-vacuum-5", "robot-vacuum-6"],
+  "cleaning-supplies": ["cleaning-supplies-4", "cleaning-supplies-10"],
+  detergent: ["detergent-6", "detergent-8"],
+  mop: ["mop-3"],
+  "air-purifier": ["air-purifier-5", "air-purifier-12", "air-purifier-14"],
+  candle: ["candle-2", "candle-3"],
 };
 
 /** Every file kept by the review (the rest is deleted from public/products and the manifest). */

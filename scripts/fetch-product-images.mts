@@ -8,7 +8,7 @@
 // skipped: the catalog brands are our own and real logos must not suggest an endorsement.
 // Every downloaded set is reviewed by hand before use (prisma/seed/image-selection.ts).
 // Output: public/products/<type>-<n>.webp + prisma/seed/product-images.json.
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { IMAGE_TYPES } from "../prisma/seed/image-types";
@@ -222,10 +222,17 @@ for (const { type, query } of IMAGE_TYPES) {
       if (found.length < 10) break;
     }
   }
+  // Re-fetching a type keeps the reviewed files: new candidates are numbered after the highest
+  // existing file and their entries are appended to the manifest.
+  const existing = manifest[type] ?? [];
+  const pattern = new RegExp(`^${type}-(\\d+)\\.webp$`);
+  const taken = (await readdir(OUT_DIR)).map((f) => Number(pattern.exec(f)?.[1] ?? 0));
+  let next = Math.max(0, ...taken) + 1;
   const entries: ManifestEntry[] = [];
   for (const img of candidates) {
     if (entries.length >= PER_TYPE) break;
-    const file = `${type}-${entries.length + 1}.webp`;
+    if (existing.some((e) => e.landingUrl === img.landingUrl)) continue;
+    const file = `${type}-${next}.webp`;
     if (!(await download(img, file))) continue;
     entries.push({
       file,
@@ -235,8 +242,9 @@ for (const { type, query } of IMAGE_TYPES) {
       license: img.license,
       landingUrl: img.landingUrl,
     });
+    next++;
   }
-  manifest[type] = entries;
+  manifest[type] = [...existing, ...entries];
   console.log(`${type}: ${entries.length}/${PER_TYPE} (${candidates.length} uygun aday)`);
   await writeFile(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
 }
